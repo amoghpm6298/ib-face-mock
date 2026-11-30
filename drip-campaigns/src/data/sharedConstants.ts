@@ -168,6 +168,18 @@ export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
     'eNACH completed': { type: 'bool' },
     Status: { type: 'select', options: ['Active', 'Charge off', 'Pending closure', 'Closed', 'Dormant', 'Suspended', 'Forced suspended'] },
     'Smart Tag': { type: 'smartTag' },
+    // Both come from cms_db.credit_account, which is what the campaign team
+    // queries today: last_statement_generated_on is the bill date,
+    // last_statement_due_on is the due date. Where the due date is missing
+    // the team's own rule is bill date + 20 days.
+    //
+    // ironbank marks both columns @Deprecated on the account and treats
+    // CardStatement.dueDate as authoritative — but the account columns are
+    // what campaigns actually run on, so that is what the warehouse should
+    // carry. Worth knowing the deprecation is there: if those columns ever
+    // stop being written, every bill-timed campaign goes quiet rather than
+    // failing loudly.
+    'Statement generated on': { type: 'date' },
     'Statement Due Date': { type: 'date' },
     'Created On': { type: 'date' },
     'Last Updated On': { type: 'date' },
