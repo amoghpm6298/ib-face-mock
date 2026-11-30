@@ -20,7 +20,7 @@
 // only be changed by changing the config behind it.
 import type { DripCampaign } from './graphTypes';
 
-export const DRIP_CAMPAIGNS: DripCampaign[] =            [
+export const DRIP_CAMPAIGNS: DripCampaign[] =             [
   {
     "id": "DRIP-001",
     "name": "Card Activation Reminder",
@@ -208,7 +208,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     },
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -507,7 +507,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     },
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -527,7 +527,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "allowReEntry": false,
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -819,7 +819,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "reEntryCooloffUnit": "days",
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -1126,7 +1126,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     },
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -1490,7 +1490,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     },
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -1525,7 +1525,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "reEntryCooloffUnit": "days",
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -1990,7 +1990,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "reEntryCooloffUnit": "days",
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "drop"
       }
@@ -2188,7 +2188,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "allowReEntry": false,
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -2329,7 +2329,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "allowReEntry": false,
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }
@@ -2470,7 +2470,7 @@ export const DRIP_CAMPAIGNS: DripCampaign[] =            [
     "allowReEntry": false,
     "guardrails": {
       "dnc": true,
-      "npa": true,
+      "npa": false,
       "quietHours": {
         "handling": "defer"
       }

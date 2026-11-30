@@ -1170,11 +1170,10 @@ test('Campaign view: three tabs, and Basic Details reads back the setup', async 
   // Basic Details is the tab you land on, and it is a read-back.
   await expect(page.locator('.bd-row', { hasText: 'Goal' }).first()).toContainText('Virtual card activated');
   await expect(page.locator('.bd-row', { hasText: 'Control group' })).toContainText('10% held back');
-  // Both exclusion lists are on, which is what every campaign gets by
-  // default — the seeds carry guardrails now rather than leaving them unset,
-  // so this no longer falls through to the "nothing applied" message.
+  // DNC is the only exclusion list in Phase 1, and it is on by default. The
+  // NPA list comes later, so it is not offered and not reported.
   await expect(page.locator('.bd-row', { hasText: 'Do Not Contact' })).toContainText('On');
-  await expect(page.locator('.bd-row', { hasText: 'Non-Performing Assets' })).toContainText('On');
+  await expect(page.locator('.bd-row', { hasText: 'Non-Performing Assets' })).toHaveCount(0);
   // Scope lives on the entry step now, not here, so the read-back reports it
   // as one row. Matched on the row's own key cell — hasText is a
   // case-insensitive substring, and "journey" appears in the conversion

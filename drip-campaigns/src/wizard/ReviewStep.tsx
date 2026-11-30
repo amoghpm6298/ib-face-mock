@@ -24,7 +24,6 @@ export function ReviewStep({
   reEntryCooloffDuration,
   reEntryCooloffUnit,
   dnc,
-  npa,
   quietHours,
   goal,
   graph,
@@ -46,7 +45,6 @@ export function ReviewStep({
   reEntryCooloffDuration: number;
   reEntryCooloffUnit: 'days' | 'hours';
   dnc: boolean;
-  npa: boolean;
   quietHours: DripQuietHours;
   goal: DripGoal | null;
   graph: DripGraph;
@@ -138,7 +136,7 @@ export function ReviewStep({
       <div className="wiz-section">
         <div className="wiz-group-label">Guardrails</div>
         <div className="review-row-main">
-          {dnc || npa ? [dnc && 'DNC', npa && 'NPA'].filter(Boolean).join(', ') : <span className="dl-row-sub">No exclusion lists applied</span>}
+          {dnc ? 'DNC' : <span className="dl-row-sub">No exclusion lists applied</span>}
         </div>
         <div className="review-row-main">{dcQuietHoursSentence(quietHours)}</div>
       </div>

@@ -103,7 +103,10 @@ export function DripBuilder({
   const [reEntryCooloffDuration, setReEntryCooloffDuration] = useState(initial?.reEntryCooloffDuration ?? 0);
   const [reEntryCooloffUnit, setReEntryCooloffUnit] = useState<'days' | 'hours'>(initial?.reEntryCooloffUnit ?? 'days');
   const [dnc, setDnc] = useState(initial?.guardrails?.dnc ?? true);
-  const [npa, setNpa] = useState(initial?.guardrails?.npa ?? true);
+  // The NPA exclusion list is not in Phase 1 — the wizard neither sets nor
+  // shows it. A campaign saved with it keeps the flag, so turning the list
+  // on later does not lose what anyone had chosen.
+  const npa = initial?.guardrails?.npa ?? false;
   // On by default, like the two lists: TRAI's promotional window is the
   // rule for an Indian issuer, not a preference. A campaign saved before
   // this existed opens with the same default rather than silently
@@ -452,8 +455,6 @@ export function DripBuilder({
             <GuardrailsStep
               dnc={dnc}
               onDncChange={setDnc}
-              npa={npa}
-              onNpaChange={setNpa}
               quietHours={quietHours}
               onQuietHoursChange={setQuietHours}
               conversionCheck={!goal?.eventType ? 'noGoal' : goal.exitOnConversion === false ? 'off' : 'on'}
@@ -478,7 +479,6 @@ export function DripBuilder({
               reEntryCooloffDuration={reEntryCooloffDuration}
               reEntryCooloffUnit={reEntryCooloffUnit}
               dnc={dnc}
-              npa={npa}
               quietHours={quietHours}
               goal={goal}
               graph={graph}

@@ -36,7 +36,6 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
   const scope = (entry?._config || {}) as { scopeJourney?: string; scopeBatch?: string; scopeOffer?: string };
   const offerName = scope.scopeOffer ? MILESTONE_OFFERS.find((o) => o.id === scope.scopeOffer)?.name || scope.scopeOffer : '';
   const dnc = c.guardrails?.dnc;
-  const npa = c.guardrails?.npa;
 
   return (
     <div className="bd-wrap">
@@ -119,10 +118,9 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
       <section className="bd-section">
         <div className="bd-section-title">Guardrails</div>
         <Row label="Quiet hours" value={dcQuietHoursSentence(c.guardrails?.quietHours)} />
-        {dnc || npa ? (
+        {dnc ? (
           <>
             <Row label="Do Not Contact" value={dnc ? 'On' : 'Off'} />
-            <Row label="Non-Performing Assets" value={npa ? 'On' : 'Off'} />
             <p className="bd-note">Checked at every step. A customer who matches skips the rest of the journey.</p>
           </>
         ) : (
