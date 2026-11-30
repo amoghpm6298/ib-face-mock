@@ -1,4 +1,4 @@
-// Sanity-checks the 9 seed campaigns —
+// Sanity-checks the 12 seed campaigns —
 // confirms the port didn't silently corrupt anything (every edge's `to`/
 // `from` resolves to a real node or null, every node is reachable from
 // root, root exists for every non-empty graph).
@@ -8,11 +8,32 @@ import { dcGraphHasOpenBranches } from '../../src/reducer/graphOps';
 import { dcFilterSentences, dcFiltersOf } from '../../src/data/filters';
 
 describe('Seed campaign data integrity', () => {
-  it('has exactly the 9 real campaigns', () => {
-    expect(DRIP_CAMPAIGNS.length).toBe(9);
+  it('has exactly the 12 real campaigns', () => {
+    expect(DRIP_CAMPAIGNS.length).toBe(12);
     expect(DRIP_CAMPAIGNS.map((c) => c.id)).toEqual([
-      'DRIP-001', 'DRIP-002', 'DRIP-003', 'DRIP-004', 'DRIP-005', 'DRIP-006', 'DRIP-007', 'DRIP-008', 'DRIP-009',
+      'DRIP-001', 'DRIP-002', 'DRIP-003', 'DRIP-004', 'DRIP-005', 'DRIP-006',
+      'DRIP-007', 'DRIP-008', 'DRIP-009', 'DRIP-010', 'DRIP-011', 'DRIP-012',
     ]);
+  });
+
+  // Describes the seeds, deliberately not a constraint on the product. An
+  // earlier version of this asserted "one offer per campaign" and refused
+  // anything else at submit — but nothing breaks when a campaign asks about
+  // two offers, and quibbler's one-MILESTONE-condition refusal turned out to
+  // be dead code behind a Temporal version gate. A campaign checking whether
+  // someone finished the Quarterly milestone as well as the Monthly one is a
+  // fair question, so the gate should not refuse it.
+  it('every seeded Milestone check sits in a campaign whose entry scopes the same offer', () => {
+    for (const c of DRIP_CAMPAIGNS) {
+      const entry = c.root?.rootId ? c.root.nodes[c.root.rootId] : null;
+      const scoped = (entry?._config as { scopeOffer?: string } | null)?.scopeOffer || '';
+      const offers = new Set(
+        Object.values(c.root?.nodes || {})
+          .map((n) => (n._config as { milestone?: { benefitId?: string } } | null)?.milestone?.benefitId)
+          .filter(Boolean),
+      );
+      for (const offer of offers) expect({ id: c.id, offer, scoped }).toEqual({ id: c.id, offer, scoped: offer });
+    }
   });
 
   it.each(DRIP_CAMPAIGNS.map((c) => [c.id, c] as const))('%s: every edge resolves to a real node or an open slot', (_id, campaign) => {

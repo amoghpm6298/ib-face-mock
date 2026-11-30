@@ -17,7 +17,14 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
   webServer: {
-    command: 'npx vite --port 5183',
+    // Serves the built output rather than running the dev server. Two
+    // reasons: it is what actually ships, and the dev server holds a module
+    // graph in memory and transforms every source file per request, which is
+    // what made this suite unrunnable on a machine short of RAM.
+    //
+    // reuseExistingServer means anything already listening on this port is
+    // adopted instead, so serving dist by hand still works.
+    command: 'npm run build && npx vite preview --port 5183',
     url: 'http://localhost:5183/drip-campaigns/',
     reuseExistingServer: true,
     timeout: 30000,

@@ -10,6 +10,10 @@ import {
   CHANNEL_CONFIG_LABELS,
   COMMS_TEMPLATES,
   EVENT_CATEGORIES,
+  JOURNEY_OPTIONS,
+  BATCH_OPTIONS,
+  MILESTONE_OFFERS,
+  PROGRAM_OFFERS,
   resolveEntryEventAttrSource,
   type Channel,
   type PrevStepSend,
@@ -27,6 +31,89 @@ import { EventScopingFields, CardEventDetailFields } from './EventScopingFields'
 interface FormProps {
   p: any;
   onChange: (patch: any) => void;
+}
+
+// Who is eligible to enter, in the order the question is actually asked:
+// start from a population, then narrow it.
+//
+// The base is one of three, not two independent dropdowns — a campaign is
+// held to a journey's batch, or to an offer's customers, or to neither. It
+// is stored as scopeJourney/scopeBatch/scopeOffer so the three stay
+// separate in the data, and picking a base clears the other one.
+//
+// Distinct from ENTRY_EVENT's own journey/batch/offerType/offerName, which
+// narrow the EVENT for Journey and Offer Events rather than the people.
+//
+// Evaluated at entry only. Leaving the journey or the offer later does not
+// take a customer out — the guardrails and the goal do that.
+type ScopeBase = 'everyone' | 'journey' | 'offer';
+
+function EntryScopeFields({ p, onChange }: FormProps) {
+  const base: ScopeBase = p.scopeJourney ? 'journey' : p.scopeOffer ? 'offer' : 'everyone';
+  return (
+    <>
+      <div className="f-group">
+        <label className="f-label">Start from</label>
+        <select
+          className="f-input"
+          value={base}
+          onChange={(e) => {
+            const next = e.target.value as ScopeBase;
+            onChange({ scopeJourney: '', scopeBatch: '', scopeOffer: '', ...(next === 'journey' ? { scopeJourney: JOURNEY_OPTIONS[0] } : {}), ...(next === 'offer' ? { scopeOffer: MILESTONE_OFFERS[0].id } : {}) });
+          }}
+        >
+          <option value="everyone">Everyone in scope</option>
+          <option value="journey">Customers in a journey batch</option>
+          <option value="offer">Customers with an offer</option>
+        </select>
+      </div>
+
+      {base === 'journey' && (
+        <div className="f-row2">
+          <div className="f-group">
+            <label className="f-label">Journey</label>
+            <select className="f-input" value={p.scopeJourney || ''} onChange={(e) => onChange({ scopeJourney: e.target.value, scopeBatch: '' })}>
+              {JOURNEY_OPTIONS.map((j) => (
+                <option key={j}>{j}</option>
+              ))}
+            </select>
+          </div>
+          <div className="f-group">
+            <label className="f-label">Batch</label>
+            <select className="f-input" value={p.scopeBatch || ''} onChange={(e) => onChange({ scopeBatch: e.target.value })}>
+              <option value="">Every batch</option>
+              {BATCH_OPTIONS.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
+      {base === 'offer' && (
+        <div className="f-group">
+          <label className="f-label">Offer</label>
+          <select className="f-input" value={p.scopeOffer || ''} onChange={(e) => onChange({ scopeOffer: e.target.value })}>
+            <optgroup label="Spend milestones">
+              {MILESTONE_OFFERS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Programme offers">
+              {PROGRAM_OFFERS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+          <p className="f-hint">Only customers who hold this offer enter. A Milestone progress check defaults to it.</p>
+        </div>
+      )}
+    </>
+  );
 }
 
 export function EntrySegmentForm({ p, onChange }: FormProps) {
@@ -99,11 +186,13 @@ export function EntrySegmentForm({ p, onChange }: FormProps) {
           <p className="f-hint">{dcRecurrenceLabel(p)}</p>
         </>
       )}
+      <div className="wiz-group-label" style={{ marginTop: 18 }}>Who qualifies</div>
+      <EntryScopeFields p={p} onChange={onChange} />
       <div className="f-group">
-        <label className="f-label">Who qualifies</label>
+        <label className="f-label">Then narrow it</label>
         {filterGroups.flat().length === 0 ? (
           <p className="f-hint" style={{ margin: '0 0 6px' }}>
-            No filters are set. This targets everyone{p.repeat ? ' matching this schedule' : ''}.
+            No filters are set, so everyone in the group above qualifies.
           </p>
         ) : null}
         <FilterGroups groups={filterGroups} onChange={(groups) => onChange({ filterGroups: groups, filters: undefined })} />
@@ -140,6 +229,8 @@ export function EntryEventForm({ p, onChange }: FormProps) {
         </select>
       </div>
       <CardEventDetailFields eventCategory={p.eventCategory} eventType={p.eventType} value={p.cardDetails} onChange={(cardDetails) => onChange({ cardDetails })} />
+      <div className="wiz-group-label" style={{ marginTop: 18 }}>Who is eligible</div>
+      <EntryScopeFields p={p} onChange={onChange} />
       {(() => {
         const { entity, lockedAttr } = resolveEntryEventAttrSource(p.eventCategory, p.eventType);
         return <ConditionsSection conditions={p.conditions} entity={entity} lockedAttribute={lockedAttr} onChange={(conditions) => onChange({ conditions })} />;
@@ -427,9 +518,16 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
           group={what.group}
           field={what.field}
           previousMessage
-          // A Branch routes on the event in hand, so one transaction's own
-          // attributes are a real question here — ticket size, for one.
-          transactionAttributes
+          // "This transaction" — the single transaction that triggered the
+          // journey — is out for now. It only means anything when the entry
+          // is a transaction event, and nothing here checks that, so on a
+          // card campaign it offered the amount of a transaction that does
+          // not exist. Transaction history covers the real case.
+          //
+          // `branch` drops the yes/no attributes: two arms plus the
+          // catch-all leaves a path nobody reaches. Those stay on
+          // Condition, which asks exactly that question.
+          branch
           onPick={(group, field) =>
             // A new question makes every arm's comparison and value stale,
             // not merely hidden: the operator vocabularies are disjoint
@@ -441,6 +539,7 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
             })
           }
         />
+        <p className="f-hint">A yes/no question is a Condition, not a Branch — those are left off this list.</p>
         {what.group === 'Milestone' && (
           <div style={{ marginTop: 10 }}>
             {/* One offer for the whole Branch; each arm keeps its own
@@ -468,6 +567,9 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
         )}
         {isTxn && (
           <div style={{ marginTop: 10 }}>
+            {/* The window is shared: every arm asks about the same period.
+                What the transactions were is per arm, below — that is what
+                the Branch is routing on. */}
             <TxnLookbackFields
               lookbackDuration={sharedTxn.lookbackDuration}
               lookbackUnit={sharedTxn.lookbackUnit}
@@ -475,7 +577,6 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
               hideExistence
               onChange={(patch) => onChange({ txn: { ...sharedTxn, ...patch } })}
             />
-            <ConditionRows conditions={sharedTxn.filters} entity="Transaction" onChange={(filters) => onChange({ txn: { ...sharedTxn, filters } })} />
           </div>
         )}
       </div>
@@ -491,18 +592,33 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
                 <BranchInsertRow onInsert={() => insertBranch(i - 1)} />
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
                   <input className="f-input" type="text" style={{ width: 110, flexShrink: 0 }} placeholder="Label" value={b.label} onChange={(e) => setBranch(i, { label: e.target.value })} />
-                  <div style={{ width: 150, flexShrink: 0 }}>
-                    <FilterComparison row={row} onPatch={(patch) => setBranch(i, patch)} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <FilterValue row={row} previousStepChannel={previousStepChannel} hideTxnLookback onPatch={(patch) => setBranch(i, patch)} />
-                  </div>
+                  {isTxn ? (
+                    <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: 'var(--gray-500)' }}>
+                      transactions in that window matching:
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ width: 150, flexShrink: 0 }}>
+                        <FilterComparison row={row} onPatch={(patch) => setBranch(i, patch)} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <FilterValue row={row} previousStepChannel={previousStepChannel} hideTxnLookback onPatch={(patch) => setBranch(i, patch)} />
+                      </div>
+                    </>
+                  )}
                   {branches.length > 1 && (
                     <div className="cond-remove" onClick={() => removeBranch(i)}>
                       ✕
                     </div>
                   )}
                 </div>
+                {isTxn && (
+                  // This arm's own conditions on the shared window. Two arms
+                  // can name two different amounts, or two different MCCs.
+                  <div style={{ margin: '0 0 10px 12px', paddingLeft: 12, borderLeft: '2px solid var(--gray-200)' }}>
+                    <ConditionRows conditions={b.txnFilters || []} entity="Transaction" onChange={(txnFilters) => setBranch(i, { txnFilters })} />
+                  </div>
+                )}
                 {isAppActivity && appEvent?.details?.includes('offer') && (
                   // This arm's own detail — two arms can name two different
                   // offers against the one shared event.

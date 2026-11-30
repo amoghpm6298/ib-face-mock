@@ -15,7 +15,7 @@ import { Sidebar } from './components/Sidebar';
 
 type ViewState =
   | { kind: 'list' }
-  | { kind: 'create' }
+  | { kind: 'create'; mode: 'scratch' | 'import' }
   | { kind: 'editDraft'; id: string }
   | { kind: 'editNewVersion'; original: DripCampaign }
   | { kind: 'view'; id: string };
@@ -30,9 +30,9 @@ export function DripCampaignsApp() {
   const [view, setView] = useState<ViewState>({ kind: 'list' });
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  function openCreate() {
+  function openCreate(mode: 'scratch' | 'import') {
     dcResetIdCounters();
-    setView({ kind: 'create' });
+    setView({ kind: 'create', mode });
   }
   function openRow(c: DripCampaign) {
     if (c.status === 'DRAFT') {
@@ -99,6 +99,7 @@ export function DripCampaignsApp() {
   } else if (view.kind === 'create') {
     body = (
       <CreateFlow
+        mode={view.mode}
         nextId={nextId(campaigns)}
         onBack={() => setView({ kind: 'list' })}
         onSaveDraft={handleSaveDraft}

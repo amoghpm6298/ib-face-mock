@@ -3,7 +3,7 @@
 // dcCondUpdate / dcCondToggleMulti — React-idiomatic version: takes the
 // conditions array + an onChange callback instead of a global containerKey
 // lookup (dcCondArrayFor), since each caller now owns its own local state.
-import { ELIGIBILITY_META, DC_PROMOTED_ATTR, ON_OFF, SMART_TAG_OPTIONS, YES_NO, dcLockedAttrMeta, dcOperatorsForAttribute, type AttrType } from '../data/sharedConstants';
+import { ELIGIBILITY_META, DC_PROMOTED_ATTR, ON_OFF, SMART_TAG_OPTIONS, YES_NO, dcLockedAttrMeta, dcOperatorsForAttribute, dcIsRelativeDateOperator, type AttrType } from '../data/sharedConstants';
 import type { DripGoalCondition } from '../data/graphTypes';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 
@@ -256,6 +256,17 @@ export function ValueField({
   }
   if (attrMeta?.type === 'number') {
     return <input type="number" className="f-input" placeholder="Value" value={cond.value || ''} onChange={(e) => onPatch({ value: e.target.value })} />;
+  }
+  // A relative date comparison counts days, so it takes a number and says
+  // what the number means. A date picker here would be asking the wrong
+  // question entirely.
+  if (attrMeta?.type === 'date' && dcIsRelativeDateOperator(cond.operator)) {
+    return (
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', minWidth: 0 }}>
+        <input type="number" min={1} className="f-input" style={{ minWidth: 0 }} placeholder="30" value={cond.value || ''} onChange={(e) => onPatch({ value: e.target.value })} />
+        <span style={{ fontSize: 13, color: 'var(--gray-600)' }}>days</span>
+      </div>
+    );
   }
   if (attrMeta?.type === 'date') {
     return <input type="date" className="f-input" value={cond.value || ''} onChange={(e) => onPatch({ value: e.target.value })} />;

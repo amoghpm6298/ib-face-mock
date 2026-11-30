@@ -17,13 +17,16 @@ import {
   TXN_EXISTS,
   dcComparisonsForFilter,
   dcFilterAttrMeta,
+  dcFilterGroupLabel,
   dcFilterOptionGroups,
   deliveryStatusOptionsAll,
   deliveryStatusOptionsForSend,
   CHANNEL_CONFIG_LABELS,
   type PrevStepSend,
+  type AttrMeta,
 } from '../data/sharedConstants';
 import { dcDefaultFilterRow, dcDefaultTxnForRow, dcDetailsForEvent } from '../data/filters';
+import { dcIsPhase1, DC_PHASE_1_SUFFIX } from '../data/phase1Attributes';
 
 const SEP = '::';
 
@@ -39,15 +42,17 @@ export function WhatSelect({
   field,
   previousMessage,
   transactionAttributes,
+  branch,
   onPick,
 }: {
   group: string;
   field: string;
   previousMessage?: boolean;
   transactionAttributes?: boolean;
+  branch?: boolean;
   onPick: (group: string, field: string) => void;
 }) {
-  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes });
+  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes, branch });
   // App activity stores the chosen EVENT in `field`, but the group list
   // carries a single entry for it, so the select matches on the group alone.
   // Picking the event is a search, on the row.
@@ -62,10 +67,11 @@ export function WhatSelect({
     >
       <option value="">What</option>
       {groups.map((g) => (
-        <optgroup key={g.group} label={g.group}>
+        <optgroup key={g.group} label={dcFilterGroupLabel(g.group)}>
           {g.options.map((o) => (
             <option key={`${o.group}${SEP}${o.field}`} value={`${o.group}${SEP}${o.field}`}>
               {o.label}
+              {dcIsPhase1(o.group, o.field) ? DC_PHASE_1_SUFFIX : ''}
             </option>
           ))}
         </optgroup>
@@ -146,11 +152,12 @@ export function AppOfferDetail({ value, onChange }: { value: string; onChange: (
   );
 }
 
-// A rupee or percent sign beside the input, so the row reads the same way
-// the sentence will.
-function UnitAdornment({ unit }: { unit?: 'rupees' | 'percent' }) {
+// A unit beside the input, so the row reads the same way the sentence will.
+// Points is a word rather than a sign because there is no symbol for it.
+const UNIT_ADORNMENT: Record<NonNullable<AttrMeta['unit']>, string> = { rupees: '\u20B9', percent: '%', points: 'pts', days: 'days' };
+function UnitAdornment({ unit }: { unit?: AttrMeta['unit'] }) {
   if (!unit) return null;
-  return <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--gray-600)' }}>{unit === 'rupees' ? '₹' : '%'}</span>;
+  return <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--gray-600)' }}>{UNIT_ADORNMENT[unit]}</span>;
 }
 
 export function FilterValue({

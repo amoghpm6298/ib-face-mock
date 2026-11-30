@@ -9,6 +9,7 @@
 import { useMemo, useState } from 'react';
 import { dcJourneyLengthDays, dcSuggestConversionWindow } from '../data/conversionWindow';
 import type { DripCampaign, DripGoal, DripGraph, DripQuietHours } from '../data/graphTypes';
+import { DC_DEFAULT_QUIET_HOURS } from '../data/quietHours';
 import { DC_STEP_TYPES, type DcNodeType } from '../data/nodeMeta';
 import { DC_ENTRY_TYPES } from '../data/typeSub';
 import type { PrevStepSend } from '../data/sharedConstants';
@@ -102,13 +103,16 @@ export function DripBuilder({
   const [reEntryCooloffDuration, setReEntryCooloffDuration] = useState(initial?.reEntryCooloffDuration ?? 0);
   const [reEntryCooloffUnit, setReEntryCooloffUnit] = useState<'days' | 'hours'>(initial?.reEntryCooloffUnit ?? 'days');
   const [dnc, setDnc] = useState(initial?.guardrails?.dnc ?? true);
-  const [npa, setNpa] = useState(initial?.guardrails?.npa ?? true);
+  // The NPA exclusion list is not in Phase 1 — the wizard neither sets nor
+  // shows it. A campaign saved with it keeps the flag, so turning the list
+  // on later does not lose what anyone had chosen.
+  const npa = initial?.guardrails?.npa ?? false;
   // On by default, like the two lists: TRAI's promotional window is the
   // rule for an Indian issuer, not a preference. A campaign saved before
   // this existed opens with the same default rather than silently
   // unprotected.
   const [quietHours, setQuietHours] = useState<DripQuietHours>(
-    initial?.guardrails?.quietHours ?? { enabled: true, start: '21:00', end: '09:00', behavior: 'defer' },
+    initial?.guardrails?.quietHours ?? DC_DEFAULT_QUIET_HOURS,
   );
   const [startDate, setStartDate] = useState(initial?.startDate || '');
   const [endDate, setEndDate] = useState(initial?.endDate || '');
@@ -451,8 +455,6 @@ export function DripBuilder({
             <GuardrailsStep
               dnc={dnc}
               onDncChange={setDnc}
-              npa={npa}
-              onNpaChange={setNpa}
               quietHours={quietHours}
               onQuietHoursChange={setQuietHours}
               conversionCheck={!goal?.eventType ? 'noGoal' : goal.exitOnConversion === false ? 'off' : 'on'}
@@ -477,7 +479,6 @@ export function DripBuilder({
               reEntryCooloffDuration={reEntryCooloffDuration}
               reEntryCooloffUnit={reEntryCooloffUnit}
               dnc={dnc}
-              npa={npa}
               quietHours={quietHours}
               goal={goal}
               graph={graph}

@@ -392,11 +392,8 @@ export function dcValidateSetup(setup: DripCampaignSetup): DripIssue[] {
     }
   }
 
-  const q = setup.quietHours;
-  if (q && q.enabled) {
-    if (!q.start || !q.end) at('Quiet hours need a start and an end time.');
-    else if (q.start === q.end) at('Quiet hours start and end at the same time, which blocks every hour of the day.');
-  }
+  // Quiet hours need no check: the window is platform-wide and the only
+  // campaign-level choice is a two-option select that cannot be left empty.
 
   const start = String(setup.startDate || '').trim();
   const end = String(setup.endDate || '').trim();

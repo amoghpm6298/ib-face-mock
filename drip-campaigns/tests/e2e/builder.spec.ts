@@ -103,6 +103,13 @@ async function addFilter(page: import('@playwright/test').Page) {
 // listening for the goal — the best a positional model could do — but
 // conversion is a campaign setting now, checked wherever the customer is, so
 // the step is redundant and the canvas stays the author's.
+// The what picker tags Phase-1 attributes with a suffix. That is decoration,
+// not identity, so tests that ask "is this offered" read the names without
+// it — otherwise every one of them is coupled to the scope of a phase.
+function names(labels: string[]): string[] {
+  return labels.map((l) => l.replace(/ \(Phase 1\)$/, ''));
+}
+
 test('Send grows one open slot, no goal steps; a fallback channel shows the FALLBACK tag on canvas', async ({ page }) => {
   await startNewCampaignWithGoal(page, 'Builder Spec: Send Chain', 'Card Events', 'Virtual card activated');
   await addEntryEvent(page, 'Journey Events', 'Pageload');
@@ -535,7 +542,7 @@ test('Condition: a Milestone filter is an offer plus a typed threshold, percent 
 
   // One Milestone choice in the menu — the fifty offers are behind a search,
   // not listed here — and no option names an amount or a day count.
-  const whatOptions = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const whatOptions = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(whatOptions.filter((o) => o === 'Milestone')).toHaveLength(1);
   for (const o of whatOptions) expect(o).not.toMatch(/Spend ₹/);
 
@@ -881,7 +888,7 @@ test('Condition picks its question from the one what list, with no Goal entry', 
   const drawer = page.locator('.sd-drawer.open');
   await expect(drawer.locator('label.f-label', { hasText: 'Source' })).toHaveCount(0);
   await addFilter(page);
-  const whatOptions = await drawer.locator('.cond-row').first().locator('select').first().locator('option').allTextContents();
+  const whatOptions = names(await drawer.locator('.cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(whatOptions).not.toContain('Goal');
   expect(whatOptions).toContain('Previous message outcome');
   await drawer.locator('.sd-foot button.btn.secondary').click();
@@ -922,7 +929,7 @@ test('The spec walkthrough: two Account money filters on entry, the same one on 
   await page.waitForTimeout(150);
 
   // Entry has no message before it, so Previous message is not offered here.
-  const entryWhat = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const entryWhat = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(entryWhat).not.toContain('Previous message outcome');
 
   await page.locator('.sd-drawer.open .sd-foot button.btn.primary').click();
@@ -934,7 +941,7 @@ test('The spec walkthrough: two Account money filters on entry, the same one on 
   await page.waitForTimeout(200);
   await addFilter(page);
 
-  const condWhat = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const condWhat = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   // Card and Customer filters are available here, and so is Previous message.
   expect(condWhat).toContain('Current OS amount');
   expect(condWhat).toContain('Card Expiry');
@@ -997,7 +1004,7 @@ test('App activity: search the event list, details follow the event, and the sen
   await page.waitForTimeout(200);
   await drawer.locator('.msel-option').first().click();
   await page.waitForTimeout(200);
-  await expect(drawer.locator('label.f-label', { hasText: 'Offer' })).toHaveCount(0);
+  await expect(drawer.locator('label.f-label').filter({ hasText: /^Offer$/ })).toHaveCount(0);
 
   // Offer clicked does, so the offer search appears.
   await drawer.locator('.msel-trigger').first().click();
@@ -1006,7 +1013,7 @@ test('App activity: search the event list, details follow the event, and the sen
   await page.waitForTimeout(200);
   await drawer.locator('.msel-option').first().click();
   await page.waitForTimeout(200);
-  await expect(drawer.locator('label.f-label', { hasText: 'Offer' })).toHaveCount(1);
+  await expect(drawer.locator('label.f-label').filter({ hasText: /^Offer$/ })).toHaveCount(1);
 
   await drawer.locator('.msel-trigger').nth(1).click();
   await page.waitForTimeout(150);
@@ -1170,8 +1177,16 @@ test('Campaign view: three tabs, and Basic Details reads back the setup', async 
   // Basic Details is the tab you land on, and it is a read-back.
   await expect(page.locator('.bd-row', { hasText: 'Goal' }).first()).toContainText('Virtual card activated');
   await expect(page.locator('.bd-row', { hasText: 'Control group' })).toContainText('10% held back');
-  // Neither exclusion list is on for this campaign, so it says so.
-  await expect(page.locator('.bd-row', { hasText: 'Exclusion lists' })).toContainText('No exclusion lists are applied');
+  // DNC is the only exclusion list in Phase 1, and it is on by default. The
+  // NPA list comes later, so it is not offered and not reported.
+  await expect(page.locator('.bd-row', { hasText: 'Do Not Contact' })).toContainText('On');
+  await expect(page.locator('.bd-row', { hasText: 'Non-Performing Assets' })).toHaveCount(0);
+  // Scope lives on the entry step now, not here, so the read-back reports it
+  // as one row. Matched on the row's own key cell — hasText is a
+  // case-insensitive substring, and "journey" appears in the conversion
+  // row's prose too.
+  const row = (key: string) => page.locator('.bd-row').filter({ has: page.locator('.bd-key', { hasText: new RegExp(`^${key}$`) }) });
+  await expect(row('Entry scope')).toContainText('anyone the entry matches');
 });
 
 test('Campaign view: clicking a step opens it read-only, without starting an edit', async ({ page }) => {

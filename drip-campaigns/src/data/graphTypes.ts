@@ -22,14 +22,18 @@ export interface DripNode {
   _config?: Record<string, unknown> | null;
 }
 
+// Quiet hours. The WINDOW is platform-wide, not a campaign setting: the
+// engine resolves it per (issuer, channel) from a policy only an internal
+// API writes, so every campaign gets the same default — 9pm to 9am,
+// Asia/Kolkata. See data/quietHours.ts for the numbers.
+//
+// What a campaign does decide is what happens to a message that comes due
+// inside the window, because that choice travels with the message itself
+// (quibbler's RestrictionStrategy, DROP or DEFER). Event-based nudges
+// already ship exactly this one control and nothing else; drip offered a
+// window and an off switch too, neither of which anything could honour.
 export interface DripQuietHours {
-  enabled: boolean;
-  // When quiet begins and when it lifts. A window crossing midnight
-  // (21:00 -> 09:00) is the normal case, not an edge one.
-  start: string;
-  end: string;
-  // What happens to a message that comes due inside the window.
-  behavior: 'defer' | 'skip';
+  handling: 'defer' | 'drop';
 }
 
 export interface DripEdge {

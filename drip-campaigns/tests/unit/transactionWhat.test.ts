@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ELIGIBILITY_META,
   dcComparisonsForFilter,
+  dcFilterGroupLabel,
   dcEntityForGroup,
   dcFilterAttrMeta,
   dcFilterOptionGroups,
@@ -29,9 +30,12 @@ describe('the Transaction group in the what picker', () => {
     expect(names).toContain('Transactions');
     // the lookback is still its own single-entry row, not a list of attributes
     const lookback = groups.find((g) => g.group === 'Transactions')!;
-    expect(lookback.options).toEqual([{ group: 'Transactions', field: '', label: 'Transactions' }]);
-    // singular is listed first, next to the plural it must not be confused with
+    expect(lookback.options).toEqual([{ group: 'Transactions', field: '', label: 'Transaction history' }]);
+    // Adjacent, but the picker no longer leans on that to tell them apart:
+    // the stored keys differ by one letter, so what a reader sees does not.
     expect(names.indexOf('Transaction')).toBe(names.indexOf('Transactions') - 1);
+    expect(dcFilterGroupLabel('Transaction')).toBe('This transaction');
+    expect(dcFilterGroupLabel('Transactions')).toBe('Transaction history');
   });
 
   it('an audience or condition is not offered it — there is no one transaction to mean', () => {

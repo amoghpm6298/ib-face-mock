@@ -16,6 +16,21 @@ export function dcDefaultTxnHistory(): DripTxnHistoryCriteria {
   return { filters: [], lookbackDuration: 90, lookbackUnit: 'days', existence: 'exists' };
 }
 
+// Entry scope — which population is eligible at all, as opposed to how
+// someone enters. The two are independent: any trigger can carry any scope,
+// so an event entry can be held to a journey's batch and an audience entry
+// with no filters of its own can be held to an offer's enrollees.
+//
+// Distinct from ENTRY_EVENT's own `journey`/`batch`/`offerType`/`offerName`,
+// which narrow the EVENT for Journey and Offer Events ("progress events from
+// the Onboarding journey"). This narrows the people.
+//
+// Evaluated at entry only. Once a customer is in, leaving the journey or the
+// offer does not take them out — the guardrails and the goal do that.
+export function dcDefaultEntryScope(): { scopeJourney: string; scopeBatch: string; scopeOffer: string } {
+  return { scopeJourney: '', scopeBatch: '', scopeOffer: '' };
+}
+
 export function dcDefaultConfig(type: DcNodeType): any {
   const map: Record<DcNodeType, unknown> = {
     ENTRY_SEGMENT: {
@@ -23,13 +38,14 @@ export function dcDefaultConfig(type: DcNodeType): any {
       // Rows are added one at a time and AND'd together.
       cohortDesc: 'All eligible customers', filters: [],
       repeat: false, recurrenceType: 'Monthly', dayOfMonth: '1', weekInterval: '1', dayOfWeek: 'Monday', dayInterval: '1', timeOfDay: '09:00',
+      ...dcDefaultEntryScope(),
     },
     // journey/batch/offerType/offerName: Journey/Offer Events' own
     // scoping, same optional-field pattern as everything else added this
     // session — blank by default, only ever meaningful for those two
     // categories (see EventScopingFields.tsx), absent on every campaign
     // saved before this existed.
-    ENTRY_EVENT: { eventCategory: Object.keys(EVENT_CATEGORIES)[0], eventType: '', conditions: [], journey: '', batch: '', offerType: '', offerName: '' },
+    ENTRY_EVENT: { eventCategory: Object.keys(EVENT_CATEGORIES)[0], eventType: '', conditions: [], journey: '', batch: '', offerType: '', offerName: '', ...dcDefaultEntryScope() },
     // fallbackChannel '' means no fallback configured — a Send is a
     // single-channel message by default. account/templateId are the
     // primary channel's; fallbackAccount/fallbackTemplateId are a
@@ -99,11 +115,15 @@ export function dcAddFormValid(t: DcNodeType, p: any): boolean {
     // what, so a Branch arm and an Entry filter are judged by the same rule.
     const what = dcBranchWhatOf(p);
     if (what.group !== 'Transactions' && what.group !== 'Previous message' && !what.field) return false;
-    return (
-      (p.branches || []).length > 0 &&
-      (p.branches || []).every((b: any) =>
-        dcFilterRowComplete({ ...what, operator: b.operator, value: b.value, value2: b.value2, values: b.values, details: b.details, txn: p.txn })
-      )
+    if ((p.branches || []).length === 0) return false;
+    // A Transaction history branch shares the window and routes on what the
+    // transactions were, so each arm is judged on its own conditions rather
+    // than on one comparison against a shared filter.
+    if (what.group === 'Transactions') {
+      return (p.branches || []).every((b: any) => (b.txnFilters || []).some((c: any) => c.attribute && ((c.values && c.values.length) || c.value)));
+    }
+    return (p.branches || []).every((b: any) =>
+      dcFilterRowComplete({ ...what, operator: b.operator, value: b.value, value2: b.value2, values: b.values, details: b.details, txn: p.txn })
     );
   }
   // A Condition has to actually check something — otherwise Yes/No is

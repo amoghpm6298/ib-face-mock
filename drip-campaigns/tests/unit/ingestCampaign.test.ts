@@ -62,20 +62,38 @@ describe('ingestCampaignJson', () => {
   });
 });
 
-describe('Create does not put Import on the list, and scratch is untouched', () => {
-  it('the list still only has Create', () => {
+describe('Create offers both routes from the list, and scratch is untouched', () => {
+  // Scratch-or-import used to be a screen of its own between the button and
+  // the wizard — a page load to answer a question with two answers. It is a
+  // menu on the list's Create button now, so both routes live here and the
+  // mode reaches CreateFlow already decided.
+  it('the list carries both routes, on the Create button', () => {
     const list = readFileSync(new URL('../../src/list/DripList.tsx', import.meta.url), 'utf8');
     expect(list).toMatch(/Create Drip Campaign/);
-    expect(list).not.toMatch(/Import/);
+    expect(list).toMatch(/Create from scratch/);
+    expect(list).toMatch(/Import/);
+    expect(list).toMatch(/onCreate\('scratch'\)/);
+    expect(list).toMatch(/onCreate\('import'\)/);
+    // Plain buttons: role="menuitem" would override the implicit button role
+    // and every test that reaches for the button by name would stop finding
+    // it, which is exactly what happened when this was first written.
+    expect(list).not.toMatch(/role="menuitem"/);
   });
 
-  it('the chooser is only on create with no initial', () => {
+  it('the chooser screen is gone — CreateFlow is told which mode it is in', () => {
+    const flow = readFileSync(new URL('../../src/wizard/CreateFlow.tsx', import.meta.url), 'utf8');
+    expect(flow).not.toMatch(/'choose'/);
+    expect(flow).toMatch(/mode: 'scratch' \| 'import'/);
+  });
+
+  it('create passes a mode and no initial', () => {
     const app = readFileSync(new URL('../../src/DripCampaignsApp.tsx', import.meta.url), 'utf8');
     expect(app).toMatch(/CreateFlow/);
     expect(app).toMatch(/kind === 'create'/);
     const createBlock = app.match(/<CreateFlow[\s\S]*?\/>/)?.[0];
     expect(createBlock).toBeTruthy();
     expect(createBlock).toMatch(/onImported=/);
+    expect(createBlock).toMatch(/mode=\{view\.mode\}/);
     expect(createBlock).not.toMatch(/initial=/);
     const flow = readFileSync(new URL('../../src/wizard/CreateFlow.tsx', import.meta.url), 'utf8');
     expect(flow).toMatch(/mode === 'scratch'/);

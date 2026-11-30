@@ -140,7 +140,7 @@ export interface AttrMeta {
   options?: string[];
   // How this number reads in a sentence. Only affects display: '20000'
   // stays '20000' in storage, and shows as '₹20,000' or '70%'.
-  unit?: 'rupees' | 'percent';
+  unit?: 'rupees' | 'percent' | 'points' | 'days';
 }
 export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
   Customer: {
@@ -167,7 +167,27 @@ export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
     'eSign completed': { type: 'bool' },
     'eNACH completed': { type: 'bool' },
     Status: { type: 'select', options: ['Active', 'Charge off', 'Pending closure', 'Closed', 'Dormant', 'Suspended', 'Forced suspended'] },
+    // Delinquency, as two separate questions. DPD is the number of days
+    // past due, so a campaign can hold itself to "not more than 0" rather
+    // than excluding everyone with any history. NPA is the flag itself,
+    // filterable here as well as being a guardrail — the guardrail excludes
+    // NPA customers from every step, this asks about them so a collections
+    // campaign can target them deliberately.
+    DPD: { type: 'number', unit: 'days' },
+    NPA: { type: 'bool' },
     'Smart Tag': { type: 'smartTag' },
+    // Both come from cms_db.credit_account, which is what the campaign team
+    // queries today: last_statement_generated_on is the bill date,
+    // last_statement_due_on is the due date. Where the due date is missing
+    // the team's own rule is bill date + 20 days.
+    //
+    // ironbank marks both columns @Deprecated on the account and treats
+    // CardStatement.dueDate as authoritative — but the account columns are
+    // what campaigns actually run on, so that is what the warehouse should
+    // carry. Worth knowing the deprecation is there: if those columns ever
+    // stop being written, every bill-timed campaign goes quiet rather than
+    // failing loudly.
+    'Statement generated on': { type: 'date' },
     'Statement Due Date': { type: 'date' },
     'Created On': { type: 'date' },
     'Last Updated On': { type: 'date' },
@@ -206,6 +226,14 @@ export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
       ...CARD_CONTROL_LIMITS.map((lim) => [`${ch} ${lim}`, { type: 'number' as AttrType, unit: 'rupees' as const }]),
     ])
   ),
+  // Reward points. Two numbers and a date, which is all the reward use cases
+  // ask for: who holds points, and whose are about to lapse. A reward-expiry
+  // campaign cannot be targeted without the second one — it can only blast
+  // the whole base, which is what DRIP-004 was doing.
+  Rewards: {
+    'Available points': { type: 'number', unit: 'points' },
+    'Points expiring by': { type: 'date' },
+  },
   Transaction: {
     'Transaction Type': { type: 'multiSelect', options: TRANSACTION_SUBTYPE_OPTIONS },
     'Transaction Status': { type: 'multiSelect', options: ['APPROVED', 'SETTLED', 'PARTIALLY_SETTLED', 'EXPIRED', 'CANCELED'] },
@@ -398,7 +426,15 @@ export function dcNormalizeOperator(op: string | undefined): string {
 // than or equal to ₹20,000". Numbers get the full six; dates keep the same
 // four they always had, just worded to read.
 export const NUMBER_COMPARISONS = ['is', 'is more than', 'is at least', 'is less than', 'is at most', 'is between'];
-export const DATE_COMPARISONS = ['is', 'is after', 'is before', 'is between'];
+// The last two are relative, and they are the ones a recurring campaign
+// needs: "points expiring in the next 30 days" has to mean 30 days from
+// each run, not one fixed date typed once. Their `value` is a number of
+// days, not a date — see DC_RELATIVE_DATE_OPERATORS.
+export const DATE_COMPARISONS = ['is', 'is after', 'is before', 'is between', 'is within the last', 'is within the next'];
+export const DC_RELATIVE_DATE_OPERATORS = ['is within the last', 'is within the next'];
+export function dcIsRelativeDateOperator(op: string | undefined): boolean {
+  return !!op && DC_RELATIVE_DATE_OPERATORS.includes(op);
+}
 export function dcOperatorsForAttribute(meta: AttrMeta | null | undefined, opts?: { locked?: boolean }): string[] {
   // A locked attribute falls back to the free-text operator list ONLY when
   // it has no metadata of its own. One with a closed list is an ordinary
@@ -526,7 +562,23 @@ export function deliveryStatusOptionsForSend(send: PrevStepSend): string[] {
 // lookback window", Milestone is still one benefit and a progress
 // comparison, Previous message is still the previous send's outcome.
 // ---------------------------------------------------------------------------
-export type FilterGroup = 'Account' | 'Card' | 'Card controls' | 'Customer' | 'Transaction' | 'Transactions' | 'Milestone' | 'App activity' | 'Previous message';
+export type FilterGroup = 'Account' | 'Card' | 'Card controls' | 'Customer' | 'Rewards' | 'Transaction' | 'Transactions' | 'Milestone' | 'App activity' | 'Previous message';
+// What each group is CALLED in the picker, where the stored key is not a
+// good name for the question.
+//
+// "Transaction" and "Transactions" differ by one letter and ask completely
+// different things — the singular is the transaction that triggered this
+// journey, the plural is how many happened in a window. Relying on the
+// reader to spot the "s", and on the two sitting next to each other, is not
+// a design. The stored keys do not change; only what is shown.
+export const DC_FILTER_GROUP_LABELS: Record<string, string> = {
+  Transaction: 'This transaction',
+  Transactions: 'Transaction history',
+};
+export function dcFilterGroupLabel(group: string): string {
+  return DC_FILTER_GROUP_LABELS[group] || group;
+}
+
 export const TXN_EXISTS = 'a matching transaction exists';
 export const TXN_NONE = 'no matching transaction exists';
 export const PREV_MESSAGE_FIELD = 'Outcome';
@@ -547,7 +599,22 @@ export interface FilterOptionGroup {
 // There is no Entry event group. The entry event and its details belong to
 // the entry step, where the manager says who starts; a later Condition or
 // Branch does not ask about that same event again.
-export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean }): FilterOptionGroup[] {
+// A Branch asks one question and routes several ways, and it always carries
+// a catch-all. So the question has to have more than two answers: on a
+// yes/no attribute the arms can only say "is Yes" and "is No", and the
+// catch-all is then a path nobody can reach — a dead route drawn on the
+// canvas. That question is a Condition.
+//
+// Transaction history is NOT one of these, though its existence comparison
+// looks like it. A Branch on it shares a window and routes on what the
+// transactions were: under five thousand on one MCC, five to ten on the
+// same, over ten on another. That is the use case a Branch exists for.
+export function dcIsTwoValued(group: string, field: string): boolean {
+  const t = dcFilterAttrMeta(group, field)?.type;
+  return t === 'bool' || t === 'onoff';
+}
+
+export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean; branch?: boolean }): FilterOptionGroup[] {
   const fromEntity = (g: FilterGroup, entity: string): FilterOptionGroup => ({
     group: g,
     options: Object.keys(ELIGIBILITY_META[entity] || {}).map((field) => ({ group: g, field, label: field })),
@@ -558,6 +625,7 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
     // Sits next to Card because it is the same card, just its controls.
     fromEntity('Card controls', 'Card controls'),
     fromEntity('Customer', 'Customer'),
+    fromEntity('Rewards', 'Rewards'),
   ];
   // Transaction, singular: one transaction's own attributes — the ticket
   // size of the purchase this branch is routing on. Deliberately NOT
@@ -570,7 +638,7 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
   // condition has no one transaction to mean, which is what the lookback
   // row is for.
   if (opts?.transactionAttributes) groups.push(fromEntity('Transaction', 'Transaction'));
-  groups.push({ group: 'Transactions', options: [{ group: 'Transactions', field: '', label: 'Transactions' }] });
+  groups.push({ group: 'Transactions', options: [{ group: 'Transactions', field: '', label: 'Transaction history' }] });
   // Omitted entirely when the program has no milestone offers configured —
   // an empty group would read as a dead end, and there is nothing honest to
   // put in it.
@@ -589,13 +657,20 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
   if (opts?.previousMessage) {
     groups.push({ group: 'Previous message', options: [{ group: 'Previous message', field: PREV_MESSAGE_FIELD, label: 'Previous message outcome' }] });
   }
+  // On a Branch, drop the questions that only have two answers, and any
+  // group left empty by that. They remain everywhere else.
+  if (opts?.branch) {
+    return groups
+      .map((g) => ({ ...g, options: g.options.filter((o) => !dcIsTwoValued(o.group, o.field)) }))
+      .filter((g) => g.options.length > 0);
+  }
   return groups;
 }
 
 // The entity whose attribute metadata backs a group, for the three groups
 // that are plain attribute lookups. The other three carry their own shape.
 export function dcEntityForGroup(group: string): string | null {
-  return group === 'Account' || group === 'Card' || group === 'Card controls' || group === 'Customer' || group === 'Transaction' ? group : null;
+  return group === 'Account' || group === 'Card' || group === 'Card controls' || group === 'Customer' || group === 'Rewards' || group === 'Transaction' ? group : null;
 }
 export function dcFilterAttrMeta(group: string, field: string): AttrMeta | null {
   const entity = dcEntityForGroup(group);

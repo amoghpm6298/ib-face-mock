@@ -23,12 +23,22 @@ import { dcDecisionBranchSummary } from '../../src/reducer/labelMeta';
 
 describe('the grouped what list', () => {
   it('is in the stated order, and Previous message only appears where there is a message', () => {
-    expect(dcFilterOptionGroups().map((g) => g.group)).toEqual(['Account', 'Card', 'Card controls', 'Customer', 'Transactions', 'Milestone', 'App activity']);
+    expect(dcFilterOptionGroups().map((g) => g.group)).toEqual([
+      'Account',
+      'Card',
+      'Card controls',
+      'Customer',
+      'Rewards',
+      'Transactions',
+      'Milestone',
+      'App activity',
+    ]);
     expect(dcFilterOptionGroups({ previousMessage: true }).map((g) => g.group)).toEqual([
       'Account',
       'Card',
       'Card controls',
       'Customer',
+      'Rewards',
       'Transactions',
       'Milestone',
       'App activity',

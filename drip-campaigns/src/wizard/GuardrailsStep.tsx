@@ -7,14 +7,20 @@
 // on Basic Details, not configurable here).
 import { ChipPicker } from '../components/ChipPicker';
 import type { DripQuietHours } from '../data/graphTypes';
+import { dcQuietWindowSentence } from '../data/quietHours';
 
-const GUARDRAIL_OPTIONS = ['Do Not Contact (DNC)', 'Non-Performing Assets (NPA)'] as const;
+// DNC only in Phase 1. The NPA exclusion list comes later, so it is named
+// here rather than offered — a chip you can turn on that nothing enforces
+// is worse than a line saying it is not here yet.
+//
+// Not to be confused with the NPA *attribute*, which is in Phase 1: that
+// asks whether an account is non-performing, so a collections campaign can
+// target one deliberately. This list would exclude them from every step.
+const GUARDRAIL_OPTIONS = ['Do Not Contact (DNC)'] as const;
 
 export function GuardrailsStep({
   dnc,
   onDncChange,
-  npa,
-  onNpaChange,
   quietHours,
   onQuietHoursChange,
   conversionCheck,
@@ -23,8 +29,6 @@ export function GuardrailsStep({
 }: {
   dnc: boolean;
   onDncChange: (v: boolean) => void;
-  npa: boolean;
-  onNpaChange: (v: boolean) => void;
   quietHours: DripQuietHours;
   onQuietHoursChange: (v: DripQuietHours) => void;
   // Owned by the Goal step; listed here because this is where someone asks
@@ -35,10 +39,9 @@ export function GuardrailsStep({
   onSaveDraft: () => void;
   onContinue: () => void;
 }) {
-  const selected = [...(dnc ? ['Do Not Contact (DNC)'] : []), ...(npa ? ['Non-Performing Assets (NPA)'] : [])];
+  const selected = dnc ? ['Do Not Contact (DNC)'] : [];
   function onToggle(value: string) {
     if (value === 'Do Not Contact (DNC)') onDncChange(!dnc);
-    if (value === 'Non-Performing Assets (NPA)') onNpaChange(!npa);
   }
 
   return (
@@ -49,60 +52,38 @@ export function GuardrailsStep({
       <div className="wiz-section">
         <div className="wiz-group-label">Exclusion Lists</div>
         <ChipPicker options={[...GUARDRAIL_OPTIONS]} selected={selected} onToggle={onToggle} />
-        <p className="f-hint" style={{ margin: '10px 0 0' }}>Both are on by default. Turn one off only if this campaign targets that group. For example, an NPA recovery campaign turns off NPA.</p>
+        <p className="f-hint" style={{ margin: '10px 0 0' }}>On by default. Turn it off only if this campaign is meant to reach people on the list.</p>
+        <p className="f-hint" style={{ margin: '6px 0 0' }}>
+          An NPA exclusion list comes later. Until then a campaign that must avoid non-performing accounts excludes them with an NPA filter on
+          the entry step, which is checked at entry rather than at every step.
+        </p>
       </div>
 
       <div className="wiz-section">
         <div className="wiz-group-label">Quiet Hours</div>
-        <div className="toggle-row">
-          <div>
-            <div className="toggle-row-label">Do not send during quiet hours</div>
-            <div className="toggle-row-sub">TRAI allows promotional messages between 9am and 9pm. On by default.</div>
-          </div>
-          <div
-            className={`toggle ${quietHours.enabled ? 'on' : ''}`}
-            onClick={() => onQuietHoursChange({ ...quietHours, enabled: !quietHours.enabled })}
-          />
+        {/* One control, the same one event-based nudges ships. The window
+            itself is platform-wide and nothing in the product sets it, so it
+            is stated rather than offered — a time picker here would write a
+            value the engine never reads. */}
+        <p className="f-hint" style={{ margin: '0 0 12px' }}>
+          {dcQuietWindowSentence()} TRAI allows promotional messages between 9am and 9pm, so this applies to every campaign and
+          cannot be turned off.
+        </p>
+        <div className="f-group">
+          <label className="f-label">A message that comes due during quiet hours</label>
+          <select
+            className="f-input"
+            value={quietHours.handling}
+            onChange={(e) => onQuietHoursChange({ handling: e.target.value as DripQuietHours['handling'] })}
+          >
+            <option value="defer">Queue to the next slot</option>
+            <option value="drop">Drop the message</option>
+          </select>
+          <p className="f-hint">
+            Queueing keeps the message but delivers it late. Dropping keeps the timing honest but the customer never gets that one.
+            The journey carries on either way.
+          </p>
         </div>
-        {quietHours.enabled && (
-          <>
-            <div className="f-row2" style={{ marginTop: 12 }}>
-              <div className="f-group">
-                <label className="f-label">Quiet from</label>
-                <input
-                  className="f-input"
-                  type="time"
-                  value={quietHours.start}
-                  onChange={(e) => onQuietHoursChange({ ...quietHours, start: e.target.value })}
-                />
-              </div>
-              <div className="f-group">
-                <label className="f-label">Until</label>
-                <input
-                  className="f-input"
-                  type="time"
-                  value={quietHours.end}
-                  onChange={(e) => onQuietHoursChange({ ...quietHours, end: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="f-group">
-              <label className="f-label">A message that comes due during quiet hours</label>
-              <select
-                className="f-input"
-                value={quietHours.behavior}
-                onChange={(e) => onQuietHoursChange({ ...quietHours, behavior: e.target.value as DripQuietHours['behavior'] })}
-              >
-                <option value="defer">Waits, and sends when quiet hours end</option>
-                <option value="skip">Is not sent at all</option>
-              </select>
-              <p className="f-hint">
-                Waiting keeps the message but delivers it late. Skipping keeps the timing honest but the customer never gets that
-                one. The journey carries on either way.
-              </p>
-            </div>
-          </>
-        )}
       </div>
 
       <div className="wiz-section">
@@ -123,7 +104,7 @@ export function GuardrailsStep({
         </div>
         <div className="bd-row">
           <div className="sp-row-key">Exclusion lists</div>
-          <div>{dnc || npa ? `${[dnc && 'DNC', npa && 'NPA'].filter(Boolean).join(' and ')}. Set above.` : 'None applied.'}</div>
+          <div>{dnc ? 'DNC. Set above.' : 'None applied.'}</div>
         </div>
         <div className="bd-row">
           <div className="sp-row-key">Opt-outs</div>
@@ -131,7 +112,7 @@ export function GuardrailsStep({
         </div>
         <div className="bd-row">
           <div className="sp-row-key">Quiet hours</div>
-          <div>{quietHours.enabled ? 'Applied. Set above.' : 'Off — messages can go out at any time of day.'}</div>
+          <div>{quietHours.handling === 'drop' ? 'Applied. A message due inside the window is dropped.' : 'Applied. A message due inside the window is queued.'}</div>
         </div>
       </div>
 

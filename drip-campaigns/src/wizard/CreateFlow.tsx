@@ -1,4 +1,6 @@
-// Create: from scratch or import. Scratch is the existing wizard, untouched.
+// Create: from scratch or import. Which one was asked on a screen of its
+// own; it is a menu on the list's Create button now, so the mode arrives
+// already decided and this component only ever shows one of the two.
 import { useState } from 'react';
 import type { DripCampaign } from '../data/graphTypes';
 import { parseCampaignFile } from '../data/ingestCampaign';
@@ -6,19 +8,20 @@ import { DripBuilder, type DripBuilderPayload } from './DripBuilder';
 import './dripBuilder.css';
 
 export function CreateFlow({
+  mode,
   nextId,
   onImported,
   onBack,
   onSaveDraft,
   onSubmit,
 }: {
+  mode: 'scratch' | 'import';
   nextId: string;
   onImported: (campaign: DripCampaign) => void;
   onBack: () => void;
   onSaveDraft: (payload: DripBuilderPayload) => void;
   onSubmit: (payload: DripBuilderPayload) => void;
 }) {
-  const [mode, setMode] = useState<'choose' | 'scratch' | 'import'>('choose');
   const [paste, setPaste] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -35,11 +38,12 @@ export function CreateFlow({
     return <DripBuilder onBack={onBack} onSaveDraft={onSaveDraft} onSubmit={onSubmit} />;
   }
 
-  if (mode === 'import') {
-    return (
+  return (
       <div className="dcb-mid">
         <div className="dcb-mid-inner" style={{ maxWidth: 640, padding: 24 }}>
-          <button className="btn" onClick={() => { setMode('choose'); setError(null); }}>
+          {/* Back goes to the list: there is no choose screen behind this
+              any more. */}
+          <button className="btn" onClick={onBack}>
             Back
           </button>
           <h1 className="wiz-heading" style={{ marginTop: 16 }}>Import a campaign</h1>
@@ -79,26 +83,5 @@ export function CreateFlow({
           {error ? <p className="wiz-sub" style={{ color: 'var(--error-text)', marginTop: 12 }}>{error}</p> : null}
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="dcb-mid">
-      <div className="dcb-mid-inner" style={{ maxWidth: 720, padding: 24 }}>
-        <button className="btn" onClick={onBack}>Back</button>
-        <h1 className="wiz-heading" style={{ marginTop: 16 }}>New drip campaign</h1>
-        <p className="wiz-sub">Start empty, or bring in a campaign the designer downloaded.</p>
-        <div className="create-choose">
-          <button type="button" className="create-choose-card" onClick={() => setMode('scratch')}>
-            <strong>Create from scratch</strong>
-            <span>Basic details, goal, then the canvas — same as today.</span>
-          </button>
-          <button type="button" className="create-choose-card" onClick={() => setMode('import')}>
-            <strong>Import</strong>
-            <span>Paste or upload JSON from the campaign designer.</span>
-          </button>
-        </div>
-      </div>
-    </div>
   );
 }

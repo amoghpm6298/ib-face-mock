@@ -5,6 +5,7 @@ import type { DripCampaign } from '../data/graphTypes';
 import { dcConversionSentence } from '../data/conversionWindow';
 import { dcQuietHoursSentence } from '../data/quietHours';
 import { dcGoalLabel } from '../reducer/labelMeta';
+import { MILESTONE_OFFERS } from '../data/sharedConstants';
 import { ImportedFilePanel } from '../components/ImportedFilePanel';
 
 function Row({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
@@ -29,8 +30,12 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
   const reEntry = c.allowReEntry
     ? `Allowed after ${c.reEntryCooloffDuration ?? 0} ${c.reEntryCooloffUnit ?? 'days'}`
     : 'Not allowed — a customer who finishes does not come back in';
+  // Scope lives on the entry step, because it narrows who enters. Read it
+  // from there rather than duplicating it on the campaign.
+  const entry = c.root?.rootId ? c.root.nodes[c.root.rootId] : null;
+  const scope = (entry?._config || {}) as { scopeJourney?: string; scopeBatch?: string; scopeOffer?: string };
+  const offerName = scope.scopeOffer ? MILESTONE_OFFERS.find((o) => o.id === scope.scopeOffer)?.name || scope.scopeOffer : '';
   const dnc = c.guardrails?.dnc;
-  const npa = c.guardrails?.npa;
 
   return (
     <div className="bd-wrap">
@@ -44,6 +49,16 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
         <div className="bd-section-title">Scope</div>
         <Row label="Issuer" value={c.issuer || none('No issuer set')} />
         <Row label="Programs" value={programs || none('No programs selected')} />
+        <Row
+          label="Entry scope"
+          value={
+            scope.scopeJourney || offerName
+              ? [scope.scopeJourney && `${scope.scopeJourney}${scope.scopeBatch ? ` · ${scope.scopeBatch}` : ' · every batch'}`, offerName]
+                  .filter(Boolean)
+                  .join(' · ')
+              : none('None — anyone the entry matches')
+          }
+        />
       </section>
 
       <section className="bd-section">
@@ -103,10 +118,9 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
       <section className="bd-section">
         <div className="bd-section-title">Guardrails</div>
         <Row label="Quiet hours" value={dcQuietHoursSentence(c.guardrails?.quietHours)} />
-        {dnc || npa ? (
+        {dnc ? (
           <>
             <Row label="Do Not Contact" value={dnc ? 'On' : 'Off'} />
-            <Row label="Non-Performing Assets" value={npa ? 'On' : 'Off'} />
             <p className="bd-note">Checked at every step. A customer who matches skips the rest of the journey.</p>
           </>
         ) : (
