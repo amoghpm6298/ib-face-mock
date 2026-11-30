@@ -140,7 +140,7 @@ export interface AttrMeta {
   options?: string[];
   // How this number reads in a sentence. Only affects display: '20000'
   // stays '20000' in storage, and shows as '₹20,000' or '70%'.
-  unit?: 'rupees' | 'percent' | 'points';
+  unit?: 'rupees' | 'percent' | 'points' | 'days';
 }
 export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
   Customer: {
@@ -167,6 +167,14 @@ export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
     'eSign completed': { type: 'bool' },
     'eNACH completed': { type: 'bool' },
     Status: { type: 'select', options: ['Active', 'Charge off', 'Pending closure', 'Closed', 'Dormant', 'Suspended', 'Forced suspended'] },
+    // Delinquency, as two separate questions. DPD is the number of days
+    // past due, so a campaign can hold itself to "not more than 0" rather
+    // than excluding everyone with any history. NPA is the flag itself,
+    // filterable here as well as being a guardrail — the guardrail excludes
+    // NPA customers from every step, this asks about them so a collections
+    // campaign can target them deliberately.
+    DPD: { type: 'number', unit: 'days' },
+    NPA: { type: 'bool' },
     'Smart Tag': { type: 'smartTag' },
     // Both come from cms_db.credit_account, which is what the campaign team
     // queries today: last_statement_generated_on is the bill date,

@@ -7,9 +7,17 @@
 # noise, and the result lands on the commit instead of in a chat message.
 name: drip-campaigns
 
+# Only when the app or its tests change. A markdown-only push does not need
+# a browser suite, and a run that cannot fail teaches nothing.
 on:
   push:
+    paths:
+      - 'drip-campaigns/**'
+      - '.github/workflows/drip-campaigns.yml'
   pull_request:
+    paths:
+      - 'drip-campaigns/**'
+      - '.github/workflows/drip-campaigns.yml'
 
 defaults:
   run:

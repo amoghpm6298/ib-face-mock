@@ -25,6 +25,7 @@ import {
   type AttrMeta,
 } from '../data/sharedConstants';
 import { dcDefaultFilterRow, dcDefaultTxnForRow, dcDetailsForEvent } from '../data/filters';
+import { dcIsPhase1, DC_LATER_PHASE_SUFFIX } from '../data/phase1Attributes';
 
 const SEP = '::';
 
@@ -67,6 +68,7 @@ export function WhatSelect({
           {g.options.map((o) => (
             <option key={`${o.group}${SEP}${o.field}`} value={`${o.group}${SEP}${o.field}`}>
               {o.label}
+              {dcIsPhase1(o.group, o.field) ? '' : DC_LATER_PHASE_SUFFIX}
             </option>
           ))}
         </optgroup>
@@ -149,7 +151,7 @@ export function AppOfferDetail({ value, onChange }: { value: string; onChange: (
 
 // A unit beside the input, so the row reads the same way the sentence will.
 // Points is a word rather than a sign because there is no symbol for it.
-const UNIT_ADORNMENT: Record<NonNullable<AttrMeta['unit']>, string> = { rupees: '\u20B9', percent: '%', points: 'pts' };
+const UNIT_ADORNMENT: Record<NonNullable<AttrMeta['unit']>, string> = { rupees: '\u20B9', percent: '%', points: 'pts', days: 'days' };
 function UnitAdornment({ unit }: { unit?: AttrMeta['unit'] }) {
   if (!unit) return null;
   return <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--gray-600)' }}>{UNIT_ADORNMENT[unit]}</span>;
