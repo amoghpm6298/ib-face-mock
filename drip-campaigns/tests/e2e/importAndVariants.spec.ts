@@ -98,7 +98,7 @@ test('a new Experiment variant is never named the same as one already there', as
 test('the Import screen says what is wrong with a file it will not take', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: '+ Create Drip Campaign' }).click();
-  await page.locator('.create-choose-card', { hasText: 'Import' }).click();
+  await page.locator('.dl-create-menu button', { hasText: 'Import' }).click();
   await page.waitForTimeout(200);
 
   // An edge pointing at a step that is not in the file. This used to import

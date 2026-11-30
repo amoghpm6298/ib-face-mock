@@ -16,8 +16,20 @@ import type { DripCampaign, DripCampaignStatus } from '../data/graphTypes';
 
 type KpiKey = 'total' | 'ACTIVE' | 'SCHEDULED' | 'DRAFT' | 'EXPIRED';
 
-export function DripList({ campaigns, onOpen, onCreate }: { campaigns: DripCampaign[]; onOpen: (c: DripCampaign) => void; onCreate: () => void }) {
+export function DripList({
+  campaigns,
+  onOpen,
+  onCreate,
+}: {
+  campaigns: DripCampaign[];
+  onOpen: (c: DripCampaign) => void;
+  onCreate: (mode: 'scratch' | 'import') => void;
+}) {
   const [search, setSearch] = useState('');
+  // Scratch or import was a whole screen between the button and the wizard,
+  // which is a page-load to answer a question with two answers. It is a menu
+  // on the button now, so "create" still means one click to the builder.
+  const [createOpen, setCreateOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<DripCampaignStatus | ''>('');
   const [issuerFilter, setIssuerFilter] = useState('');
   const [programFilter, setProgramFilter] = useState('');
@@ -70,9 +82,31 @@ export function DripList({ campaigns, onOpen, onCreate }: { campaigns: DripCampa
             {hasActiveFilters ? `${filtered.length} of ${campaigns.length} campaigns` : `${campaigns.length} campaigns`}
           </p>
         </div>
-        <button className="btn primary" onClick={onCreate} id="newCampaignBtn">
-          + Create Drip Campaign
-        </button>
+        <div className="dl-create">
+          <button className="btn primary" onClick={() => setCreateOpen((o) => !o)} id="newCampaignBtn" aria-expanded={createOpen}>
+            + Create Drip Campaign
+          </button>
+          {createOpen && (
+            <>
+              {/* Clicking anywhere else closes it, which is what a menu does. */}
+              <div className="dl-create-backdrop" onClick={() => setCreateOpen(false)} />
+              {/* Plain buttons, deliberately: role="menu"/"menuitem" would
+                  override their implicit button role, and "the thing you
+                  click to create from scratch" is a button to everything
+                  that reads this page. */}
+              <div className="dl-create-menu">
+                <button type="button" onClick={() => { setCreateOpen(false); onCreate('scratch'); }}>
+                  <strong>Create from scratch</strong>
+                  <span>Basic details, goal, then the canvas.</span>
+                </button>
+                <button type="button" onClick={() => { setCreateOpen(false); onCreate('import'); }}>
+                  <strong>Import</strong>
+                  <span>Paste or upload JSON from the campaign designer.</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="kpi-grid">
