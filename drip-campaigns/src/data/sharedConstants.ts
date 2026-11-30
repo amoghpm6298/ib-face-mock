@@ -563,6 +563,22 @@ export function deliveryStatusOptionsForSend(send: PrevStepSend): string[] {
 // comparison, Previous message is still the previous send's outcome.
 // ---------------------------------------------------------------------------
 export type FilterGroup = 'Account' | 'Card' | 'Card controls' | 'Customer' | 'Rewards' | 'Transaction' | 'Transactions' | 'Milestone' | 'App activity' | 'Previous message';
+// What each group is CALLED in the picker, where the stored key is not a
+// good name for the question.
+//
+// "Transaction" and "Transactions" differ by one letter and ask completely
+// different things — the singular is the transaction that triggered this
+// journey, the plural is how many happened in a window. Relying on the
+// reader to spot the "s", and on the two sitting next to each other, is not
+// a design. The stored keys do not change; only what is shown.
+export const DC_FILTER_GROUP_LABELS: Record<string, string> = {
+  Transaction: 'This transaction',
+  Transactions: 'Transaction history',
+};
+export function dcFilterGroupLabel(group: string): string {
+  return DC_FILTER_GROUP_LABELS[group] || group;
+}
+
 export const TXN_EXISTS = 'a matching transaction exists';
 export const TXN_NONE = 'no matching transaction exists';
 export const PREV_MESSAGE_FIELD = 'Outcome';
@@ -607,7 +623,7 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
   // condition has no one transaction to mean, which is what the lookback
   // row is for.
   if (opts?.transactionAttributes) groups.push(fromEntity('Transaction', 'Transaction'));
-  groups.push({ group: 'Transactions', options: [{ group: 'Transactions', field: '', label: 'Transactions' }] });
+  groups.push({ group: 'Transactions', options: [{ group: 'Transactions', field: '', label: 'Transaction history' }] });
   // Omitted entirely when the program has no milestone offers configured —
   // an empty group would read as a dead end, and there is nothing honest to
   // put in it.

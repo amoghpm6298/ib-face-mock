@@ -17,6 +17,7 @@ import {
   TXN_EXISTS,
   dcComparisonsForFilter,
   dcFilterAttrMeta,
+  dcFilterGroupLabel,
   dcFilterOptionGroups,
   deliveryStatusOptionsAll,
   deliveryStatusOptionsForSend,
@@ -64,7 +65,7 @@ export function WhatSelect({
     >
       <option value="">What</option>
       {groups.map((g) => (
-        <optgroup key={g.group} label={g.group}>
+        <optgroup key={g.group} label={dcFilterGroupLabel(g.group)}>
           {g.options.map((o) => (
             <option key={`${o.group}${SEP}${o.field}`} value={`${o.group}${SEP}${o.field}`}>
               {o.label}
