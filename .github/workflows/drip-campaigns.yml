@@ -1,0 +1,53 @@
+# Runs the drip-campaigns checks on every push and pull request.
+#
+# Why this exists: the browser suite needs a machine with memory to spare,
+# and running it on a laptop that is swapping produces failures that have
+# nothing to do with the code — net::ERR_ABORTED on navigations that work
+# fine when run one at a time. A clean runner removes that whole class of
+# noise, and the result lands on the commit instead of in a chat message.
+name: drip-campaigns
+
+on:
+  push:
+  pull_request:
+
+defaults:
+  run:
+    working-directory: drip-campaigns
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: drip-campaigns/package-lock.json
+
+      - run: npm ci
+
+      # tsc runs as part of build (tsc -b && vite build), so a type error
+      # fails here rather than silently shipping.
+      - run: npm run build
+
+      - run: npm run lint
+
+      - run: npm test
+
+      # The config uses channel: 'chrome', so install Google Chrome rather
+      # than the bundled chromium.
+      - run: npx playwright install --with-deps chrome
+
+      - run: npx playwright test
+
+      # Traces and screenshots for anything that failed, so a red run can be
+      # read without reproducing it locally.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: drip-campaigns/test-results/
+          retention-days: 7

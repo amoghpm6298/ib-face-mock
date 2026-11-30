@@ -997,7 +997,7 @@ test('App activity: search the event list, details follow the event, and the sen
   await page.waitForTimeout(200);
   await drawer.locator('.msel-option').first().click();
   await page.waitForTimeout(200);
-  await expect(drawer.locator('label.f-label', { hasText: 'Offer' })).toHaveCount(0);
+  await expect(drawer.locator('label.f-label').filter({ hasText: /^Offer$/ })).toHaveCount(0);
 
   // Offer clicked does, so the offer search appears.
   await drawer.locator('.msel-trigger').first().click();
@@ -1006,7 +1006,7 @@ test('App activity: search the event list, details follow the event, and the sen
   await page.waitForTimeout(200);
   await drawer.locator('.msel-option').first().click();
   await page.waitForTimeout(200);
-  await expect(drawer.locator('label.f-label', { hasText: 'Offer' })).toHaveCount(1);
+  await expect(drawer.locator('label.f-label').filter({ hasText: /^Offer$/ })).toHaveCount(1);
 
   await drawer.locator('.msel-trigger').nth(1).click();
   await page.waitForTimeout(150);
@@ -1175,12 +1175,12 @@ test('Campaign view: three tabs, and Basic Details reads back the setup', async 
   // so this no longer falls through to the "nothing applied" message.
   await expect(page.locator('.bd-row', { hasText: 'Do Not Contact' })).toContainText('On');
   await expect(page.locator('.bd-row', { hasText: 'Non-Performing Assets' })).toContainText('On');
-  // Scope, set once on the campaign rather than per filter row. Matched on
-  // the row's own key cell — hasText is a case-insensitive substring, and
-  // "journey" appears in the conversion row's prose too.
+  // Scope lives on the entry step now, not here, so the read-back reports it
+  // as one row. Matched on the row's own key cell — hasText is a
+  // case-insensitive substring, and "journey" appears in the conversion
+  // row's prose too.
   const row = (key: string) => page.locator('.bd-row').filter({ has: page.locator('.bd-key', { hasText: new RegExp(`^${key}$`) }) });
-  await expect(row('Journey')).toContainText('the audience is built from filters');
-  await expect(row('Milestone offer')).toContainText('not a milestone campaign');
+  await expect(row('Entry scope')).toContainText('anyone the entry matches');
 });
 
 test('Campaign view: clicking a step opens it read-only, without starting an edit', async ({ page }) => {

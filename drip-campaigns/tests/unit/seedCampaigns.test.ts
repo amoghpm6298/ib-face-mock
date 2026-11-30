@@ -16,18 +16,23 @@ describe('Seed campaign data integrity', () => {
     ]);
   });
 
-  // One offer per campaign: the four spend milestones used to hang off one
-  // entry as four parallel paths, which meant one card activation started
-  // four timers that never interacted.
-  it('a campaign names at most one milestone offer, and every Milestone check belongs to it', () => {
+  // Describes the seeds, deliberately not a constraint on the product. An
+  // earlier version of this asserted "one offer per campaign" and refused
+  // anything else at submit — but nothing breaks when a campaign asks about
+  // two offers, and quibbler's one-MILESTONE-condition refusal turned out to
+  // be dead code behind a Temporal version gate. A campaign checking whether
+  // someone finished the Quarterly milestone as well as the Monthly one is a
+  // fair question, so the gate should not refuse it.
+  it('every seeded Milestone check sits in a campaign whose entry scopes the same offer', () => {
     for (const c of DRIP_CAMPAIGNS) {
+      const entry = c.root?.rootId ? c.root.nodes[c.root.rootId] : null;
+      const scoped = (entry?._config as { scopeOffer?: string } | null)?.scopeOffer || '';
       const offers = new Set(
         Object.values(c.root?.nodes || {})
           .map((n) => (n._config as { milestone?: { benefitId?: string } } | null)?.milestone?.benefitId)
           .filter(Boolean),
       );
-      expect({ id: c.id, offers: offers.size }).toEqual({ id: c.id, offers: Math.min(offers.size, 1) });
-      if (offers.size === 1) expect({ id: c.id, scoped: c.offer }).toEqual({ id: c.id, scoped: [...offers][0] });
+      for (const offer of offers) expect({ id: c.id, offer, scoped }).toEqual({ id: c.id, offer, scoped: offer });
     }
   });
 

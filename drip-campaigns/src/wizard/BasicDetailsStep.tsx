@@ -12,7 +12,6 @@
 // pass, not a new form.
 import { PROGRAM_OPTIONS } from '../data/sharedConstants';
 import { ChipPicker } from '../components/ChipPicker';
-import { JOURNEY_OPTIONS, BATCH_OPTIONS, MILESTONE_OFFERS } from '../data/sharedConstants';
 
 export function BasicDetailsStep({
   name,
@@ -25,12 +24,6 @@ export function BasicDetailsStep({
   onApplyToAllProgramsChange,
   programs,
   onProgramsChange,
-  journey,
-  onJourneyChange,
-  batch,
-  onBatchChange,
-  offer,
-  onOfferChange,
   controlPct,
   onControlPctChange,
   allowReEntry,
@@ -56,12 +49,6 @@ export function BasicDetailsStep({
   onApplyToAllProgramsChange: (v: boolean) => void;
   programs: string[];
   onProgramsChange: (v: string[]) => void;
-  journey: string;
-  onJourneyChange: (v: string) => void;
-  batch: string;
-  onBatchChange: (v: string) => void;
-  offer: string;
-  onOfferChange: (v: string) => void;
   controlPct: number;
   onControlPctChange: (v: number) => void;
   allowReEntry: boolean;
@@ -141,45 +128,6 @@ export function BasicDetailsStep({
               All programs selected
             </p>
           )}
-        </div>
-      </div>
-
-      {/* Scope, set once here rather than repeated on every filter row that
-          needs it. The journey hands over a batch, so the audience arrives
-          already defined and the filters only narrow it — drip never builds
-          a cohort from nothing. The offer is what "Milestone progress"
-          means, which is why those rows carry no offer of their own. */}
-      <div className="wiz-section">
-        <div className="wiz-group-label">Scope</div>
-        <div className="f-row2">
-          <div className="f-group">
-            <label className="f-label">Journey</label>
-            <select className="f-input" value={journey} onChange={(e) => onJourneyChange(e.target.value)}>
-              <option value="">None — the audience is built from filters</option>
-              {JOURNEY_OPTIONS.map((j) => (
-                <option key={j}>{j}</option>
-              ))}
-            </select>
-          </div>
-          <div className="f-group">
-            <label className="f-label">Batch</label>
-            <select className="f-input" value={batch} onChange={(e) => onBatchChange(e.target.value)} disabled={!journey}>
-              <option value="">{journey ? 'Every batch' : 'Pick a journey first'}</option>
-              {journey ? BATCH_OPTIONS.map((b) => <option key={b}>{b}</option>) : null}
-            </select>
-          </div>
-        </div>
-        <div className="f-group" style={{ marginTop: 10 }}>
-          <label className="f-label">Milestone offer</label>
-          <select className="f-input" value={offer} onChange={(e) => onOfferChange(e.target.value)}>
-            <option value="">None — this campaign is not about a milestone</option>
-            {MILESTONE_OFFERS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-          <p className="f-hint">One offer per campaign. Every Milestone progress check in the journey asks about this one.</p>
         </div>
       </div>
 

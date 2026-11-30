@@ -223,19 +223,6 @@ export interface DripCampaign {
   // program under this issuer, not a fixed list.
   applyToAllPrograms?: boolean;
   programs: string[];
-  // Scope, set once on the campaign rather than repeated on every filter
-  // row that needs it.
-  //
-  // `journey` + `batch` are where the audience comes from: a journey hands
-  // drip a batch and the filters only narrow it, so drip never has to build
-  // a cohort from nothing. `offer` is the milestone a campaign is about —
-  // every "Milestone progress" filter resolves against it, which is why
-  // those rows carry no offer id of their own. One offer per campaign: four
-  // milestones on four different clocks are four campaigns, not four paths
-  // off one entry.
-  journey?: string;
-  batch?: string;
-  offer?: string;
   goal: DripGoal | null;
   controlPct: number;
   status: DripCampaignStatus;

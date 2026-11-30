@@ -4,7 +4,6 @@
 // earlier step; this just confirms it before Save as Draft / Submit for
 // Submit, which moved here from the Builder step's old top bar.
 import { dcGoalLabel } from '../reducer/labelMeta';
-import { MILESTONE_OFFERS } from '../data/sharedConstants';
 import { dcConversionSentence } from '../data/conversionWindow';
 import { dcQuietHoursSentence } from '../data/quietHours';
 import { DC_NODE_META } from '../data/nodeMeta';
@@ -18,9 +17,6 @@ export function ReviewStep({
   issuer,
   applyToAllPrograms,
   programs,
-  journey,
-  batch,
-  offer,
   controlPct,
   startDate,
   endDate,
@@ -43,9 +39,6 @@ export function ReviewStep({
   issuer: string;
   applyToAllPrograms: boolean;
   programs: string[];
-  journey: string;
-  batch: string;
-  offer: string;
   controlPct: number;
   startDate: string;
   endDate: string;
@@ -83,8 +76,6 @@ export function ReviewStep({
         <div className="wiz-group-label">Scope</div>
         <div className="review-row-main">{issuer || <span className="dl-row-sub">No issuer set</span>}</div>
         {issuer && <div className="dl-row-sub">{applyToAllPrograms ? 'All current and future programs' : programs.length ? programs.join(', ') : 'No programs selected'}</div>}
-        {journey && <div className="dl-row-sub">{journey} · {batch || 'every batch'}</div>}
-        {offer && <div className="dl-row-sub">Milestone: {MILESTONE_OFFERS.find((o) => o.id === offer)?.name || offer}</div>}
       </div>
 
       <div className="wiz-section">

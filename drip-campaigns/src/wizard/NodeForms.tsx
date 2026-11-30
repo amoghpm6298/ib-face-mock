@@ -10,6 +10,9 @@ import {
   CHANNEL_CONFIG_LABELS,
   COMMS_TEMPLATES,
   EVENT_CATEGORIES,
+  JOURNEY_OPTIONS,
+  BATCH_OPTIONS,
+  MILESTONE_OFFERS,
   resolveEntryEventAttrSource,
   type Channel,
   type PrevStepSend,
@@ -27,6 +30,54 @@ import { EventScopingFields, CardEventDetailFields } from './EventScopingFields'
 interface FormProps {
   p: any;
   onChange: (patch: any) => void;
+}
+
+// Entry scope — which population is eligible at all. Separate from the
+// trigger, and from Journey/Offer Events' own event narrowing: this asks
+// who may enter, not which event counts. Shown on both entry types, because
+// an event entry can be held to a journey batch just as an audience entry
+// can.
+function EntryScopeFields({ p, onChange }: FormProps) {
+  return (
+    <div className="f-group" style={{ borderTop: '1px solid var(--gray-200)', paddingTop: 14, marginTop: 4 }}>
+      <label className="f-label">Scope — who is eligible to enter</label>
+      <div className="f-row2">
+        <div className="f-group">
+          <label className="f-label">Journey</label>
+          <select
+            className="f-input"
+            value={p.scopeJourney || ''}
+            onChange={(e) => onChange({ scopeJourney: e.target.value, ...(e.target.value ? {} : { scopeBatch: '' }) })}
+          >
+            <option value="">Any — not held to a journey</option>
+            {JOURNEY_OPTIONS.map((j) => (
+              <option key={j}>{j}</option>
+            ))}
+          </select>
+        </div>
+        <div className="f-group">
+          <label className="f-label">Batch</label>
+          <select className="f-input" value={p.scopeBatch || ''} onChange={(e) => onChange({ scopeBatch: e.target.value })} disabled={!p.scopeJourney}>
+            <option value="">{p.scopeJourney ? 'Every batch' : 'Pick a journey first'}</option>
+            {p.scopeJourney ? BATCH_OPTIONS.map((b) => <option key={b}>{b}</option>) : null}
+          </select>
+        </div>
+      </div>
+      <div className="f-group" style={{ marginTop: 10 }}>
+        <label className="f-label">Milestone offer</label>
+        <select className="f-input" value={p.scopeOffer || ''} onChange={(e) => onChange({ scopeOffer: e.target.value })}>
+          <option value="">Any — not held to an offer</option>
+          {MILESTONE_OFFERS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+        <p className="f-hint">Only customers enrolled in this offer enter. Milestone progress checks default to it.</p>
+      </div>
+      <p className="f-hint">Checked at entry only. Leaving the journey or the offer later does not take a customer out.</p>
+    </div>
+  );
 }
 
 export function EntrySegmentForm({ p, onChange }: FormProps) {
@@ -109,6 +160,7 @@ export function EntrySegmentForm({ p, onChange }: FormProps) {
         <FilterGroups groups={filterGroups} onChange={(groups) => onChange({ filterGroups: groups, filters: undefined })} />
       </div>
       {p.repeat && <p className="f-hint">This re-evaluates fresh every time the schedule fires. It isn't a one-time snapshot.</p>}
+      <EntryScopeFields p={p} onChange={onChange} />
     </>
   );
 }
@@ -144,6 +196,7 @@ export function EntryEventForm({ p, onChange }: FormProps) {
         const { entity, lockedAttr } = resolveEntryEventAttrSource(p.eventCategory, p.eventType);
         return <ConditionsSection conditions={p.conditions} entity={entity} lockedAttribute={lockedAttr} onChange={(conditions) => onChange({ conditions })} />;
       })()}
+    <EntryScopeFields p={p} onChange={onChange} />
     </>
   );
 }

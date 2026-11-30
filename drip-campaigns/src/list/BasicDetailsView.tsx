@@ -30,8 +30,11 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
   const reEntry = c.allowReEntry
     ? `Allowed after ${c.reEntryCooloffDuration ?? 0} ${c.reEntryCooloffUnit ?? 'days'}`
     : 'Not allowed — a customer who finishes does not come back in';
-  // The offer is stored by id; the name is what a reader needs.
-  const offerName = c.offer ? MILESTONE_OFFERS.find((o) => o.id === c.offer)?.name || c.offer : '';
+  // Scope lives on the entry step, because it narrows who enters. Read it
+  // from there rather than duplicating it on the campaign.
+  const entry = c.root?.rootId ? c.root.nodes[c.root.rootId] : null;
+  const scope = (entry?._config || {}) as { scopeJourney?: string; scopeBatch?: string; scopeOffer?: string };
+  const offerName = scope.scopeOffer ? MILESTONE_OFFERS.find((o) => o.id === scope.scopeOffer)?.name || scope.scopeOffer : '';
   const dnc = c.guardrails?.dnc;
   const npa = c.guardrails?.npa;
 
@@ -47,8 +50,16 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
         <div className="bd-section-title">Scope</div>
         <Row label="Issuer" value={c.issuer || none('No issuer set')} />
         <Row label="Programs" value={programs || none('No programs selected')} />
-        <Row label="Journey" value={c.journey ? `${c.journey}${c.batch ? ` · ${c.batch}` : ' · every batch'}` : none('None — the audience is built from filters')} />
-        <Row label="Milestone offer" value={offerName || none('None — not a milestone campaign')} />
+        <Row
+          label="Entry scope"
+          value={
+            scope.scopeJourney || offerName
+              ? [scope.scopeJourney && `${scope.scopeJourney}${scope.scopeBatch ? ` · ${scope.scopeBatch}` : ' · every batch'}`, offerName]
+                  .filter(Boolean)
+                  .join(' · ')
+              : none('None — anyone the entry matches')
+          }
+        />
       </section>
 
       <section className="bd-section">
