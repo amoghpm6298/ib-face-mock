@@ -1170,8 +1170,17 @@ test('Campaign view: three tabs, and Basic Details reads back the setup', async 
   // Basic Details is the tab you land on, and it is a read-back.
   await expect(page.locator('.bd-row', { hasText: 'Goal' }).first()).toContainText('Virtual card activated');
   await expect(page.locator('.bd-row', { hasText: 'Control group' })).toContainText('10% held back');
-  // Neither exclusion list is on for this campaign, so it says so.
-  await expect(page.locator('.bd-row', { hasText: 'Exclusion lists' })).toContainText('No exclusion lists are applied');
+  // Both exclusion lists are on, which is what every campaign gets by
+  // default — the seeds carry guardrails now rather than leaving them unset,
+  // so this no longer falls through to the "nothing applied" message.
+  await expect(page.locator('.bd-row', { hasText: 'Do Not Contact' })).toContainText('On');
+  await expect(page.locator('.bd-row', { hasText: 'Non-Performing Assets' })).toContainText('On');
+  // Scope, set once on the campaign rather than per filter row. Matched on
+  // the row's own key cell — hasText is a case-insensitive substring, and
+  // "journey" appears in the conversion row's prose too.
+  const row = (key: string) => page.locator('.bd-row').filter({ has: page.locator('.bd-key', { hasText: new RegExp(`^${key}$`) }) });
+  await expect(row('Journey')).toContainText('the audience is built from filters');
+  await expect(row('Milestone offer')).toContainText('not a milestone campaign');
 });
 
 test('Campaign view: clicking a step opens it read-only, without starting an edit', async ({ page }) => {

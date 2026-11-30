@@ -19,14 +19,19 @@ async function openJourney(page: import('@playwright/test').Page, name: string, 
 
 test('a seeded milestone check reads the offer its config names, not the spend ladder that was deleted', async ({ page }) => {
   // Spend Milestone Rewards is a DRAFT, so it opens in the builder.
-  await openJourney(page, 'Spend Milestone Rewards', true);
+  await openJourney(page, 'Spend Milestone Rewards — Monthly', true);
   const cards = (await page.locator('.dc-node-card').allTextContents()).join(' | ');
   // The four checks used to read "Spend ₹25,000 in first 30 days —
   // Completed?" while their configs pointed at real offers: a question the
   // canvas asked that nothing behind it could answer.
   expect(cards).not.toMatch(/Spend ₹/);
   expect(cards).toMatch(/Monthly Spend Milestone is at least 100%\?/);
-  expect(cards).toMatch(/Anniversary Spend Milestone is at least 100%\?/);
+  // The other three milestones are their own campaigns now — one offer per
+  // campaign — so the furthest-out one is checked where it actually lives.
+  await openJourney(page, 'Spend Milestone Rewards — Anniversary', true);
+  const anniversary = (await page.locator('.dc-node-card').allTextContents()).join(' | ');
+  expect(anniversary).not.toMatch(/Spend ₹/);
+  expect(anniversary).toMatch(/Anniversary Spend Milestone is at least 100%\?/);
 });
 
 test('a seeded previous-message check reads the outcome its config names', async ({ page }) => {
