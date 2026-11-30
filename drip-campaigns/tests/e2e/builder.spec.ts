@@ -103,6 +103,13 @@ async function addFilter(page: import('@playwright/test').Page) {
 // listening for the goal — the best a positional model could do — but
 // conversion is a campaign setting now, checked wherever the customer is, so
 // the step is redundant and the canvas stays the author's.
+// The what picker tags Phase-1 attributes with a suffix. That is decoration,
+// not identity, so tests that ask "is this offered" read the names without
+// it — otherwise every one of them is coupled to the scope of a phase.
+function names(labels: string[]): string[] {
+  return labels.map((l) => l.replace(/ \(Phase 1\)$/, ''));
+}
+
 test('Send grows one open slot, no goal steps; a fallback channel shows the FALLBACK tag on canvas', async ({ page }) => {
   await startNewCampaignWithGoal(page, 'Builder Spec: Send Chain', 'Card Events', 'Virtual card activated');
   await addEntryEvent(page, 'Journey Events', 'Pageload');
@@ -535,7 +542,7 @@ test('Condition: a Milestone filter is an offer plus a typed threshold, percent 
 
   // One Milestone choice in the menu — the fifty offers are behind a search,
   // not listed here — and no option names an amount or a day count.
-  const whatOptions = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const whatOptions = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(whatOptions.filter((o) => o === 'Milestone')).toHaveLength(1);
   for (const o of whatOptions) expect(o).not.toMatch(/Spend ₹/);
 
@@ -881,7 +888,7 @@ test('Condition picks its question from the one what list, with no Goal entry', 
   const drawer = page.locator('.sd-drawer.open');
   await expect(drawer.locator('label.f-label', { hasText: 'Source' })).toHaveCount(0);
   await addFilter(page);
-  const whatOptions = await drawer.locator('.cond-row').first().locator('select').first().locator('option').allTextContents();
+  const whatOptions = names(await drawer.locator('.cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(whatOptions).not.toContain('Goal');
   expect(whatOptions).toContain('Previous message outcome');
   await drawer.locator('.sd-foot button.btn.secondary').click();
@@ -922,7 +929,7 @@ test('The spec walkthrough: two Account money filters on entry, the same one on 
   await page.waitForTimeout(150);
 
   // Entry has no message before it, so Previous message is not offered here.
-  const entryWhat = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const entryWhat = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   expect(entryWhat).not.toContain('Previous message outcome');
 
   await page.locator('.sd-drawer.open .sd-foot button.btn.primary').click();
@@ -934,7 +941,7 @@ test('The spec walkthrough: two Account money filters on entry, the same one on 
   await page.waitForTimeout(200);
   await addFilter(page);
 
-  const condWhat = await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents();
+  const condWhat = names(await page.locator('.sd-drawer.open .cond-row').first().locator('select').first().locator('option').allTextContents());
   // Card and Customer filters are available here, and so is Previous message.
   expect(condWhat).toContain('Current OS amount');
   expect(condWhat).toContain('Card Expiry');
