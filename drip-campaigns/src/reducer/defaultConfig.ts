@@ -115,11 +115,15 @@ export function dcAddFormValid(t: DcNodeType, p: any): boolean {
     // what, so a Branch arm and an Entry filter are judged by the same rule.
     const what = dcBranchWhatOf(p);
     if (what.group !== 'Transactions' && what.group !== 'Previous message' && !what.field) return false;
-    return (
-      (p.branches || []).length > 0 &&
-      (p.branches || []).every((b: any) =>
-        dcFilterRowComplete({ ...what, operator: b.operator, value: b.value, value2: b.value2, values: b.values, details: b.details, txn: p.txn })
-      )
+    if ((p.branches || []).length === 0) return false;
+    // A Transaction history branch shares the window and routes on what the
+    // transactions were, so each arm is judged on its own conditions rather
+    // than on one comparison against a shared filter.
+    if (what.group === 'Transactions') {
+      return (p.branches || []).every((b: any) => (b.txnFilters || []).some((c: any) => c.attribute && ((c.values && c.values.length) || c.value)));
+    }
+    return (p.branches || []).every((b: any) =>
+      dcFilterRowComplete({ ...what, operator: b.operator, value: b.value, value2: b.value2, values: b.values, details: b.details, txn: p.txn })
     );
   }
   // A Condition has to actually check something — otherwise Yes/No is

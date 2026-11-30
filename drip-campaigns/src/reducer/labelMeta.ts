@@ -3,7 +3,7 @@
 // dcRecurrenceLabel, dcRecomputeLabelMeta).
 import type { DripGoal, DripGoalCondition, DripTxnHistoryCriteria } from '../data/graphTypes';
 import type { DcNodeType } from '../data/nodeMeta';
-import { TXN_NONE, appEventLabel, dcCardEventPhrase, dcNormalizeOperator, dcValidEventType, milestoneOfferName } from '../data/sharedConstants';
+import { appEventLabel, dcCardEventPhrase, dcNormalizeOperator, dcValidEventType, milestoneOfferName } from '../data/sharedConstants';
 import { dcAppDetailPhrase, dcBranchWhatOf, dcCompleteFilterGroups, dcFilterSentence, dcFilterGroupsOf, dcMilestoneValue } from '../data/filters';
 
 // Short readable summary of a condition array for a node's meta line —
@@ -47,6 +47,12 @@ export interface DecisionBranch {
   valueUnit?: 'percent' | 'rupees';
   // App activity arms only: that event's details, for this arm.
   details?: Record<string, string>;
+  // Transaction history arms only: this arm's own conditions on the
+  // transactions found in the shared window. The window is shared because
+  // every arm asks about the same period; the conditions are not, because
+  // routing on them is the whole point — under ₹5,000 on one MCC, ₹5,000
+  // to ₹10,000 on the same, over ₹10,000 on another.
+  txnFilters?: DripGoalCondition[];
 }
 export interface DecisionSplitConfig {
   what?: { group: string; field: string };
@@ -83,7 +89,11 @@ export function dcDecisionBranchSummary(p: DecisionSplitConfig, b: DecisionBranc
     const symbol: Record<string, string> = { 'is more than': '>', 'is at least': '≥', 'is less than': '<', 'is at most': '≤' };
     return `${symbol[b.operator] || b.operator || ''} ${v(b.value)}`.trim();
   }
-  if (what.group === 'Transactions') return b.operator === TXN_NONE ? 'none' : 'exists';
+  if (what.group === 'Transactions') {
+    // The window is on the node's own meta line, so the chip carries only
+    // what separates this arm from its siblings.
+    return dcCondSummary(b.txnFilters) || 'any transaction';
+  }
   if (what.group === 'App activity') {
     // The event is already the node's own label, so an arm chip carries
     // only what differs between arms: its detail, direction and window.
@@ -242,7 +252,9 @@ export function dcRecomputeLabelMeta(type: DcNodeType, p: any, goal: DripGoal | 
         : what.group === 'Milestone'
           ? milestoneOfferName(what.field) || 'Milestone'
           : what.group === 'Transactions'
-            ? 'Transactions'
+            ? // The window is shared by every arm, so it belongs on the node
+              // rather than repeated on each chip.
+              `Transactions in the last ${p.txn?.lookbackDuration ?? 90} ${p.txn?.lookbackUnit ?? 'days'}`
             : what.group === 'App activity'
               ? appEventLabel(what.field) || 'App activity'
               : what.field || 'Branch';

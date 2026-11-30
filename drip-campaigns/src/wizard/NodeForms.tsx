@@ -567,6 +567,9 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
         )}
         {isTxn && (
           <div style={{ marginTop: 10 }}>
+            {/* The window is shared: every arm asks about the same period.
+                What the transactions were is per arm, below — that is what
+                the Branch is routing on. */}
             <TxnLookbackFields
               lookbackDuration={sharedTxn.lookbackDuration}
               lookbackUnit={sharedTxn.lookbackUnit}
@@ -574,7 +577,6 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
               hideExistence
               onChange={(patch) => onChange({ txn: { ...sharedTxn, ...patch } })}
             />
-            <ConditionRows conditions={sharedTxn.filters} entity="Transaction" onChange={(filters) => onChange({ txn: { ...sharedTxn, filters } })} />
           </div>
         )}
       </div>
@@ -590,18 +592,33 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
                 <BranchInsertRow onInsert={() => insertBranch(i - 1)} />
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
                   <input className="f-input" type="text" style={{ width: 110, flexShrink: 0 }} placeholder="Label" value={b.label} onChange={(e) => setBranch(i, { label: e.target.value })} />
-                  <div style={{ width: 150, flexShrink: 0 }}>
-                    <FilterComparison row={row} onPatch={(patch) => setBranch(i, patch)} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <FilterValue row={row} previousStepChannel={previousStepChannel} hideTxnLookback onPatch={(patch) => setBranch(i, patch)} />
-                  </div>
+                  {isTxn ? (
+                    <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: 'var(--gray-500)' }}>
+                      transactions in that window matching:
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ width: 150, flexShrink: 0 }}>
+                        <FilterComparison row={row} onPatch={(patch) => setBranch(i, patch)} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <FilterValue row={row} previousStepChannel={previousStepChannel} hideTxnLookback onPatch={(patch) => setBranch(i, patch)} />
+                      </div>
+                    </>
+                  )}
                   {branches.length > 1 && (
                     <div className="cond-remove" onClick={() => removeBranch(i)}>
                       ✕
                     </div>
                   )}
                 </div>
+                {isTxn && (
+                  // This arm's own conditions on the shared window. Two arms
+                  // can name two different amounts, or two different MCCs.
+                  <div style={{ margin: '0 0 10px 12px', paddingLeft: 12, borderLeft: '2px solid var(--gray-200)' }}>
+                    <ConditionRows conditions={b.txnFilters || []} entity="Transaction" onChange={(txnFilters) => setBranch(i, { txnFilters })} />
+                  </div>
+                )}
                 {isAppActivity && appEvent?.details?.includes('offer') && (
                   // This arm's own detail — two arms can name two different
                   // offers against the one shared event.
