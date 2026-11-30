@@ -5,6 +5,7 @@ import type { DripCampaign } from '../data/graphTypes';
 import { dcConversionSentence } from '../data/conversionWindow';
 import { dcQuietHoursSentence } from '../data/quietHours';
 import { dcGoalLabel } from '../reducer/labelMeta';
+import { MILESTONE_OFFERS } from '../data/sharedConstants';
 import { ImportedFilePanel } from '../components/ImportedFilePanel';
 
 function Row({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
@@ -29,6 +30,8 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
   const reEntry = c.allowReEntry
     ? `Allowed after ${c.reEntryCooloffDuration ?? 0} ${c.reEntryCooloffUnit ?? 'days'}`
     : 'Not allowed — a customer who finishes does not come back in';
+  // The offer is stored by id; the name is what a reader needs.
+  const offerName = c.offer ? MILESTONE_OFFERS.find((o) => o.id === c.offer)?.name || c.offer : '';
   const dnc = c.guardrails?.dnc;
   const npa = c.guardrails?.npa;
 
@@ -44,6 +47,8 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
         <div className="bd-section-title">Scope</div>
         <Row label="Issuer" value={c.issuer || none('No issuer set')} />
         <Row label="Programs" value={programs || none('No programs selected')} />
+        <Row label="Journey" value={c.journey ? `${c.journey}${c.batch ? ` · ${c.batch}` : ' · every batch'}` : none('None — the audience is built from filters')} />
+        <Row label="Milestone offer" value={offerName || none('None — not a milestone campaign')} />
       </section>
 
       <section className="bd-section">

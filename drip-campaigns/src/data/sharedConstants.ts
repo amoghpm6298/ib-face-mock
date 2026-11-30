@@ -140,7 +140,7 @@ export interface AttrMeta {
   options?: string[];
   // How this number reads in a sentence. Only affects display: '20000'
   // stays '20000' in storage, and shows as '₹20,000' or '70%'.
-  unit?: 'rupees' | 'percent';
+  unit?: 'rupees' | 'percent' | 'points';
 }
 export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
   Customer: {
@@ -206,6 +206,14 @@ export const ELIGIBILITY_META: Record<string, Record<string, AttrMeta>> = {
       ...CARD_CONTROL_LIMITS.map((lim) => [`${ch} ${lim}`, { type: 'number' as AttrType, unit: 'rupees' as const }]),
     ])
   ),
+  // Reward points. Two numbers and a date, which is all the reward use cases
+  // ask for: who holds points, and whose are about to lapse. A reward-expiry
+  // campaign cannot be targeted without the second one — it can only blast
+  // the whole base, which is what DRIP-004 was doing.
+  Rewards: {
+    'Available points': { type: 'number', unit: 'points' },
+    'Points expiring by': { type: 'date' },
+  },
   Transaction: {
     'Transaction Type': { type: 'multiSelect', options: TRANSACTION_SUBTYPE_OPTIONS },
     'Transaction Status': { type: 'multiSelect', options: ['APPROVED', 'SETTLED', 'PARTIALLY_SETTLED', 'EXPIRED', 'CANCELED'] },
@@ -398,7 +406,15 @@ export function dcNormalizeOperator(op: string | undefined): string {
 // than or equal to ₹20,000". Numbers get the full six; dates keep the same
 // four they always had, just worded to read.
 export const NUMBER_COMPARISONS = ['is', 'is more than', 'is at least', 'is less than', 'is at most', 'is between'];
-export const DATE_COMPARISONS = ['is', 'is after', 'is before', 'is between'];
+// The last two are relative, and they are the ones a recurring campaign
+// needs: "points expiring in the next 30 days" has to mean 30 days from
+// each run, not one fixed date typed once. Their `value` is a number of
+// days, not a date — see DC_RELATIVE_DATE_OPERATORS.
+export const DATE_COMPARISONS = ['is', 'is after', 'is before', 'is between', 'is within the last', 'is within the next'];
+export const DC_RELATIVE_DATE_OPERATORS = ['is within the last', 'is within the next'];
+export function dcIsRelativeDateOperator(op: string | undefined): boolean {
+  return !!op && DC_RELATIVE_DATE_OPERATORS.includes(op);
+}
 export function dcOperatorsForAttribute(meta: AttrMeta | null | undefined, opts?: { locked?: boolean }): string[] {
   // A locked attribute falls back to the free-text operator list ONLY when
   // it has no metadata of its own. One with a closed list is an ordinary
@@ -526,7 +542,7 @@ export function deliveryStatusOptionsForSend(send: PrevStepSend): string[] {
 // lookback window", Milestone is still one benefit and a progress
 // comparison, Previous message is still the previous send's outcome.
 // ---------------------------------------------------------------------------
-export type FilterGroup = 'Account' | 'Card' | 'Card controls' | 'Customer' | 'Transaction' | 'Transactions' | 'Milestone' | 'App activity' | 'Previous message';
+export type FilterGroup = 'Account' | 'Card' | 'Card controls' | 'Customer' | 'Rewards' | 'Transaction' | 'Transactions' | 'Milestone' | 'App activity' | 'Previous message';
 export const TXN_EXISTS = 'a matching transaction exists';
 export const TXN_NONE = 'no matching transaction exists';
 export const PREV_MESSAGE_FIELD = 'Outcome';
@@ -558,6 +574,7 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
     // Sits next to Card because it is the same card, just its controls.
     fromEntity('Card controls', 'Card controls'),
     fromEntity('Customer', 'Customer'),
+    fromEntity('Rewards', 'Rewards'),
   ];
   // Transaction, singular: one transaction's own attributes — the ticket
   // size of the purchase this branch is routing on. Deliberately NOT
@@ -595,7 +612,7 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
 // The entity whose attribute metadata backs a group, for the three groups
 // that are plain attribute lookups. The other three carry their own shape.
 export function dcEntityForGroup(group: string): string | null {
-  return group === 'Account' || group === 'Card' || group === 'Card controls' || group === 'Customer' || group === 'Transaction' ? group : null;
+  return group === 'Account' || group === 'Card' || group === 'Card controls' || group === 'Customer' || group === 'Rewards' || group === 'Transaction' ? group : null;
 }
 export function dcFilterAttrMeta(group: string, field: string): AttrMeta | null {
   const entity = dcEntityForGroup(group);

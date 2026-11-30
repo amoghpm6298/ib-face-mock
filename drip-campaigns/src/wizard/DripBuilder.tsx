@@ -9,6 +9,7 @@
 import { useMemo, useState } from 'react';
 import { dcJourneyLengthDays, dcSuggestConversionWindow } from '../data/conversionWindow';
 import type { DripCampaign, DripGoal, DripGraph, DripQuietHours } from '../data/graphTypes';
+import { DC_DEFAULT_QUIET_HOURS } from '../data/quietHours';
 import { DC_STEP_TYPES, type DcNodeType } from '../data/nodeMeta';
 import { DC_ENTRY_TYPES } from '../data/typeSub';
 import type { PrevStepSend } from '../data/sharedConstants';
@@ -67,6 +68,9 @@ export interface DripBuilderPayload {
   controlPct: number;
   issuer: string;
   applyToAllPrograms: boolean;
+  journey: string;
+  batch: string;
+  offer: string;
   programs: string[];
   startDate: string;
   endDate: string;
@@ -98,6 +102,12 @@ export function DripBuilder({
   const [applyToAllPrograms, setApplyToAllPrograms] = useState(initial?.applyToAllPrograms ?? false);
   const [programs, setPrograms] = useState<string[]>(initial?.programs || []);
   const [controlPct, setControlPct] = useState(initial?.controlPct ?? 10);
+  // Scope — see DripCampaign.journey/batch/offer. Blank is a real answer for
+  // all three: a campaign whose audience is built from filters has no
+  // journey, and one that is not about a milestone has no offer.
+  const [journey, setJourney] = useState(initial?.journey || '');
+  const [batch, setBatch] = useState(initial?.batch || '');
+  const [offer, setOffer] = useState(initial?.offer || '');
   const [allowReEntry, setAllowReEntry] = useState(initial?.allowReEntry ?? false);
   const [reEntryCooloffDuration, setReEntryCooloffDuration] = useState(initial?.reEntryCooloffDuration ?? 0);
   const [reEntryCooloffUnit, setReEntryCooloffUnit] = useState<'days' | 'hours'>(initial?.reEntryCooloffUnit ?? 'days');
@@ -108,7 +118,7 @@ export function DripBuilder({
   // this existed opens with the same default rather than silently
   // unprotected.
   const [quietHours, setQuietHours] = useState<DripQuietHours>(
-    initial?.guardrails?.quietHours ?? { enabled: true, start: '21:00', end: '09:00', behavior: 'defer' },
+    initial?.guardrails?.quietHours ?? DC_DEFAULT_QUIET_HOURS,
   );
   const [startDate, setStartDate] = useState(initial?.startDate || '');
   const [endDate, setEndDate] = useState(initial?.endDate || '');
@@ -331,6 +341,9 @@ export function DripBuilder({
       issuer,
       applyToAllPrograms,
       programs,
+      journey,
+      batch,
+      offer,
       startDate,
       endDate,
       allowReEntry,
@@ -374,6 +387,17 @@ export function DripBuilder({
               onApplyToAllProgramsChange={setApplyToAllPrograms}
               programs={programs}
               onProgramsChange={changePrograms}
+              journey={journey}
+              onJourneyChange={(v) => {
+                setJourney(v);
+                // A batch belongs to a journey, so clearing the journey
+                // cannot leave a batch behind pointing at nothing.
+                if (!v) setBatch('');
+              }}
+              batch={batch}
+              onBatchChange={setBatch}
+              offer={offer}
+              onOfferChange={setOffer}
               controlPct={controlPct}
               onControlPctChange={setControlPct}
               allowReEntry={allowReEntry}
@@ -470,6 +494,9 @@ export function DripBuilder({
               issuer={issuer}
               applyToAllPrograms={applyToAllPrograms}
               programs={programs}
+              journey={journey}
+              batch={batch}
+              offer={offer}
               controlPct={controlPct}
               startDate={startDate}
               endDate={endDate}

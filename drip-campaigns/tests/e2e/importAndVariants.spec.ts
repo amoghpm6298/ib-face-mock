@@ -167,7 +167,7 @@ test('a Send has no delay field, and says where a gap belongs instead', async ({
 });
 
 // H7 — quiet hours, on by default, and said back in plain words.
-test('quiet hours are on by default, editable, and read back on the campaign', async ({ page }) => {
+test('quiet hours always apply, their one choice is queue or drop, read back on the campaign', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: '+ Create Drip Campaign' }).click();
   await page.getByRole('button', { name: /Create from scratch/ }).click();
@@ -195,11 +195,13 @@ test('quiet hours are on by default, editable, and read back on the campaign', a
   await page.getByText('Continue to Guardrails').click();
   await page.waitForTimeout(300);
   await expect(page.locator('.dcb-mid-inner')).toContainText('TRAI allows promotional messages between 9am and 9pm');
-  // On by default, with the TRAI window already filled in.
-  const from = page.locator('.f-group', { has: page.locator('label.f-label', { hasText: 'Quiet from' }) }).locator('input');
-  await expect(from).toHaveValue('21:00');
-  // Switch the behaviour to dropping the message.
-  await page.locator('.f-group', { has: page.locator('label.f-label', { hasText: 'comes due during quiet hours' }) }).locator('select').selectOption('skip');
+  // The window is stated, not offered: no time pickers and no off switch,
+  // because the engine resolves the window per issuer and takes no campaign.
+  await expect(page.locator('.dcb-mid-inner')).toContainText('No messages between 9:00 PM and 9:00 AM');
+  await expect(page.locator('.dcb-mid-inner')).toContainText('cannot be turned off');
+  await expect(page.locator('.dcb-mid-inner input[type=time]')).toHaveCount(0);
+  // The one choice there is: drop the message instead of queueing it.
+  await page.locator('.f-group', { has: page.locator('label.f-label', { hasText: 'comes due during quiet hours' }) }).locator('select').selectOption('drop');
   await page.waitForTimeout(150);
 
   await page.getByText('Continue to Review').click();

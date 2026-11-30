@@ -10,6 +10,7 @@ import {
   programOfferName,
   TXN_EXISTS,
   TXN_NONE,
+  dcIsRelativeDateOperator,
   PREV_MESSAGE_FIELD,
   dcFilterAttrMeta,
   dcFormatValue,
@@ -257,6 +258,12 @@ export function dcMilestoneValue(raw: string | undefined, unit: 'percent' | 'rup
 function valuePhrase(row: DripFilterRow): string {
   const meta = dcFilterAttrMeta(row.group, row.field);
   if (meta?.type === 'multiSelect' || meta?.type === 'smartTag') return (row.values || []).join(', ');
+  // A relative date comparison holds a day count, not a date, so the
+  // sentence has to say "30 days" rather than printing a bare 30.
+  if (dcIsRelativeDateOperator(row.operator)) {
+    const n = String(row.value ?? '').trim();
+    return n ? `${n} ${Number(n) === 1 ? 'day' : 'days'}` : '';
+  }
   if (row.operator === 'is between') return `${dcFormatValue(meta, row.value)} and ${dcFormatValue(meta, row.value2)}`;
   return dcFormatValue(meta, row.value);
 }

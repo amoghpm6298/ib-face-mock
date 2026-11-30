@@ -22,6 +22,7 @@ import {
   deliveryStatusOptionsForSend,
   CHANNEL_CONFIG_LABELS,
   type PrevStepSend,
+  type AttrMeta,
 } from '../data/sharedConstants';
 import { dcDefaultFilterRow, dcDefaultTxnForRow, dcDetailsForEvent } from '../data/filters';
 
@@ -146,11 +147,12 @@ export function AppOfferDetail({ value, onChange }: { value: string; onChange: (
   );
 }
 
-// A rupee or percent sign beside the input, so the row reads the same way
-// the sentence will.
-function UnitAdornment({ unit }: { unit?: 'rupees' | 'percent' }) {
+// A unit beside the input, so the row reads the same way the sentence will.
+// Points is a word rather than a sign because there is no symbol for it.
+const UNIT_ADORNMENT: Record<NonNullable<AttrMeta['unit']>, string> = { rupees: '\u20B9', percent: '%', points: 'pts' };
+function UnitAdornment({ unit }: { unit?: AttrMeta['unit'] }) {
   if (!unit) return null;
-  return <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--gray-600)' }}>{unit === 'rupees' ? '₹' : '%'}</span>;
+  return <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--gray-600)' }}>{UNIT_ADORNMENT[unit]}</span>;
 }
 
 export function FilterValue({
