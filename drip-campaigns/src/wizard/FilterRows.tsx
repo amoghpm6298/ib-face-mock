@@ -25,7 +25,7 @@ import {
   type AttrMeta,
 } from '../data/sharedConstants';
 import { dcDefaultFilterRow, dcDefaultTxnForRow, dcDetailsForEvent } from '../data/filters';
-import { dcIsPhase1, DC_LATER_PHASE_SUFFIX } from '../data/phase1Attributes';
+import { dcIsPhase1, DC_PHASE_1_SUFFIX } from '../data/phase1Attributes';
 
 const SEP = '::';
 
@@ -68,7 +68,7 @@ export function WhatSelect({
           {g.options.map((o) => (
             <option key={`${o.group}${SEP}${o.field}`} value={`${o.group}${SEP}${o.field}`}>
               {o.label}
-              {dcIsPhase1(o.group, o.field) ? '' : DC_LATER_PHASE_SUFFIX}
+              {dcIsPhase1(o.group, o.field) ? DC_PHASE_1_SUFFIX : ''}
             </option>
           ))}
         </optgroup>

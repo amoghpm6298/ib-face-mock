@@ -37,6 +37,10 @@ export function dcIsPhase1(group: string, field: string): boolean {
   return DC_PHASE_1_ATTRIBUTES.includes(`${group}/${field || ''}`);
 }
 
-// What the picker appends to anything outside the cut. Deliberately the
-// same shape as EVENT_CATEGORIES' " (New)".
-export const DC_LATER_PHASE_SUFFIX = ' (later phase)';
+// What the picker appends to the attributes that ARE in the cut.
+//
+// Tagged the minority on purpose: fifteen labels read as a shortlist,
+// fifty-six read as noise. It inverts EVENT_CATEGORIES' " (New)", which
+// marks what is NOT built — but that marks two of five, and here the
+// proportions are the other way round.
+export const DC_PHASE_1_SUFFIX = ' (Phase 1)';

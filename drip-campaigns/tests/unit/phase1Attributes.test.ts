@@ -54,7 +54,7 @@ describe('the Phase-1 attribute cut', () => {
     }
   });
 
-  it('leaves the rest of the picker in place, labelled rather than removed', () => {
+  it('leaves the rest of the picker in place, unlabelled rather than removed', () => {
     const all = dcFilterOptionGroups({ previousMessage: true, transactionAttributes: true }).flatMap((g) =>
       g.options.map((o) => ({ group: g.group, field: o.field })),
     );
