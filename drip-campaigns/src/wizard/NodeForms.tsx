@@ -518,9 +518,16 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
           group={what.group}
           field={what.field}
           previousMessage
-          // A Branch routes on the event in hand, so one transaction's own
-          // attributes are a real question here — ticket size, for one.
-          transactionAttributes
+          // "This transaction" — the single transaction that triggered the
+          // journey — is out for now. It only means anything when the entry
+          // is a transaction event, and nothing here checks that, so on a
+          // card campaign it offered the amount of a transaction that does
+          // not exist. Transaction history covers the real case.
+          //
+          // `branch` drops the yes/no attributes: two arms plus the
+          // catch-all leaves a path nobody reaches. Those stay on
+          // Condition, which asks exactly that question.
+          branch
           onPick={(group, field) =>
             // A new question makes every arm's comparison and value stale,
             // not merely hidden: the operator vocabularies are disjoint
@@ -532,6 +539,7 @@ export function DecisionSplitForm({ p, onChange, previousStepChannel }: FormProp
             })
           }
         />
+        <p className="f-hint">A yes/no question is a Condition, not a Branch — those are left off this list.</p>
         {what.group === 'Milestone' && (
           <div style={{ marginTop: 10 }}>
             {/* One offer for the whole Branch; each arm keeps its own

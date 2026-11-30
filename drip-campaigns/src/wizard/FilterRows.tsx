@@ -42,15 +42,17 @@ export function WhatSelect({
   field,
   previousMessage,
   transactionAttributes,
+  branch,
   onPick,
 }: {
   group: string;
   field: string;
   previousMessage?: boolean;
   transactionAttributes?: boolean;
+  branch?: boolean;
   onPick: (group: string, field: string) => void;
 }) {
-  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes });
+  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes, branch });
   // App activity stores the chosen EVENT in `field`, but the group list
   // carries a single entry for it, so the select matches on the group alone.
   // Picking the event is a search, on the row.

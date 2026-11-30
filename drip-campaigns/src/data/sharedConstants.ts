@@ -599,7 +599,22 @@ export interface FilterOptionGroup {
 // There is no Entry event group. The entry event and its details belong to
 // the entry step, where the manager says who starts; a later Condition or
 // Branch does not ask about that same event again.
-export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean }): FilterOptionGroup[] {
+// A Branch asks one question and routes several ways, and it always carries
+// a catch-all. So the question has to have more than two answers: on a
+// yes/no attribute the arms can only say "is Yes" and "is No", and the
+// catch-all is then a path nobody can reach — a dead route drawn on the
+// canvas. That question is a Condition.
+//
+// Transaction history is NOT one of these, though its existence comparison
+// looks like it. A Branch on it shares a window and routes on what the
+// transactions were: under five thousand on one MCC, five to ten on the
+// same, over ten on another. That is the use case a Branch exists for.
+export function dcIsTwoValued(group: string, field: string): boolean {
+  const t = dcFilterAttrMeta(group, field)?.type;
+  return t === 'bool' || t === 'onoff';
+}
+
+export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean; branch?: boolean }): FilterOptionGroup[] {
   const fromEntity = (g: FilterGroup, entity: string): FilterOptionGroup => ({
     group: g,
     options: Object.keys(ELIGIBILITY_META[entity] || {}).map((field) => ({ group: g, field, label: field })),
@@ -641,6 +656,13 @@ export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transac
   }
   if (opts?.previousMessage) {
     groups.push({ group: 'Previous message', options: [{ group: 'Previous message', field: PREV_MESSAGE_FIELD, label: 'Previous message outcome' }] });
+  }
+  // On a Branch, drop the questions that only have two answers, and any
+  // group left empty by that. They remain everywhere else.
+  if (opts?.branch) {
+    return groups
+      .map((g) => ({ ...g, options: g.options.filter((o) => !dcIsTwoValued(o.group, o.field)) }))
+      .filter((g) => g.options.length > 0);
   }
   return groups;
 }
