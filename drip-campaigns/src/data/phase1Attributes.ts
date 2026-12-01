@@ -1,6 +1,6 @@
 // Which targeting attributes are in Phase 1.
 //
-// The prototype offers roughly seventy; Phase 1 commits to sixteen. The
+// The prototype offers roughly seventy; Phase 1 commits to seventeen. The
 // rest stay in the picker rather than being deleted — a stakeholder should
 // be able to see the whole ambition — but they are labelled, so nobody
 // mistakes one for something a campaign can run on today.
@@ -23,6 +23,9 @@ export const DC_PHASE_1_ATTRIBUTES: readonly string[] = [
   'Account/NPA',
   'Account/Statement generated on',
   'Account/Statement Due Date',
+  // On the entry step only — see dcFilterOptionGroups. Account rather than
+  // Card, because a run is per account.
+  'Account/Smart Tag',
   'Card/Status',
   'Card/Card Type',
   'Card/Is Ever Activated',
@@ -39,8 +42,8 @@ export function dcIsPhase1(group: string, field: string): boolean {
 
 // What the picker appends to the attributes that ARE in the cut.
 //
-// Tagged the minority on purpose: fifteen labels read as a shortlist,
-// fifty-six read as noise. It inverts EVENT_CATEGORIES' " (New)", which
+// Tagged the minority on purpose: sixteen labels read as a shortlist,
+// fifty-five read as noise. It inverts EVENT_CATEGORIES' " (New)", which
 // marks what is NOT built — but that marks two of five, and here the
 // proportions are the other way round.
 export const DC_PHASE_1_SUFFIX = ' (Phase 1)';

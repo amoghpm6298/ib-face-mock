@@ -35,6 +35,7 @@ export interface FilterRowsProps {
   onChange: (rows: DripFilterRow[]) => void;
   previousMessage?: boolean;
   previousStepChannel?: PrevStepSend | null;
+  atEntry?: boolean;
 }
 
 export function WhatSelect({
@@ -43,6 +44,7 @@ export function WhatSelect({
   previousMessage,
   transactionAttributes,
   branch,
+  atEntry,
   onPick,
 }: {
   group: string;
@@ -50,9 +52,10 @@ export function WhatSelect({
   previousMessage?: boolean;
   transactionAttributes?: boolean;
   branch?: boolean;
+  atEntry?: boolean;
   onPick: (group: string, field: string) => void;
 }) {
-  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes, branch });
+  const groups = dcFilterOptionGroups({ previousMessage, transactionAttributes, branch, atEntry });
   // App activity stores the chosen EVENT in `field`, but the group list
   // carries a single entry for it, so the select matches on the group alone.
   // Picking the event is a search, on the row.
@@ -303,11 +306,13 @@ export function FilterGroups({
   onChange,
   previousMessage,
   previousStepChannel,
+  atEntry,
 }: {
   groups: DripFilterRow[][];
   onChange: (groups: DripFilterRow[][]) => void;
   previousMessage?: boolean;
   previousStepChannel?: PrevStepSend | null;
+  atEntry?: boolean;
 }) {
   // Always show one group to type into, even before anything is added.
   const shown = groups.length ? groups : [[]];
@@ -333,6 +338,7 @@ export function FilterGroups({
               onChange={(next) => dropEmpty(i, next)}
               previousMessage={previousMessage}
               previousStepChannel={previousStepChannel}
+              atEntry={atEntry}
               inGroup
             />
             {rows.length > 1 && <p className="f-hint" style={{ margin: '6px 0 0' }}>A customer must match all of them.</p>}
@@ -349,7 +355,7 @@ export function FilterGroups({
   );
 }
 
-export function FilterRows({ rows, onChange, previousMessage, previousStepChannel, inGroup }: FilterRowsProps & { inGroup?: boolean }) {
+export function FilterRows({ rows, onChange, previousMessage, previousStepChannel, atEntry, inGroup }: FilterRowsProps & { inGroup?: boolean }) {
   const setRow = (i: number, patch: Partial<DripFilterRow>) => onChange(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
   const removeRow = (i: number) => onChange(rows.filter((_, idx) => idx !== i));
   const addRow = () => onChange([...rows, dcDefaultFilterRow()]);
@@ -383,7 +389,7 @@ export function FilterRows({ rows, onChange, previousMessage, previousStepChanne
       {rows.map((row, i) => (
         <div key={i}>
           <div className="cond-row">
-            <WhatSelect group={row.group} field={row.field} previousMessage={previousMessage} onPick={(g, f) => pickWhat(i, g, f)} />
+            <WhatSelect group={row.group} field={row.field} previousMessage={previousMessage} atEntry={atEntry} onPick={(g, f) => pickWhat(i, g, f)} />
             <FilterComparison row={row} onPatch={(patch) => setRow(i, patch)} />
             <FilterValue row={row} previousStepChannel={previousStepChannel} onPatch={(patch) => setRow(i, patch)} />
             <div className="cond-remove" onClick={() => removeRow(i)}>

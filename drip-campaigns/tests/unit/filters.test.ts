@@ -53,10 +53,19 @@ describe('the grouped what list', () => {
   });
 
   it('lists the four money filters first on Account, ahead of the attributes that were already there', () => {
-    const account = dcFilterOptionGroups()[0];
+    const account = dcFilterOptionGroups({ atEntry: true })[0];
     expect(account.options.slice(0, 4).map((o) => o.field)).toEqual(['Current OS amount', 'Current limit', 'Assigned limit', 'Utilization']);
     // Nothing that already existed was dropped.
     expect(account.options.map((o) => o.field)).toEqual(expect.arrayContaining(['Status', 'Smart Tag', 'Statement Due Date', 'Created On', 'Last Updated On', 'Account Block Codes']));
+  });
+
+  // A tag fixes who the campaign is for, which is the entry's question.
+  it('offers Smart Tag on the entry step only, never on a Condition or a Branch', () => {
+    const tagsIn = (groups: ReturnType<typeof dcFilterOptionGroups>) =>
+      groups.flatMap((g) => g.options.filter((o) => o.field === 'Smart Tag').map((o) => o.group));
+    expect(tagsIn(dcFilterOptionGroups({ atEntry: true }))).toEqual(['Account', 'Card']);
+    expect(tagsIn(dcFilterOptionGroups({ previousMessage: true }))).toEqual([]);
+    expect(tagsIn(dcFilterOptionGroups({ previousMessage: true, branch: true }))).toEqual([]);
   });
 
   it('the milestone OFFER is the what, not a second control, and carries no invented spend rule', () => {
@@ -286,7 +295,7 @@ describe('Account and Card filter names are the campaign words', () => {
   });
 
   it('keeps the Card fields that were already there and adds the new ones', () => {
-    const card = dcFilterOptionGroups().find((g) => g.group === 'Card')!.options.map((o) => o.field);
+    const card = dcFilterOptionGroups({ atEntry: true }).find((g) => g.group === 'Card')!.options.map((o) => o.field);
     expect(card).toEqual(expect.arrayContaining(['Status', 'Smart Tag', 'Card Expiry', 'Card Type', 'Card Block Codes']));
     expect(card).toEqual(
       expect.arrayContaining(['Hotlisted', 'Hotlist reason', 'First transaction done', 'First purchase done', 'First repayment done', 'PIN set', 'Primary card'])

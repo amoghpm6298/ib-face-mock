@@ -195,7 +195,7 @@ export function EntrySegmentForm({ p, onChange }: FormProps) {
             No filters are set, so everyone in the group above qualifies.
           </p>
         ) : null}
-        <FilterGroups groups={filterGroups} onChange={(groups) => onChange({ filterGroups: groups, filters: undefined })} />
+        <FilterGroups groups={filterGroups} onChange={(groups) => onChange({ filterGroups: groups, filters: undefined })} atEntry />
       </div>
       {p.repeat && <p className="f-hint">This re-evaluates fresh every time the schedule fires. It isn't a one-time snapshot.</p>}
     </>

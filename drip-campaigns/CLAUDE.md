@@ -2277,3 +2277,24 @@ nudge.
 Verified: 518 unit, 64 e2e, clean typecheck, zero lint errors (the two
 stale memo-dependency warnings in `DripBuilder` went with the Goal Check
 gating), clean build.
+
+## 2026-12-01 (cont'd) — Smart Tag joins Phase 1, on the entry step only
+
+Account Smart Tag is the seventeenth Phase-1 attribute: sixteen picker
+entries, since Transactions covers two. It is how a campaign gets an
+audience "as it was at entry", because every other filter reads current
+data.
+
+**Entry only** (`ENTRY_ONLY_FIELDS` in `dcFilterOptionGroups`, passed as
+`atEntry` from Entry · Audience). A tag fixes who the campaign is for. On a
+Condition or Branch it either repeats what entry settled, or, for a tag
+operations rebuild on a schedule, reads a different list. This is the
+reverse of Previous message, which is never at entry. It applies to Card's
+Smart Tag too.
+
+The PRD also now proposes re-checking the entry's filters before every
+send, so someone who stops qualifying without converting leaves as "no
+longer eligible". It is written as a proposal for engineering to push back
+on. Nothing in the prototype models it.
+
+Verified: 519 unit, 64 e2e, clean typecheck, clean build.
