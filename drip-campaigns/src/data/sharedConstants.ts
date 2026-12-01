@@ -614,10 +614,18 @@ export function dcIsTwoValued(group: string, field: string): boolean {
   return t === 'bool' || t === 'onoff';
 }
 
-export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean; branch?: boolean }): FilterOptionGroup[] {
+// Smart Tag is offered on the entry step only. A tag fixes who the campaign
+// is for, which is the entry's question. Asked again mid-journey it either
+// repeats what entry already settled, or, for a tag operations rebuild on a
+// schedule, reads a different list than the one the customer entered on.
+const ENTRY_ONLY_FIELDS = ['Smart Tag'];
+
+export function dcFilterOptionGroups(opts?: { previousMessage?: boolean; transactionAttributes?: boolean; branch?: boolean; atEntry?: boolean }): FilterOptionGroup[] {
   const fromEntity = (g: FilterGroup, entity: string): FilterOptionGroup => ({
     group: g,
-    options: Object.keys(ELIGIBILITY_META[entity] || {}).map((field) => ({ group: g, field, label: field })),
+    options: Object.keys(ELIGIBILITY_META[entity] || {})
+      .filter((field) => opts?.atEntry || !ENTRY_ONLY_FIELDS.includes(field))
+      .map((field) => ({ group: g, field, label: field })),
   });
   const groups: FilterOptionGroup[] = [
     fromEntity('Account', 'Account'),

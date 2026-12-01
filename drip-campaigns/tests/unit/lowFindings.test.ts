@@ -6,9 +6,10 @@ import { DC_TYPE_SUB } from '../../src/data/typeSub';
 import { DC_STEP_TYPES } from '../../src/data/nodeMeta';
 
 describe('L1 — the picker describes what it offers', () => {
-  it('Goal Check no longer calls itself unaddable, in the list that offers it', () => {
-    expect(DC_STEP_TYPES).toContain('GOAL_CHECK');
-    expect(DC_TYPE_SUB.GOAL_CHECK).not.toMatch(/not addable|system-generated/i);
+  // L1 was Goal Check calling itself unaddable in the picker that offered
+  // it. It is no longer offered, so the line only describes one already saved.
+  it('Goal Check is not offered, and its line still describes the question', () => {
+    expect(DC_STEP_TYPES).not.toContain('GOAL_CHECK');
     expect(DC_TYPE_SUB.GOAL_CHECK).toBe('Has the campaign goal been achieved?');
   });
 

@@ -140,25 +140,16 @@ export function GoalDefinitionStep({
 
           <div className="wiz-section">
             <div className="wiz-group-label">While the campaign runs</div>
-            <div className="toggle-row">
-              <div>
-                <div className="toggle-row-label">Stop messaging once they convert</div>
-                <div className="toggle-row-sub">They get no further messages from this campaign, wherever they are in the journey.</div>
-              </div>
-              <div
-                className={`toggle ${draft.exitOnConversion !== false ? 'on' : ''}`}
-                onClick={() => onGoalChange({ ...draft, exitOnConversion: draft.exitOnConversion === false })}
-              />
-            </div>
-            {draft.exitOnConversion === false ? (
-              <p className="f-hint" style={{ marginTop: 10 }}>They carry on through the journey after converting. Add a Goal Check step if you want to branch on it.</p>
-            ) : null}
+            <div className="review-row-main">Customers stop receiving messages once they convert.</div>
+            <p className="f-hint">This is checked wherever they are in the journey, not just at a step that asks.</p>
 
-            {draft.exitOnConversion !== false && goalCheckCount > 0 ? (
+            {/* No campaign can set a Goal Check up any more, but one saved
+                before the switch went still carries them. */}
+            {goalCheckCount > 0 ? (
               <div className="dcb-validation-banner" style={{ marginTop: 12 }}>
                 <span>
-                  This campaign has {goalCheckCount} Goal Check step{goalCheckCount > 1 ? 's' : ''}. {goalCheckCount > 1 ? 'They' : 'It'} cannot fire while
-                  customers stop on conversion, because anyone who converts has already left.
+                  This campaign has {goalCheckCount} Goal Check step{goalCheckCount > 1 ? 's' : ''}. {goalCheckCount > 1 ? 'They' : 'It'} can never
+                  answer Yes, because anyone who converts has already left.
                 </span>{' '}
                 <button type="button" className="btn secondary" style={{ marginLeft: 8 }} onClick={onRemoveGoalChecks}>
                   Remove {goalCheckCount > 1 ? 'them' : 'it'}

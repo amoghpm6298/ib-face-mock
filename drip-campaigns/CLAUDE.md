@@ -2253,3 +2253,48 @@ letting `reuseExistingServer` pick it up returns the suite to 59/59. Worth
 reaching for before debugging a "failure" that moves every run.
 
 Verified: 450 unit (444 → 450), 59 e2e, clean typecheck, zero lint errors.
+
+## 2026-12-01 — Converting always stops the messages; the switch is gone
+
+Phase 1 has one behaviour: a customer who converts gets no further messages.
+"Stop messaging once they convert" is no longer a toggle on the Goal step,
+just a stated line. Same reasoning as `onEnd`, `journeyKey` and `valueAt`:
+one defensible behaviour, so no setting.
+
+**Goal Check left the Add Step picker with it.** With exit always on, its
+Yes arm is a path nobody takes. The type stays, so a campaign saved with
+one still opens. The submit gate still names it, and the Goal step still
+offers to remove it. Same treatment as `guardrails.npa`.
+
+**`exitOnConversion` stays on the model but nothing reads it.** Ingest
+writes `true` whatever the file says. Analytics, the gate, Review and the
+campaign view all behave as on.
+
+**DRIP-007** was the one seed with exit off and a Goal Check. The check and
+its Yes-arm Exit are removed, and the wait now leads straight to the last
+nudge.
+
+Verified: 518 unit, 64 e2e, clean typecheck, zero lint errors (the two
+stale memo-dependency warnings in `DripBuilder` went with the Goal Check
+gating), clean build.
+
+## 2026-12-01 (cont'd) — Smart Tag joins Phase 1, on the entry step only
+
+Account Smart Tag is the seventeenth Phase-1 attribute: sixteen picker
+entries, since Transactions covers two. It is how a campaign gets an
+audience "as it was at entry", because every other filter reads current
+data.
+
+**Entry only** (`ENTRY_ONLY_FIELDS` in `dcFilterOptionGroups`, passed as
+`atEntry` from Entry · Audience). A tag fixes who the campaign is for. On a
+Condition or Branch it either repeats what entry settled, or, for a tag
+operations rebuild on a schedule, reads a different list. This is the
+reverse of Previous message, which is never at entry. It applies to Card's
+Smart Tag too.
+
+The PRD also now proposes re-checking the entry's filters before every
+send, so someone who stops qualifying without converting leaves as "no
+longer eligible". It is written as a proposal for engineering to push back
+on. Nothing in the prototype models it.
+
+Verified: 519 unit, 64 e2e, clean typecheck, clean build.

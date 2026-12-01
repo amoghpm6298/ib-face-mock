@@ -85,22 +85,18 @@ export const DC_NODE_META: Record<DcNodeType, { cat: DcNodeCategory; type: strin
 // §10A), task-oriented rather than backend-shaped: what the user is trying
 // to do, not what kind of graph node it is internally.
 //
-// GOAL_CHECK sits under Decisions because that's what it does — it forks
-// Yes/No, exactly like Condition and Branch. It used to be absent here
-// entirely (system-generated only), with Condition carrying a "Goal"
-// source as the manual equivalent. That was one question with two node
-// types and, worse, two behaviours. The Goal source is gone; this is now
-// the single way to ask it, and it is only enabled when a campaign Goal
-// exists AND exit on conversion is off — see DripBuilder's disabledTypes.
+// GOAL_CHECK is not offered. Converting always takes a customer out of the
+// journey, so a check could only ever answer No. The type stays so a
+// campaign saved with one still opens, and the submit gate names it.
 export const DC_TYPE_CATEGORIES: { label: string; types: DcNodeType[] }[] = [
   { label: 'Actions', types: ['SEND'] },
   { label: 'Wait', types: ['PAUSE', 'WAIT_UNTIL'] },
-  { label: 'Decisions', types: ['SPLIT', 'DECISION_SPLIT', 'GOAL_CHECK'] },
+  { label: 'Decisions', types: ['SPLIT', 'DECISION_SPLIT'] },
   { label: 'Experiment', types: ['RANDOM_SPLIT'] },
   { label: 'End the Journey', types: ['EXIT'] },
 ];
 
-export const DC_STEP_TYPES: DcNodeType[] = ['SEND', 'PAUSE', 'WAIT_UNTIL', 'SPLIT', 'DECISION_SPLIT', 'GOAL_CHECK', 'RANDOM_SPLIT', 'EXIT'];
+export const DC_STEP_TYPES: DcNodeType[] = ['SEND', 'PAUSE', 'WAIT_UNTIL', 'SPLIT', 'DECISION_SPLIT', 'RANDOM_SPLIT', 'EXIT'];
 
 // Routing vs. fan-out — the single distinction behind parallel paths.
 //

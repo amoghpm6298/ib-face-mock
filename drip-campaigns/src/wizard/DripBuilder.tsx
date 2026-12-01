@@ -58,8 +58,6 @@ const MID_EDGE_RESTRICTED_TYPES: DcNodeType[] = ['DECISION_SPLIT', 'RANDOM_SPLIT
 // everyone who reaches that point as having achieved the goal,
 // unconditionally, with no way back (the exact dead-end pattern this
 // restriction exists to prevent).
-const GOAL_CHECK_NO_GOAL_REASON = 'No campaign Goal is defined yet, so there is nothing for this to check. Set one on the Goal step first.';
-const GOAL_CHECK_EXIT_ON_REASON = 'Customers leave the journey as soon as they convert, so this could only ever answer No. Turn off "Stop messaging customers once they convert" on the Goal step if you need to ask it.';
 
 export interface DripBuilderPayload {
   name: string;
@@ -189,15 +187,8 @@ export function DripBuilder({
         d[t] = MID_EDGE_DISABLED_REASON;
       });
     }
-    // A Goal Check asks one question — "has the campaign Goal been
-    // achieved?" — so with no Goal defined there is nothing for it to
-    // check. And with exit on conversion ON, an account that converts has
-    // already left the journey, so the answer could only ever be No:
-    // offered, visibly disabled, with the reason stated.
-    if (!goal?.eventType) d['GOAL_CHECK'] = GOAL_CHECK_NO_GOAL_REASON;
-    else if (goal.exitOnConversion !== false) d['GOAL_CHECK'] = GOAL_CHECK_EXIT_ON_REASON;
     return d;
-  }, [addingAt, addingAtSourceId, graph, goal]);
+  }, [addingAt]);
 
   // The most recent Send before this point — walks backward via incoming
   // edges, transparently skipping the auto goal-check Split every Send
@@ -457,7 +448,7 @@ export function DripBuilder({
               onDncChange={setDnc}
               quietHours={quietHours}
               onQuietHoursChange={setQuietHours}
-              conversionCheck={!goal?.eventType ? 'noGoal' : goal.exitOnConversion === false ? 'off' : 'on'}
+              conversionCheck={goal?.eventType ? 'on' : 'noGoal'}
               onSaveDraft={() => onSaveDraft(buildPayload('DRAFT'))}
               onContinue={() => setStep('review')}
             />

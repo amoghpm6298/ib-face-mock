@@ -6,14 +6,15 @@ import { DC_PHASE_1_ATTRIBUTES, dcIsPhase1 } from '../../src/data/phase1Attribut
 import { dcFilterOptionGroups, dcFilterAttrMeta } from '../../src/data/sharedConstants';
 
 describe('the Phase-1 attribute cut', () => {
-  // Fifteen entries in the picker, sixteen attributes in the PRD: the
+  // Sixteen entries in the picker, seventeen attributes in the PRD: the
   // Transactions row offers both a count and a value over the same window.
-  it('is these fifteen entries, and no others', () => {
+  it('is these sixteen entries, and no others', () => {
     expect([...DC_PHASE_1_ATTRIBUTES].sort()).toEqual(
       [
         'Account/Current OS amount',
         'Account/DPD',
         'Account/NPA',
+        'Account/Smart Tag',
         'Account/Statement Due Date',
         'Account/Statement generated on',
         'Account/Status',
@@ -33,10 +34,13 @@ describe('the Phase-1 attribute cut', () => {
   // A name that no longer exists in the picker would silently stop being in
   // scope, which is the one way this list can rot without anyone noticing.
   it('names only attributes the picker actually offers', () => {
+    // On the entry step or later in the journey — Smart Tag is entry only,
+    // Previous message is never at entry.
     const offered = new Set(
-      dcFilterOptionGroups({ previousMessage: true, transactionAttributes: true }).flatMap((g) =>
-        g.options.map((o) => `${g.group}/${o.field}`),
-      ),
+      [
+        ...dcFilterOptionGroups({ atEntry: true }),
+        ...dcFilterOptionGroups({ previousMessage: true, transactionAttributes: true }),
+      ].flatMap((g) => g.options.map((o) => `${g.group}/${o.field}`)),
     );
     for (const key of DC_PHASE_1_ATTRIBUTES) expect({ key, offered: offered.has(key) }).toEqual({ key, offered: true });
   });

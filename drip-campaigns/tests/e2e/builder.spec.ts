@@ -182,22 +182,15 @@ test('Send does NOT get an auto goal-check when no campaign Goal is defined', as
   await expect(page.locator('.dc-add-btn')).toHaveCount(1);
 });
 
-// Goal Check is still a step you can add, but only while exit on conversion
-// is off: with it on, an account that converts has already left the journey,
-// so the check could only ever answer No. The switch itself lands with the
-// Goal step's own settings, so for now every campaign has it on and the tile
-// is offered-but-disabled, with the reason said out loud. The node's own
-// behaviour (both arms open, removable) is covered in the reducer tests.
-test('Goal Check is offered but disabled while customers exit on conversion', async ({ page }) => {
+// Converting always takes a customer out of the journey, so a Goal Check
+// could only ever answer No. It is not offered, with or without a goal.
+test('Goal Check is not offered, and neither is Goal Reached', async ({ page }) => {
   await startNewCampaignWithGoal(page, 'Builder Spec: Goal Check Gate', 'Card Events', 'Virtual card activated');
   await addEntryEvent(page, 'Journey Events', 'Pageload');
 
   await page.locator('.dc-add-btn').click();
-  const tile = page.locator('.dc-type-opt', { hasText: 'Goal Check' });
-  await expect(tile).toHaveCount(1);
-  await expect(tile).toHaveClass(/disabled/);
-  await expect(tile).toHaveAttribute('title', /leave the journey as soon as they convert/);
-  // And Goal Reached is not a step at all any more.
+  await expect(page.locator('.dc-type-opt', { hasText: 'Condition' })).toHaveCount(1);
+  await expect(page.locator('.dc-type-opt', { hasText: 'Goal Check' })).toHaveCount(0);
   await expect(page.locator('.dc-type-opt', { hasText: 'Goal Reached' })).toHaveCount(0);
 });
 
@@ -895,19 +888,6 @@ test('Condition picks its question from the one what list, with no Goal entry', 
   await page.waitForTimeout(250);
 });
 
-
-test('Goal Check is offered but disabled when no campaign Goal is defined', async ({ page }) => {
-  await startNewCampaign(page, 'Builder Spec: Goal Check No Goal');
-  await addEntryEvent(page, 'Journey Events', 'Pageload');
-
-  await page.locator('.dc-add-btn').first().click();
-  await page.waitForTimeout(150);
-  // Shown, not hidden — a missing tile reads as "this product can't do
-  // that", a disabled one with a reason reads as "not yet, here's why".
-  const tile = page.locator('.dc-type-opt', { hasText: 'Goal Check' });
-  await expect(tile).toHaveCount(1);
-  await expect(tile).toHaveClass(/disabled/);
-});
 
 test('The spec walkthrough: two Account money filters on entry, the same one on a Condition, and the group list per step', async ({ page }) => {
   await startNewCampaign(page, 'Builder Spec: Outstanding Filters');

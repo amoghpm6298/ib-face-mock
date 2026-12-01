@@ -32,10 +32,9 @@ export function GuardrailsStep({
   quietHours: DripQuietHours;
   onQuietHoursChange: (v: DripQuietHours) => void;
   // Owned by the Goal step; listed here because this is where someone asks
-  // "what can stop a message going out?". Three states, not two: a campaign
-  // with no goal has nothing to count as a conversion, which is a different
-  // sentence from one that counts them and carries on messaging anyway.
-  conversionCheck: 'on' | 'off' | 'noGoal';
+  // "what can stop a message going out?". Converting always stops the
+  // messages, so the only question is whether there is a goal to convert on.
+  conversionCheck: 'on' | 'noGoal';
   onSaveDraft: () => void;
   onContinue: () => void;
 }) {
@@ -96,10 +95,8 @@ export function GuardrailsStep({
           <div className="sp-row-key">Has the customer converted?</div>
           <div>
             {conversionCheck === 'on'
-              ? 'They stop receiving messages. Set on the Goal step.'
-              : conversionCheck === 'off'
-                ? 'Not checked — this campaign keeps messaging after they convert.'
-                : 'No goal is set, so nothing counts as a conversion.'}
+              ? 'They stop receiving messages. The goal is set on the Goal step.'
+              : 'No goal is set, so nothing counts as a conversion.'}
           </div>
         </div>
         <div className="bd-row">

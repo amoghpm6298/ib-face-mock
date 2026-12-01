@@ -194,10 +194,9 @@ export function ingestCampaignJson(raw: unknown, nextId: string, sourceText?: st
     issuer: src.issuer ?? '',
     applyToAllPrograms: src.applyToAllPrograms ?? false,
     programs: Array.isArray(src.programs) ? src.programs : [],
-    // A campaign that names a goal gets the new conversion settings, since
-    // the old model had no way to express them. Exit on conversion matches
-    // the default a new campaign gets.
-    goal: src.goal ? { ...src.goal, exitOnConversion: src.goal.exitOnConversion ?? true } : null,
+    // Converting always stops the messages, so a file that says otherwise
+    // is read as on — there is no other behaviour to give it.
+    goal: src.goal ? { ...src.goal, exitOnConversion: true } : null,
     controlPct: typeof src.controlPct === 'number' ? src.controlPct : 10,
     status: 'DRAFT',
     root: normalizeGraph(root, src.goal ?? null),

@@ -703,8 +703,10 @@ describe('Goal Check — one node type, one behaviour, added either way', () => 
     expect(dcAddFormValid('SPLIT', { customSource: 'Goal', customConditions: [] }, TEST_GOAL)).toBe(false);
   });
 
-  it('Goal Check is still in the Add Step list; Goal Reached is not a step any more', () => {
-    expect(DC_STEP_TYPES).toContain('GOAL_CHECK');
+  // Converting always stops the messages, so a Goal Check could only ever
+  // answer No. It is not offered; the type stays for campaigns saved with one.
+  it('neither Goal Check nor Goal Reached is in the Add Step list', () => {
+    expect(DC_STEP_TYPES).not.toContain('GOAL_CHECK');
     expect(DC_STEP_TYPES.map(String)).not.toContain('GOAL_EXIT');
   });
 });

@@ -96,14 +96,7 @@ export function BasicDetailsView({ campaign }: { campaign: DripCampaign }) {
         {c.goal?.eventType ? (
           <>
             <Row label="Counts as a conversion" value={dcConversionSentence(c.goal)} />
-            <Row
-              label="On converting"
-              value={
-                c.goal.exitOnConversion === false
-                  ? 'Customers carry on through the journey.'
-                  : 'Customers stop receiving messages, wherever they are in the journey.'
-              }
-            />
+            <Row label="On converting" value="Customers stop receiving messages, wherever they are in the journey." />
             {/* The end date stops the journey; the window still decides what
                 counts. An account that entered before the end date keeps its
                 own window, and the held-back group is measured the same way,
