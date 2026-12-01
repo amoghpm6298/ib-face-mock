@@ -12,9 +12,7 @@ export const DC_TYPE_SUB: Record<DcNodeType, string> = {
   SPLIT: 'Splits into Yes or No, based on conditions you set',
   DECISION_SPLIT: 'Splits into multiple paths, one per attribute value',
   RANDOM_SPLIT: 'Split traffic between variants',
-  // Addable by hand since 2026-10-12, and in DC_STEP_TYPES under Decisions.
-  // This line used to say "system-generated, not addable" — in the picker
-  // that offers it.
+  // Not offered in the picker; shown for a campaign saved with one.
   GOAL_CHECK: 'Has the campaign goal been achieved?',
   EXIT: 'End the journey for this path',
 };

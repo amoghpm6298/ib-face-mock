@@ -62,14 +62,13 @@ describe('credit goes to the last message received', () => {
 describe('where they were standing', () => {
   const c = DRIP_CAMPAIGNS.find((x) => x.id === 'DRIP-001')!;
 
-  it('is counted only when converting takes them out of the journey', () => {
+  // Converting always takes them out, so a stored false changes nothing.
+  it('is counted for every campaign with a goal, whatever the stored setting says', () => {
     const on = generateDripAnalytics(c).metrics.convertedHereByNodeId;
     expect(Object.keys(on).length).toBeGreaterThan(0);
 
-    // With exit off nobody leaves at the moment of conversion, so there is
-    // no "here" to name — and saying nothing beats inventing a step.
-    const off = generateDripAnalytics(withGoal(c, { exitOnConversion: false })).metrics.convertedHereByNodeId;
-    expect(off).toEqual({});
+    const stale = generateDripAnalytics(withGoal(c, { exitOnConversion: false })).metrics.convertedHereByNodeId;
+    expect(stale).toEqual(on);
   });
 
   it('adds up to the same campaign total as the credited conversions', () => {

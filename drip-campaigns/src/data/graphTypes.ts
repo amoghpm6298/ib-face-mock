@@ -171,8 +171,9 @@ export interface DripGoal {
   // replace the Goal Check / Goal Reached nodes entirely.
   //
   // `exitOnConversion`: once the goal event fires, the account receives no
-  // further messages from this campaign, wherever it is in the journey. On
-  // by default.
+  // further messages from this campaign, wherever it is in the journey.
+  // Always true: Phase 1 has no way to turn it off, and ingest reads any
+  // stored value as true. Kept on the model so a later phase can offer it.
   //
   // The engine supports this directly. A CancelEventDefinition names an
   // event (with optional conditions); when it arrives, the customer's

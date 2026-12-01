@@ -104,11 +104,7 @@ export function ReviewStep({
         {goal?.eventType ? (
           <>
             <div className="review-row-main">{dcConversionSentence(goal)}</div>
-            <div className="review-row-main">
-              {goal.exitOnConversion === false
-                ? 'Customers carry on through the journey after converting.'
-                : 'Customers stop receiving messages once they convert, wherever they are in the journey.'}
-            </div>
+            <div className="review-row-main">Customers stop receiving messages once they convert, wherever they are in the journey.</div>
           </>
         ) : null}
       </div>

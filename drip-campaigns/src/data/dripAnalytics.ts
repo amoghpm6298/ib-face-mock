@@ -254,7 +254,7 @@ export function generateDripAnalytics(campaign: DripCampaign): DripAnalyticsData
   // campaign total that both of those have to add up to.
   const win = campaign.goal?.conversionWindow;
   const windowDays = win && Number(win.duration) > 0 ? Number(win.duration) / (win.unit === 'hours' ? 24 : 1) : null;
-  const exitsOnConversion = !!campaign.goal?.eventType && campaign.goal.exitOnConversion !== false;
+  const exitsOnConversion = !!campaign.goal?.eventType;
   const treatmentRate = campaign.goal ? Math.max(0, Math.min(1, 0.10 + rand() * 0.25)) : 0;
   const reachedGoalTotal = Math.floor(entered * treatmentRate);
   const conversionRate = entered > 0 ? reachedGoalTotal / entered : 0;
