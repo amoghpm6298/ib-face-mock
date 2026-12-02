@@ -8644,6 +8644,7 @@ function channelCardHtml(nudge, ch, ci, roleLabel, range){
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin-top:16px;">
       ${m.small.map(label=>`<div><div class="f-hint" style="margin:0;">${label}</div><div style="font-size:13px;color:var(--gray-600);">${data.smallValues[label].toLocaleString()}</div></div>`).join('')}
+      ${cpChannelStatuses(nudge, ch, range).map(([label,n])=>`<div><div class="f-hint" style="margin:0;">${label}</div><div style="font-size:13px;color:var(--gray-600);">${n.toLocaleString()}</div></div>`).join('')}
     </div>
   </div>`;
 }
@@ -8702,7 +8703,8 @@ function renderNudgeAnalytics(baseNudge){
 // "Now" for this page's mock data — its own fixed reference (not
 // maxDatasetDate(), which is CASES/EMI-specific), matching this file's
 // established dated-mock-data convention.
-function nudgeExecNow(){ return new Date(2026,8,21); }
+// The same day as the message record (CP_NOW), which message limits read from.
+function nudgeExecNow(){ return new Date(2026,11,2); }
 
 // 60 days of granular daily records — every metric (received/matched/
 // dispatched/delivered/suppression/latency) computed PER DAY, so any
@@ -8729,6 +8731,7 @@ function mockNudgeExecutionDaily(d){
   const now = nudgeExecNow();
   const daily = [];
   const idSeed = hashCode(d.id);
+  const limitDays = channels.map(ch=>cpStopsDaily(d, ch));
   for(let i=days-1;i>=0;i--){
     const date = new Date(now); date.setDate(date.getDate()-i);
     // intHash on a numeric (seed + day-index), not hashCode() on a date
@@ -8744,7 +8747,7 @@ function mockNudgeExecutionDaily(d){
     // (intHash's own comment); this call site just wasn't switched over
     // when intHash was introduced.
     const dseed = intHash(idSeed + i);
-    const matched = Math.max(0, Math.round((totalMatched/days)*(0.5+(dseed%100)/100)));
+    const passed = Math.max(0, Math.round((totalMatched/days)*(0.5+(dseed%100)/100)));
     // Success Rate Trend (dispatched/matched) needs the suppression rate
     // itself to move day to day — suppressionRate above is a single fixed
     // value for the whole nudge, so using it directly here made
@@ -8758,8 +8761,13 @@ function mockNudgeExecutionDaily(d){
     // lockstep) rather than reusing dseed's own modulus.
     const dsSeed = intHash(idSeed + i*13 + 97);
     const daySuppressionRate = Math.min(0.6, Math.max(0.05, suppressionRate + ((dsSeed%21)-10)/200)); // jitter ±5pp
-    const suppressed = Math.round(matched*daySuppressionRate);
-    const dispatched = matched-suppressed;
+    const suppressed = Math.round(passed*daySuppressionRate);
+    const dispatched = passed-suppressed;
+    // Messages the Communication Policy stopped, from the same days the
+    // channel cards add up.
+    const stopped = o=>limitDays.reduce((n,x)=>n+x[days-1-i][o],0);
+    const limitReached = stopped('limit');
+    const matched = passed + limitReached + stopped('held');
     const delivered = Math.round(dispatched*deliveryRate);
     const received = Math.round(matched/matchRate) || matched;
     // Real vocabulary, straight from the Metabase "Cancellation Reasons
@@ -8768,7 +8776,7 @@ function mockNudgeExecutionDaily(d){
     const cancelEvent = Math.round(suppressed*0.44);
     daily.push({
       date, received, matched, dispatched, delivered,
-      suppression:{COOLDOWN_PERIOD_ACTIVE:cooldown, CANCEL_EVENT_RECEIVED:cancelEvent, NUDGE_DEACTIVATED:Math.max(0,suppressed-cooldown-cancelEvent)},
+      suppression:{COOLDOWN_PERIOD_ACTIVE:cooldown, CANCEL_EVENT_RECEIVED:cancelEvent, NUDGE_DEACTIVATED:Math.max(0,suppressed-cooldown-cancelEvent), LIMIT_REACHED:limitReached},
       latency: 2+(dseed%15), // 2-16s
     });
   }
@@ -8784,9 +8792,9 @@ function aggregateNudgeExecutionRange(d, daily, from, to){
   const rows = daily.filter(r=>r.date>=from && r.date<=to);
   const sum = key => rows.reduce((s,r)=>s+r[key],0);
   const received=sum('received'), matched=sum('matched'), dispatched=sum('dispatched'), delivered=sum('delivered');
-  const suppression = {COOLDOWN_PERIOD_ACTIVE:0, CANCEL_EVENT_RECEIVED:0, NUDGE_DEACTIVATED:0};
+  const suppression = {COOLDOWN_PERIOD_ACTIVE:0, CANCEL_EVENT_RECEIVED:0, NUDGE_DEACTIVATED:0, LIMIT_REACHED:0};
   rows.forEach(r=>Object.keys(suppression).forEach(k=>suppression[k]+=r.suppression[k]));
-  const suppressed = suppression.COOLDOWN_PERIOD_ACTIVE+suppression.CANCEL_EVENT_RECEIVED+suppression.NUDGE_DEACTIVATED;
+  const suppressed = Object.values(suppression).reduce((a,b)=>a+b,0);
   const seed = hashCode(d.id);
   const uniqueRatio = 0.60 + (seed%25)/100; // 60-84% — some customers get touched more than once
   const uniqueCustomers = Math.max(delivered?1:0, Math.round(delivered*uniqueRatio));
@@ -8973,8 +8981,10 @@ function renderNudgeExecutionCharts(d){
     COOLDOWN_PERIOD_ACTIVE: 'Customer in cooldown',
     CANCEL_EVENT_RECEIVED: 'Cancelled before sending',
     NUDGE_DEACTIVATED: 'Nudge was turned off',
+    LIMIT_REACHED: 'Limit reached',
   };
-  const suppressionRows = Object.entries(data.suppression).map(([reason,count])=>({label:SUPPRESSION_REASON_LABELS[reason]||reason, count}));
+  const suppressionRows = Object.entries(data.suppression).map(([reason,count])=>({label:SUPPRESSION_REASON_LABELS[reason]||reason, count}))
+    .filter(r=>r.count || r.label!=='Limit reached').sort((a,b)=>b.count-a.count);
   const smax = Math.max(...suppressionRows.map(r=>r.count),1);
   document.getElementById('nudgeExecSuppressionBody').innerHTML = suppressionRows.map(r=>`
     <div class="funnel-row">
@@ -10285,7 +10295,13 @@ function cpCommit(next){
   renderIssuerView();
   showToast(changes.length ? 'Communication Policy saved. It applies from the next message.' : 'Nothing changed.');
 }
+function cpShowTab(view){ issuerState.policyView = view; renderIssuerView(); }
 function renderCommPolicyTab(i){
+  const usage = issuerState.policyView==='usage';
+  return `<div class="nlist-tabs">${[['policy','Policy'],['usage','Usage']].map(([v,l])=>`<div class="nlist-tab ${usage===(v==='usage')?'active':''}" onclick="cpShowTab('${v}')">${l}</div>`).join('')}</div>`
+    + (usage ? renderPolicyUsage(i) : renderPolicySettings(i));
+}
+function renderPolicySettings(i){
   const p = cpPolicy(i.name);
   const warnings = [...cpLimitWarnings('Combined limit', p.combined), ...p.categories.flatMap(cpCategoryWarnings)];
   // All three tables share one shape: a bold name with a line under it, then values.
@@ -10432,9 +10448,11 @@ function cpAvailableText(rule){
 // A message can break several limits at once. The one that frees up last is
 // the one that decides when the customer can receive again, so it is named.
 function cpMainRule(rules){ return rules.reduce((a,b)=>b.until>a.until ? b : a); }
+// "1 Promotional SMS message a week", or "6 messages a week, across all categories".
 function cpRuleText(policy, rule){
   const c = policy.categories.find(x=>x.id===rule.catId);
-  return `${rule.catId===null ? 'All categories' : escIncentiveText(c?c.name:'Deleted category')} · ${CP_CHANNEL_LABELS[rule.channel]} · ${rule.limit} ${rule.words}`;
+  const kind = [c ? escIncentiveText(c.name) : '', rule.channel==='ALL' ? '' : CP_CHANNEL_LABELS[rule.channel], rule.limit===1 ? 'message' : 'messages'].filter(Boolean).join(' ');
+  return `${rule.limit} ${kind} ${rule.words}${rule.catId===null ? ', across all categories' : ''}`;
 }
 function cpQuietEnd(policy, cat, at){
   if(cpIsNeverLimited(cat) || !policy.quiet.on) return null;
@@ -10482,7 +10500,7 @@ function cpMessageRecord(){
         if(x.at>CP_NOW) e.outcome = 'Held for quiet hours';
         else {
           const rules = cpBlockingRules(policy, x.cat, e.channel, entries, x.at);
-          if(rules.length){ e.outcome = e.held ? 'Limit reached after quiet hours' : 'Limit reached'; e.rules = rules.map(({counted,...r})=>r); }
+          if(rules.length){ e.outcome = e.held ? 'Limit reached after quiet hours' : 'Limit reached'; e.rules = rules; }
           else e.outcome = rand()<.95 ? 'Delivered' : 'Failed';
         }
         entries.push(e);
@@ -10507,6 +10525,73 @@ function cpNudgeLink(id, name){
 function cpUsedByHtml(list){
   if(!list.length) return '';
   return `<div class="cp-used"><div class="cp-used-title">Limit used by</div>${list.map(x=>`<div class="cp-used-row"><span>${cpNudgeLink(x.id,x.name)}</span><b>${x.share||'<1'}%</b></div>`).join('')}</div>`;
+}
+
+/* ---- Communication Policy → Usage ---- */
+// Of the customers sent a message in the 7 days up to `end`, how many were at
+// this limit at any point in them, and whose messages put them there.
+function cpLimitUsage(accounts, rule, end){
+  const start = end-7*CP_DAY, used = new Set(); let customers = 0, reached = 0;
+  accounts.forEach(({entries})=>{
+    const delivered = entries.filter(e=>e.outcome==='Delivered' && e.at<=end);
+    if(!delivered.some(e=>e.at>start)) return;
+    customers++;
+    const counts = delivered.filter(e=>(rule.catId===null || e.catId===rule.catId) && (rule.channel==='ALL' || e.channel===rule.channel));
+    // A count only rises when a message is delivered, so those moments and the
+    // start of the period are the only ones to check.
+    const full = [start, ...counts.filter(e=>e.at>start).map(e=>e.at)].map(at=>{
+      const from = cpWindowStart(rule.period, at);
+      return counts.filter(e=>e.at<=at && (rule.period==='day' ? e.at>=from : e.at>from));
+    }).filter(x=>x.length>=rule.limit);
+    if(full.length){ reached++; full.flat().forEach(m=>used.add(m)); }
+  });
+  return { share:customers ? reached/customers*100 : 0, usedBy:cpUsedBy([...used]) };
+}
+function cpPercent(n){ return n>0 && n<1 ? 'Under 1%' : `${Math.round(n)}%`; }
+function renderPolicyUsage(i){
+  const policy = cpPolicy(i.name), accounts = cpMessageRecord()[i.name];
+  const limits = [[null,'ALL',policy.combined], ...policy.categories.filter(c=>!cpIsNeverLimited(c)).flatMap(c=>CP_COLUMNS.map(ch=>[c,ch,c.limits[ch]]))]
+    .flatMap(([c,channel,l])=>CP_PERIODS.filter(([p])=>l[p]).map(([period,words])=>({ catId:c?c.id:null, channel, period, words, limit:+l[period] })));
+  const rows = limits.map(rule=>({ rule, now:cpLimitUsage(accounts, rule, CP_NOW), before:cpLimitUsage(accounts, rule, CP_NOW-7*CP_DAY) })).sort((a,b)=>b.now.share-a.now.share);
+  return `<div class="cp-section"><div><p class="card-title">How Often Customers Reach Each Limit</p>
+      <p class="card-sub">Out of everyone who received a message. If most customers reach a limit, it may be too strict. If almost none do, it may be too loose.</p></div></div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="cp-grid cp-static" id="cpUsage"><thead><tr><th>Limit</th><th style="width:14%">Last 7 Days</th><th style="width:14%">7 Days Before</th><th>Nudges Using It Most</th></tr></thead>
+      <tbody>${rows.map(x=>`<tr><td>${cpRuleText(policy, x.rule)}</td><td><b>${cpPercent(x.now.share)}</b></td><td>${cpPercent(x.before.share)}</td>
+        <td>${x.now.usedBy.slice(0,2).map(n=>`<div>${cpNudgeLink(n.id, n.name)}</div>`).join('') || '<span class="cp-none">—</span>'}</td></tr>`).join('')
+        || '<tr><td colspan="4" class="cp-none">This policy has no limits set.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---- nudge analytics ---- */
+// Per channel: how many of a nudge's messages were sent, stopped by a limit,
+// or are waiting for quiet hours, in the message record.
+function cpNudgeStops(d){
+  const channels = {};
+  (cpMessageRecord()[d.issuer]||[]).forEach(a=>a.entries.filter(e=>e.nudgeId===d.id).forEach(e=>{
+    const ch = channels[e.channel] = channels[e.channel] || { sent:0, limit:0, held:0 };
+    ch[e.rules ? 'limit' : e.outcome==='Held for quiet hours' ? 'held' : 'sent']++;
+  }));
+  return channels;
+}
+// The record is a sample of accounts and the analytics page shows full
+// volumes, so the sample's share is applied to what the page says was sent.
+// Per day, so every date range is a sum of the same days. Held is a count as
+// of now, so it belongs to the last day.
+function cpStopsDaily(d, ch){
+  const c = cpChannelNeverLimited(d, ch) ? null : cpNudgeStops(d)[ch], total = mockAnalyticsChannelData(d.id, ch).values.Sent;
+  return mockChannelDailySeries(d.id, ch).map((x,i,all)=>({ date:x.date,
+    limit:c && c.sent ? Math.round(x.values.Sent*c.limit/c.sent) : 0,
+    held:c && c.sent && i===all.length-1 ? Math.round(total*c.held/c.sent) : 0 }));
+}
+function cpChannelNeverLimited(d, ch){
+  const t = cpNudgeTemplates(d).filter(x=>x.t.channelType===ch);
+  return t.length>0 && t.every(x=>cpIsNeverLimited(cpTemplateCategory(x.t).cat));
+}
+// The statuses a channel card adds to its existing ones.
+function cpChannelStatuses(d, ch, range){
+  if(cpChannelNeverLimited(d, ch)) return [];
+  const rows = cpStopsDaily(d, ch).filter(x=>!range || (x.date>=range.from && x.date<=range.to));
+  const sum = k=>rows.reduce((n,x)=>n+x[k],0);
+  return [['Limit reached',sum('limit')], ...(sum('held') ? [['Held for quiet hours',sum('held')]] : [])];
 }
 
 /* ---- estimator: Limit Filter ---- */
@@ -10573,20 +10658,8 @@ function openCustomer(account){
 }
 function custCurrent(){ return custAll().find(c=>c.account===custState.account); }
 function custEntries(c){ return c.entries.filter(e=>e.due > CP_NOW - custState.days*CP_DAY); }
-// Where the account stands now against every limit it has used any of.
-function custLimits(c){
-  const policy = cpPolicy(c.issuer), delivered = c.entries.filter(e=>e.outcome==='Delivered' && e.at<=CP_NOW);
-  const limits = [[null,'ALL',policy.combined], ...policy.categories.filter(x=>!cpIsNeverLimited(x)).flatMap(x=>CP_COLUMNS.map(ch=>[x,ch,x.limits[ch]]))];
-  return limits.flatMap(([cat,ch,l])=>CP_PERIODS.flatMap(([period])=>{
-    const limit = +l[period], from = cpWindowStart(period, CP_NOW);
-    const counted = limit ? delivered.filter(e=>(period==='day' ? e.at>=from : e.at>from) && (!cat || e.catId===cat.id) && (ch==='ALL' || e.channel===ch)) : [];
-    if(!counted.length) return [];
-    const reached = counted.length>=limit;
-    return [{ catId:cat?cat.id:null, name:cat?cat.name:'All categories', channel:ch, period, limit, counted, reached, until:reached?cpAvailableAgain(period,limit,counted,CP_NOW):0 }];
-  })).sort((a,b)=>b.reached-a.reached);
-}
 function renderCustomer(){
-  const c = custCurrent(), entries = custEntries(c), limits = custLimits(c);
+  const c = custCurrent(), entries = custEntries(c);
   const channels = CP_CHANNELS.filter(ch=>entries.some(e=>e.channel===ch));
   document.getElementById('custViewRoot').innerHTML = `
     <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / ${c.name}</div>
@@ -10597,12 +10670,6 @@ function renderCustomer(){
         <select class="f-input" style="width:auto;" aria-label="Period" onchange="custState.days=+this.value;renderCustomer()">${[7,30].map(d=>`<option value="${d}" ${custState.days===d?'selected':''}>Last ${d} days</option>`).join('')}</select></div>
       ${channels.length ? `<div class="kpi-grid">${channels.map(ch=>`<div class="kpi-card"><div class="kpi-label">${CP_CHANNEL_LABELS[ch]} Delivered</div><div class="kpi-value">${entries.filter(e=>e.channel===ch && e.outcome==='Delivered').length}</div></div>`).join('')}</div>
         <button class="btn secondary" onclick="openCustomerComms()">View External Communications</button>` : `<div class="placeholder">No external communications in the last ${custState.days} days</div>`}
-      <div class="cp-section"><div><p class="card-title">Message Limits</p><p class="card-sub">Where this customer stands now against each limit they have used.</p></div></div>
-      ${limits.length ? `<div class="table-wrap" style="overflow-x:auto;"><table class="cp-grid cp-static" id="custLimits"><thead><tr><th>Limit</th><th>Used</th><th>Limit Used By</th></tr></thead><tbody>${limits.map(l=>`
-        <tr><td><b>${escIncentiveText(l.name)}</b><div class="f-hint">${CP_CHANNEL_LABELS[l.channel]}</div></td>
-          <td>${l.counted.length} of ${l.limit} used ${l.period==='day'?'today':'this week'}${l.reached?` <span class="badge warning" style="margin-left:6px;">Limit reached</span><div class="f-hint">${cpAvailableText(l)}</div>`:''}</td>
-          <td>${cpUsedBy(l.counted).map(x=>`<div>${cpNudgeLink(x.id,x.name)}${x.count>1?` (${x.count})`:''}</div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="placeholder">This customer has not used any message limit this week</div>`}
     </div>`;
 }
 function openCustomerComms(){
@@ -10613,7 +10680,7 @@ function openCustomerComms(){
 function custCommsSet(k, v){ Object.assign(custState, { commsPage:1, [k]:v }); renderCustomerComms(); }
 function custCommsGoto(p){ custCommsSet('commsPage', p); }
 function custOutcomeNote(policy, e){
-  if(e.rules){ const rule = cpMainRule(e.rules); return `${cpRuleText(policy, rule)}<br>${cpAvailableText(rule)}`; }
+  if(e.rules){ const rule = cpMainRule(e.rules); return `Limit: ${cpRuleText(policy, rule)}<br>${cpAvailableText(rule)}`; }
   if(e.outcome==='Held for quiet hours') return `Quiet hours end on ${cpDate(e.at, true)}`;
   return e.held && e.outcome==='Delivered' ? 'Sent after quiet hours' : '';
 }
