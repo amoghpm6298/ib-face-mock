@@ -681,6 +681,9 @@
   .wiz-step-label.current{color:var(--blue-cta);}
   .wiz-mid{flex:1;min-width:0;overflow-y:auto;padding:32px 40px 100px;}
   .wiz-mid-inner{max-width:640px;}
+  /* No in-app display, so no preview panel: the form takes its space. */
+  .wiz-shell.no-preview .wiz-preview{display:none;}
+  .wiz-shell.no-preview .wiz-mid-inner{max-width:980px;}
   .wiz-heading{font-size:19px;font-weight:700;color:var(--neutral-900);margin:0 0 4px;}
   .wiz-sub{font-size:13px;color:var(--gray-500);margin:0 0 26px;}
   .wiz-preview{width:340px;flex-shrink:0;border-left:1px solid var(--gray-200);background:var(--gray-25);padding:26px 22px;overflow-y:auto;}
@@ -775,6 +778,7 @@
   }
   .estimate-pill-left{display:flex;align-items:center;gap:10px;}
   .estimate-pill-count{font-size:19px;font-weight:700;color:var(--blue-cta);}
+  .estimate-pill-note{font-size:11.5px;color:var(--gray-600);margin-top:2px;}
   .estimate-pill-label{font-size:12px;color:var(--info-text);font-weight:600;}
 
   /* Preview phone */
@@ -823,15 +827,80 @@
   .cond-sentence input[type=text].f-input{width:150px;}
   .cond-sentence input[type=date].f-input{width:150px;}
   .cond-sentence select.f-input{max-width:190px;}
+  .cond-sentence > select.f-input:first-child{max-width:250px;}
   .cond-word{font-size:13.5px;color:var(--gray-600);white-space:nowrap;}
   .cond-what{font-weight:600;width:178px;}
   /* The remove control follows the last widget rather than being pushed to
      the far edge: on a sentence that wraps, margin-left:auto strands it
      alone on a final line and it reads as a rendering fault. */
+  .cond-sentence .cond-offer{flex:0 1 360px;min-width:220px;}
+  .cond-offer-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .cond-offer-chips .x{cursor:pointer;opacity:.6;margin-left:2px;}
   .cond-sentence .cond-remove{align-self:center;opacity:.55;}
   .cond-sentence:hover .cond-remove{opacity:1;}
   .rev-sentence b{font-weight:600;}
 
+  /* Communication Policy */
+  .cp-tabs{flex-wrap:wrap;}
+  .cp-comms td{vertical-align:top;white-space:normal;}
+  .cp-comms td.mono{white-space:nowrap;}
+  .cp-comms tbody tr:hover{background:none;cursor:default;}
+  .cp-comms td .f-hint{margin-top:4px;}
+  .cp-section{display:flex;justify-content:space-between;align-items:center;min-height:28px;margin:24px 0 10px;}
+  .cp-section .card-title{margin:0;}
+  .cp-section .card-sub{margin:2px 0 0;}
+  .cp-section:first-child{margin-top:0;}
+  .cp-grid{table-layout:fixed;min-width:760px;}
+  .cp-grid th:first-child{width:36%;}
+  .cp-grid th.cp-go{width:92px;}
+  .cp-grid td.cp-go{padding-top:8px;padding-bottom:8px;cursor:default;}
+  .cp-actions{display:flex;gap:4px;}
+  .cp-act{position:relative;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:none;border-radius:8px;background:none;color:var(--gray-600);cursor:pointer;}
+  .cp-act .ic{width:16px;height:16px;}
+  .cp-act:hover{background:var(--gray-100);}
+  .cp-act:focus-visible{outline:2px solid var(--blue-cta);}
+  .cp-act[aria-disabled=true]{cursor:not-allowed;background:none;}
+  .cp-act[aria-disabled=true] .ic{opacity:.35;}
+  /* To the left of the icon, because the table clips anything outside it. */
+  .cp-tip{display:none;position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);width:max-content;max-width:250px;padding:7px 10px;border-radius:6px;background:var(--neutral-900);color:#fff;font-size:12px;font-weight:400;line-height:1.4;text-align:left;z-index:2;}
+  .cp-act:hover .cp-tip,.cp-act:focus-visible .cp-tip{display:block;}
+  .cp-fields{border:none;margin:0;padding:0;min-width:0;}
+  .cp-fields button.toggle{border:none;padding:0;}
+  .cp-fields:disabled .f-input,.cp-fields:disabled .cp-quiet input{background:var(--gray-50);color:var(--neutral-800);-webkit-text-fill-color:var(--neutral-800);opacity:1;cursor:default;resize:none;}
+  .cp-fields:disabled .cp-never{cursor:default;}
+  .cp-fields:disabled .toggle{opacity:.6;cursor:default;}
+  .cp-grid td .f-hint{margin-top:2px;}
+  .cp-grid.cp-static tbody tr:hover{background:none;cursor:default;}
+  .cp-grid td{white-space:normal;vertical-align:top;font-variant-numeric:tabular-nums;}
+  .cp-grid tbody tr:focus-visible{outline:2px solid var(--blue-cta);outline-offset:-2px;}
+  .cp-link{color:var(--blue-cta);text-decoration:none;font-weight:600;}
+  .cp-link:hover{text-decoration:underline;}
+  .cp-used{padding:8px 0 10px;border-bottom:1px solid var(--gray-100);}
+  .cp-used-title{font-size:11.5px;font-weight:600;color:var(--gray-600);margin-bottom:4px;}
+  .cp-used-row{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;padding:3px 0;}
+  .cp-none{color:var(--gray-500);font-size:12.5px;}
+  .cp-block{padding:24px 0;border-top:1px solid var(--gray-200);}
+  .cp-block:first-child{padding-top:0;border-top:none;}
+  .cp-block-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  .cp-block-head .card-title{margin:0;}
+  .cp-block-head .card-sub{margin:2px 0 0;}
+  .cp-block-body{margin-top:16px;}
+  .cp-block-body .f-group:last-child{margin-bottom:0;}
+  .cp-limits{border-collapse:collapse;margin:10px 0 4px;width:auto;}
+  .cp-limits tbody tr:hover{background:none;cursor:default;}
+  .cp-limits thead th{background:none;border:none;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:var(--gray-500);text-align:left;padding:0 12px 6px 0;}
+  .cp-limits tbody td{border:none;padding:0 12px 10px 0;font-size:13px;}
+  .cp-limits td:first-child{min-width:130px;}
+  .cp-limits input{width:76px;}
+  .cp-quiet{display:flex;align-items:center;gap:10px;min-height:38px;font-size:13px;}
+  .cp-quiet input{width:130px;padding:8px 10px;border:1px solid var(--gray-300);border-radius:8px;font:inherit;}
+  .cp-never{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;}
+  .cp-never input{margin:0;}
+  .cp-option{padding:12px 14px;border:1px solid var(--gray-200);border-radius:8px;background:var(--gray-25);}
+  .cp-option .f-hint{margin:4px 0 0 21px;}
+  .cp-warn{margin-bottom:10px;}
+  .wiz-warn.cp-error{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text);}
+  .cp-note{margin-top:8px;padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;background:var(--gray-25);font-size:12.5px;line-height:1.6;color:var(--neutral-800);}
   .view-header-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:16px;}
   .view-status-row{display:flex;align-items:center;gap:10px;margin:6px 0 20px;}
   .maker-bar{
@@ -1543,6 +1612,29 @@
 </div>
 <div class="page-view" id="page-qt-create"><div class="page"><div id="qtCreateRoot"></div></div></div>
 <div class="page-view" id="page-qt-view"><div class="page"><div id="qtViewRoot"></div></div></div>
+<div class="page-view" id="page-issuers-list">
+  <div class="page">
+    <div class="page-header"><h1 class="page-title">Issuers</h1></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Issuer ID</th><th style="width:40%">Issuer Name</th><th>Created On</th><th>Last Modified On</th></tr></thead>
+      <tbody id="issuersListBody"></tbody>
+    </table></div>
+  </div>
+</div>
+<div class="page-view" id="page-customers-list">
+  <div class="page">
+    <div class="page-header"><h1 class="page-title">Customers</h1></div>
+    <div class="filters" id="custFilters"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:30%">Customer Name</th><th>Customer ID</th><th>Account Number</th><th>Issuer</th></tr></thead>
+      <tbody id="custListBody"></tbody>
+    </table></div>
+    <div class="pagination" id="custListPagination"></div>
+  </div>
+</div>
+<div class="page-view" id="page-customers-view"><div class="page" id="custViewRoot" style="padding-bottom:60px;"></div></div>
+<div class="page-view" id="page-customers-comms"><div class="page" id="custCommsRoot" style="padding-bottom:60px;"></div></div>
+<div class="page-view" id="page-issuers-view"><div class="page" id="issuerViewRoot" style="padding-bottom:60px;"></div></div>
 <div class="page-view" id="page-comms-list">
   <div class="page">
     <div class="page-header">
@@ -1555,7 +1647,7 @@
     <div class="filters" id="commsFilters"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:28%">Template Name</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
+        <thead><tr><th style="width:24%">Template Name</th><th>Template Category</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
         <tbody id="commsListBody"></tbody>
       </table>
     </div>
@@ -1643,6 +1735,8 @@
 <script>
 /* ---------------- Line icons (lucide-style, hand-drawn minimal) ---------------- */
 const ICONS = {
+  pencil:'<path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
   building:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/>',
   users:'<circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.3 3-6 7-6s7 2.7 7 6"/><path d="M16 8a3 3 0 1 1 0 6"/><path d="M23 20c0-2.8-2.2-5-5-5.5"/>',
@@ -1679,7 +1773,7 @@ function chev(){ return `<svg class="ic" style="width:12px;height:12px" viewBox=
 /* ---------------- Sidebar structure ---------------- */
 const NAV = [
   {type:'item', icon:'home', label:'Home'},
-  {type:'item', icon:'building', label:'Issuers'},
+  {type:'item', icon:'building', label:'Issuers', page:'issuers-list'},
   {type:'item', icon:'users', label:'Clients'},
   {type:'heading', label:'Insights Center'},
   {type:'submenu', icon:'chart', label:'Analytics', open:true, children:[
@@ -1718,7 +1812,7 @@ const NAV = [
     {label:'Applications'}, {label:'Operations'}
   ]},
   {type:'item', icon:'file', label:'Reports'},
-  {type:'item', icon:'user', label:'Customers'},
+  {type:'item', icon:'user', label:'Customers', page:'customers-list'},
   {type:'item', icon:'wallet', label:'Budgeting'},
   {type:'item', icon:'repeat', label:'Transactions'},
   {type:'item', icon:'award', label:'Manual Reward Posting'},
@@ -1781,7 +1875,9 @@ renderNav();
 // with a stale nav highlight.
 function initDeepLink(){
   try {
-    const target = new URLSearchParams(window.location.search).get('page');
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('page');
+    if(target==='nudges-view' && NUDGES.some(n=>n.id===params.get('nudge'))){ openNudgeView(params.get('nudge')); return; }
     if(!target) return;
     const known = new Set();
     NAV.forEach(n=>{
@@ -1803,6 +1899,7 @@ function syncUrl(name){
   try {
     const url = new URL(window.location.href);
     url.searchParams.set('page', name);
+    if(name==='nudges-view' && wiz && wiz.draft.id) url.searchParams.set('nudge', wiz.draft.id); else url.searchParams.delete('nudge');
     history.replaceState(null, '', url);
   } catch(e){}
 }
@@ -1818,6 +1915,8 @@ function switchPage(name){
   if(name==='nudges-list') renderNudgesList();
   if(name==='jb-list') renderJbList();
   if(name==='ab-list') renderAbList();
+  if(name==='issuers-list') renderIssuersList();
+  if(name==='customers-list') renderCustomersList();
   if(name==='comms-list') renderCommsList();
   if(name==='dnc') renderDnc();
   if(name==='qt-list') renderQtList();
@@ -4655,6 +4754,7 @@ const NUDGE_TYPES = [
   {id:'FILE_UPLOAD', label:'File Upload', icon:'file', sub:'Upload a file in a .csv format to trigger nudges'},
   {id:'JOURNEY', label:'Journey Nudge', icon:'workflow', sub:'Use touchpoints within a journey to send a nudge'},
   {id:'PROMOTION', label:'Promotional Nudge', icon:'gift', sub:'Use datapoints across offers to trigger a nudge'},
+  {id:'REWARD', label:'Reward Nudge', icon:'award', sub:'Target customers by their reward points', isNew:true},
   {id:'OTHER', label:'Other', icon:'compass', sub:'Deliver value with gift vouchers'},
   {id:'EXTERNAL_SOURCE', label:'External Source Nudge', icon:'landmark', sub:'Bank API decides eligibility and supplies placeholder values live', isNew:true},
 ];
@@ -4666,18 +4766,11 @@ const ELIGIBILITY_ENTITY_BY_TYPE = {
   SYSTEM: ['Customer','Account','Card','Card Control'],
   OTHER: ['Customer','Account','Card','Card Control'],
   EXTERNAL_SOURCE: ['Customer','Account','Card','Card Control'],
-  // Release 1's actual change: a promotional nudge gains Offer and Rewards,
-  // where it previously had a single dangling 'Milestone' entity with no
-  // attributes behind it.
-  //
-  // Scoped to those two for now (Amogh, 2026-11-18) — the ordinary
-  // Customer/Account/Card/Card Control rows are NOT added to this type yet.
-  // The cost is use case G2, "exclude customers in collections", which is
-  // any offer or reward condition AND Days Past Due is 0 AND NPA Flag is
-  // No. It is the only release 1 use case that needs a subject outside
-  // these two, and it comes back when the ordinary rows are added here —
-  // either later in this release or with the migration.
-  PROMOTION: ['Offer','Rewards'],   // Outcomes is phase 2+
+  // Offers and points are separate nudge types (tech, 2026-12-02). A
+  // promotional nudge is about one offer; a reward nudge is about a
+  // customer's points, and an offer can only narrow it.
+  PROMOTION: ['Offer'],   // Outcomes is phase 2+
+  REWARD: ['Rewards'],
 };
 const HIDDEN_STEPS_BY_NUDGE_TYPE = {
   OTHER: ['DELIVERY','COMMUNICATION'],
@@ -4866,7 +4959,7 @@ const EVENT_CATEGORIES = {
 // stored state. The bulk-send machinery is still needed, for this one.
 const OFFER_WIDE_EVENTS = ['Offer extended or end date changed'];
 // PRD 2 §7.4 — the fourteen differ by orders of magnitude in how often they
-// fire. Surfaced on the step because the quiet-hours and frequency choices
+// fire. Surfaced on the step because the cooldown and quiet hours
 // downstream mean different things for a burst than for a trickle.
 const EVENT_VOLUME = {
   'Offer extended or end date changed':'rare',
@@ -4877,7 +4970,7 @@ const EVENT_VOLUME = {
 const EVENT_VOLUME_TEXT = {
   rare: 'Fires rarely — once per offer, not once per customer.',
   steady: 'Fires steadily through the day, roughly in proportion to enrolment.',
-  bursty: 'Arrives in large batches when upstream processing runs — a settlement file can push a whole day of these through in minutes. Check the quiet-hours choice on the Timing step.',
+  bursty: 'Arrives in large batches when upstream processing runs — a settlement file can push a whole day of these through in minutes. Messages due in quiet hours wait until they end.',
   txnrate: 'Fires as often as redemptions happen — continuous, all day.',
 };
 function eventIsOfferWide(ev){ return OFFER_WIDE_EVENTS.includes(ev); }
@@ -4960,7 +5053,7 @@ const NUDGES = [
      The statement condition in AU's BRD is deliberately NOT built
      (Amogh, 2026-11-25). These send on expiring points and an active rewards
      account alone. */
-  { id:'ND-90001', triggerType:'standard', nudgeType:'PROMOTION', name:'[AU] Reward points expiring in 30 days', description:'AU Bank: points expiring in exactly 30 days, active rewards account. No offer — a rewards nudge has none.',
+  { id:'ND-90001', triggerType:'standard', nudgeType:'REWARD', name:'[AU] Reward points expiring in 30 days', description:'AU Bank: points expiring in exactly 30 days, active rewards account. Covers points from every offer.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Rewards','AU'],
     createdBy:'Product', createdOn:'16 Nov 2026', variant:null, channels:['SMS','EMAIL'],
@@ -4968,7 +5061,7 @@ const NUDGES = [
       {entity:'Rewards', attribute:'Points expiring', operator:'Greater than', value:'0', window:'30'},
       {entity:'Rewards', attribute:'Rewards account status', operator:'Equals', value:'Active'},
     ] },
-  { id:'ND-90037', triggerType:'standard', nudgeType:'PROMOTION', name:'[AU] Reward points expiring in 60 days', description:'The earlier of AU\'s two reminders. Identical to the 30-day nudge but for the window — which is why it is a second nudge, not a second condition.',
+  { id:'ND-90037', triggerType:'standard', nudgeType:'REWARD', name:'[AU] Reward points expiring in 60 days', description:'The earlier of AU\'s two reminders. Identical to the 30-day nudge but for the window — which is why it is a second nudge, not a second condition.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Rewards','AU'],
     createdBy:'Product', createdOn:'25 Nov 2026', variant:null, channels:['SMS','EMAIL'],
@@ -4980,16 +5073,28 @@ const NUDGES = [
     scopeType:'Issuer', scopeName:'IndusInd Bank (IBL) (All Programs)', issuer:'IndusInd Bank (IBL)', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Offer'],
     createdBy:'Product', createdOn:'16 Nov 2026', variant:null, channels:['WHATSAPP'],
+    commBlocks:[{name:'Expiry reminder', sendDate:'', sendTime:'10:00', configured:{
+      WHATSAPP:{account:'IBL-Karix-Txns', templateId:'CT-3311', templateName:'Auth-to-EMI Reminder WhatsApp', tracking:false, utmParams:[],
+        retry:{channel:'SMS', account:'IBL-Karix-Txns', templateId:'CT-3322', templateName:'Offer Expiry Reminder SMS', statuses:['FAILED']}},
+    }}],
     offerId:'OF-6', conditions:[
       {entity:'Offer', attribute:'Offer end date', operator:'Is in exactly', value:'7'},
     ] },
-  { id:'ND-90009', triggerType:'standard', nudgeType:'PROMOTION', name:'[H7] Dormant points — large balance, no recent redemption', description:'At least 5,000 points available and nothing redeemed since May. Last redemption date is flagged New — the backend does not supply it yet.',
+  { id:'ND-90041', triggerType:'standard', nudgeType:'PROMOTION', name:'[Milestone] Offer ends in 7 days, target not reached', description:'Uses the milestone condition production already has, together with the new offer end date.',
+    scopeType:'Issuer', scopeName:'IndusInd Bank (IBL) (All Programs)', issuer:'IndusInd Bank (IBL)', programs:[],
+    startDate:'01 Dec 2026', endDate:'Ongoing', status:'DRAFT', labels:['UseCase','Lifecycle'],
+    createdBy:'Product', createdOn:'02 Dec 2026', variant:null, channels:['SMS'],
+    offerId:'OF-2', cycle:'Current', conditions:[
+      {entity:'Offer', attribute:'Offer end date', operator:'Is in exactly', value:'7'},
+      {entity:'Offer', attribute:'Milestone status', operator:'Equals', value:'Not completed'},
+    ] },
+  { id:'ND-90009', triggerType:'standard', nudgeType:'REWARD', name:'[H7] Dormant points — large balance, no recent redemption', description:'At least 5,000 points available and the last redemption was exactly 180 days ago, so each customer gets it once. Leaves out customers who have never redeemed.',
     scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'SCHEDULED', labels:['PRD1','Rewards'],
     createdBy:'Product', createdOn:'16 Nov 2026', variant:null, channels:['EMAIL'],
     conditions:[
       {entity:'Rewards', attribute:'Points available', operator:'Greater than or equal to', value:'5000'},
-      {entity:'Rewards', attribute:'Last redemption date', operator:'Is before', value:'2026-05-01'},
+      {entity:'Rewards', attribute:'Last redemption date', operator:'Was exactly', value:'180'},
     ] },
   { id:'ND-90012', triggerType:'standard', nudgeType:'PROMOTION', name:'[F5] Everyone eligible for the offer', description:'An offer chosen and no conditions at all — the simplest case, and the one that needed a spreadsheet before.',
     scopeType:'Issuer', scopeName:'IndusInd Bank (IBL) (All Programs)', issuer:'IndusInd Bank (IBL)', programs:[],
@@ -5029,12 +5134,29 @@ const NUDGES = [
     offerId:'OF-2', cycle:'Current', conditions:[
       {entity:'Offer', attribute:'Offer start date', operator:'Was exactly', value:'0'},
     ] },
-  { id:'ND-90029', triggerType:'standard', nudgeType:'PROMOTION', name:'[Rewards] Points expired — what was lost', description:'Points expired is more than zero. Sent after the fact, as a prompt to redeem sooner.',
+  { id:'ND-90029', triggerType:'standard', nudgeType:'REWARD', name:'[Rewards] Points expired — what was lost', description:'Points expired exactly 1 day ago is more than zero. Sent the day after, as a prompt to redeem sooner.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['UseCase','Rewards'],
     createdBy:'Product', createdOn:'24 Nov 2026', variant:null, channels:['SMS'],
     conditions:[
-      {entity:'Rewards', attribute:'Points expired', operator:'Greater than', value:'0'},
+      {entity:'Rewards', attribute:'Points expired', operator:'Greater than', value:'0', window:'1'},
+    ] },
+  { id:'ND-90040', triggerType:'standard', nudgeType:'REWARD', name:'[Rewards] Has points, never redeemed', description:'At least 5,000 points available and nothing redeemed so far. Both stay true every day, so it goes out once, on a send date.',
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    startDate:'01 Dec 2026', endDate:'Ongoing', status:'DRAFT', labels:['UseCase','Rewards'],
+    createdBy:'Product', createdOn:'02 Dec 2026', variant:null, channels:['SMS'],
+    commBlocks:[{name:'First redemption', sendDate:'2026-12-10', sendTime:'10:00', configured:{}}],
+    conditions:[
+      {entity:'Rewards', attribute:'Points available', operator:'Greater than or equal to', value:'5000'},
+      {entity:'Rewards', attribute:'Total points redeemed', operator:'Equals', value:'0'},
+    ] },
+  { id:'ND-90039', triggerType:'standard', nudgeType:'REWARD', name:'[Rewards] Welcome and Milestone Benefit points expiring in 30 days', description:'Only points earned from Welcome Benefit or Milestone Benefit are counted, added together.',
+    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    startDate:'01 Dec 2026', endDate:'Ongoing', status:'DRAFT', labels:['UseCase','Rewards'],
+    createdBy:'Product', createdOn:'02 Dec 2026', variant:null, channels:['SMS'],
+    conditions:[
+      {entity:'Rewards', attribute:'Points expiring', operator:'Greater than', value:'0', window:'30'},
+      {entity:'Rewards', attribute:'Points earned from', operator:'Equals', values:['OF-17','OF-20']},
     ] },
   // The five Outcomes rows. Each is a single condition: an outcome's status
   // is one current value, so "verified for posting 3 days ago" already
@@ -5052,44 +5174,44 @@ const NUDGES = [
   // still to be confirmed in the PRD; the "_api1" suffix here is
   // illustrative.
 
-  { id:'EV-41120', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Welcome Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer; {offerName} supplies the benefit type in the copy.',
+  { id:'EV-41120', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Welcome Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-17', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     commBlocks:[{name:'Reward credited', sendTime:'', configured:{
-      SMS:   {templateName:'AU — reward credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
-      EMAIL: {templateName:'AU — reward credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
+      SMS:   {templateName:'AU — Welcome Benefit credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for Welcome Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
+      EMAIL: {templateName:'AU — Welcome Benefit credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Welcome Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
-  { id:'EV-41121', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Birthday Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer; {offerName} supplies the benefit type in the copy.',
+  { id:'EV-41121', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Birthday Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-18', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     commBlocks:[{name:'Reward credited', sendTime:'', configured:{
-      SMS:   {templateName:'AU — reward credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
-      EMAIL: {templateName:'AU — reward credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
+      SMS:   {templateName:'AU — Birthday Benefit credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for Birthday Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
+      EMAIL: {templateName:'AU — Birthday Benefit credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Birthday Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
-  { id:'EV-41122', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Anniversary Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer; {offerName} supplies the benefit type in the copy.',
+  { id:'EV-41122', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Anniversary Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-19', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     commBlocks:[{name:'Reward credited', sendTime:'', configured:{
-      SMS:   {templateName:'AU — reward credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
-      EMAIL: {templateName:'AU — reward credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
+      SMS:   {templateName:'AU — Anniversary Benefit credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for Anniversary Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
+      EMAIL: {templateName:'AU — Anniversary Benefit credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Anniversary Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
-  { id:'EV-41123', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Milestone Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer; {offerName} supplies the benefit type in the copy.',
+  { id:'EV-41123', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Milestone Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-20', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     commBlocks:[{name:'Reward credited', sendTime:'', configured:{
-      SMS:   {templateName:'AU — reward credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
-      EMAIL: {templateName:'AU — reward credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption. Redeem on the AU Bank app or net banking. Balance: ${pointsAvailable}. Queries: 1800 1200 1200. - AU Bank'},
+      SMS:   {templateName:'AU — Milestone Benefit credited (SMS)',   message:'Dear ${firstName}, ${outcomeValue} Reward Points for Milestone Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
+      EMAIL: {templateName:'AU — Milestone Benefit credited (Email)', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Milestone Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank'},
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
   { id:'EV-41104', triggerType:'event-based', nudgeType:'PROMOTION', name:'[Event] Reward or cashback posted', description:'Outcome Issuance with status Posted — works on the event track today.',
@@ -5104,7 +5226,7 @@ const NUDGES = [
     createdBy:'Product', createdOn:'24 Nov 2026', channels:['SMS'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-2', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Pending'}] },
-  { id:'EV-41109', triggerType:'event-based', nudgeType:'PROMOTION', name:'[Event] Points redeemed — AU, TWID only', description:'The requirement driving the rewards half. Targeted to redemption channel = Partner (TWID); the message uses points, merchant, card last four and reference.',
+  { id:'EV-41109', triggerType:'event-based', nudgeType:'PROMOTION', name:'[Event] Points redeemed — AU, TWID only', description:'The requirement driving the rewards half. Sent when the redemption partner is TWID; the message uses points, merchant, card last four and reference.',
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['UseCase','Event','Rewards','AU'],
     createdBy:'Product', createdOn:'24 Nov 2026', channels:['SMS'],
@@ -5115,7 +5237,7 @@ const NUDGES = [
     commBlocks:[{name:'TWID redemption', sendTime:'', configured:{
       SMS: {templateName:'AU — TWID redemption (SMS)', message:"Alert! You've successfully redeemed ${pointsRedeemed} Reward Points using your AU Bank Credit Card XXXXXXXXXXXXXX${cardLast4} on ${merchantName}. Transaction Ref No: ${txnRef}. - AU Bank"},
     }}],
-    triggerConditions:[{entity:'Points redeemed', attribute:'Redemption channel', operator:'Equals', value:'Partner (TWID)'}] },
+    triggerConditions:[{entity:'Points redeemed', attribute:'Redemption partner', operator:'Equals', value:'TWID'}] },
 
   // Additional mock data — deliberately spans every status and a range of
   // channel-count permutations (0/1/2/3/4 channels) across both trigger
@@ -5262,11 +5384,16 @@ const EVENT_STEPS = [
   {id:'ELIGIBILITY', group:null, label:'User Base'},
   {id:'EVENT_TIMING', group:null, label:'Timing'},
   {id:'MESSAGE_CONTENT', group:null, label:'Message Content'},
-  {id:'FREQUENCY_LIMITS', group:null, label:'Frequency Limits'},
+  {id:'FREQUENCY_LIMITS', group:null, label:'Cooldown'},
   {id:'EVENT_REVIEW', group:null, label:'Review'},
 ];
 
+// An example with no variant shows nothing in the app, so its display is off.
+NUDGES.forEach(n=>{ if(n.displayEnabled===undefined) n.displayEnabled = !!n.variant; });
+
 let wiz = null; // { triggerType, stepIdx, draft, isEdit }
+// Only a batch nudge can show in the app, and only once its display is on.
+function wizHasPreview(){ return wiz.triggerType!=='event-based' && !!wiz.draft.displayEnabled; }
 
 function openNudgeCreate(){
   const type = nlState.tab; // pre-select trigger type from whichever list tab we're on
@@ -5275,7 +5402,7 @@ function openNudgeCreate(){
       startDate:'', endDate:'', journey:'', batch:'', isMilestone:false, offerType:'', offer:'', offerId:'', offerScopeType:'',
       variant:null, location:'topShelf', displayOrder:null, dismissible:true, heading:'Activate your Card', subtext:'To start shopping and collect rewards', channels:[],
       eventCategory:'Journey Events', eventType:'', eventJourney:'', delayType:'Immediate', delay:'', delayUnit:'minutes', cancellationEnabled:false,
-      cooldown:'', cooldownUnit:'hours', quietHours:'Queue to next slot', displayEnabled:false, conditions:[{entity:'',attribute:'',operator:'',value:''}],
+      cooldown:'', cooldownUnit:'hours', displayEnabled:false, conditions:[{entity:'',attribute:'',operator:'',value:''}],
       // Same shape the real app stores on the nudge:
       // communicationQueryTemplateConfig {queryTemplateId, queryTemplateName,
       // query, variables}. The old one-line picker wrote nowhere at all.
@@ -5300,7 +5427,27 @@ function wizSteps(){
   return STANDARD_STEPS.filter(s => !hidden.includes(s.id));
 }
 function wizGoStep(idx){ if(idx <= wiz.stepIdx || wiz.isEdit){ wiz.stepIdx = idx; renderWizard(); } }
-function wizNext(){ const steps = wizSteps(); if(wiz.stepIdx < steps.length-1){ wiz.stepIdx++; renderWizard(); } }
+// A condition that counts days means nothing without the count, so it can't
+// be saved without one (EC-5). Returns the first such condition's name.
+function condMissingDays(d){
+  const c = (d.conditions||[]).find(c=>{
+    const m = (ELIGIBILITY_META[c.entity]||{})[c.attribute];
+    if(!m) return false;
+    return m.type==='expiringPoints' ? !c.window : !!(m.ops && m.type==='date' && c.operator && !c.value);
+  });
+  return c ? c.attribute : '';
+}
+function wizUserBaseInvalid(){
+  const d = wiz.draft, a = condMissingDays(d);
+  const msg = a ? `Enter the number of days for ${a}.`
+    : wiz.triggerType==='event-based' ? ''
+    : d.nudgeType==='PROMOTION' && !offerTypeOf(d) ? 'Choose an offer type.'
+    : d.nudgeType==='PROMOTION' && !d.offerId ? 'Choose the offer this nudge is about.'
+    : d.nudgeType==='REWARD' ? rewardConditionError(d) : '';
+  if(msg) showToast(msg, 'error');
+  return !!msg;
+}
+function wizNext(){ const steps = wizSteps(); if(steps[wiz.stepIdx].id==='ELIGIBILITY' && wizUserBaseInvalid()) return; if(wiz.stepIdx < steps.length-1){ wiz.stepIdx++; renderWizard(); } }
 function wizBack(){ if(wiz.stepIdx>0){ wiz.stepIdx--; renderWizard(); } else { switchPage('nudges-list'); } }
 function wizCancel(){ switchPage('nudges-list'); }
 
@@ -5466,6 +5613,9 @@ const OFFER_CATALOGUE = [
   {id:'OF-18', name:'Birthday Benefit',           type:'CVP',               milestone:false},
   {id:'OF-19', name:'Anniversary Benefit',        type:'CVP',               milestone:false},
   {id:'OF-20', name:'Milestone Benefit',          type:'CVP',               milestone:true,  valueType:'SUM'},
+  // Ended, but its points are still in customers' accounts. Only the Reward
+  // Nudge's "Points earned from" condition lists it.
+  {id:'OF-21', name:'Monsoon Spend Bonus',        type:'Campaign Offers',   milestone:false, status:'Ended'},
   {id:'OF-15', name:'Daily Spend Streak',         type:'Campaign Offers',   milestone:true,  valueType:'STREAK'},
   {id:'OF-16', name:'Average Ticket Size Reward', type:'CVP',               milestone:true,  valueType:'AVERAGE'},
 ];
@@ -5528,16 +5678,17 @@ function offerMeasuresText(o){ const v=MILESTONE_VALUE_TYPES[offerValueType(o)];
 // served by file upload for now.
 const OFFER_SELECTABLE_STATUSES = ['Active','Scheduled'];
 function offerSelectable(o){ return !o.status || OFFER_SELECTABLE_STATUSES.includes(o.status); }
-function offersOfType(t){ return t ? OFFER_CATALOGUE.filter(o=>o.type===t) : OFFER_CATALOGUE; }
+function offersOfType(t){ return OFFER_CATALOGUE.filter(o=>offerSelectable(o) && (!t || o.type===t)); }
+// Offer Type is required and comes first. A nudge saved with only its offer
+// takes the type from it.
+function offerTypeOf(d){ return d.offerScopeType || ((OFFER_CATALOGUE.find(o=>o.id===d.offerId)||{}).type) || ''; }
 function offerById(id){ return OFFER_CATALOGUE.find(o=>o.id===id) || null; }
 // Illustrative. A programme's real reward currencies are issuer config.
 // The periods an offer can cap usage over, each tracked separately.
 const USAGE_LIMIT_PERIODS = ['Day','Week','Month','Billing cycle','Quarter','Year','Lifetime'];
 const REWARD_CURRENCIES = ['Edge Rewards','Zenith Points','Partner Miles'];
-// Redemption modes, from the existing list the PRD names — airport lounge,
-// cashback, golf, voucher — plus TWID, the partner AU redeem through.
-// TWID is one more value on this list and nothing more: no TWID-specific
-// logic belongs anywhere in the dashboard (PRD 2 §7.3).
+// Illustrative. The real list is the issuer's own active redemption partners,
+// already set up under the issuer's reward currency settings.
 // Everything a customer receives from an offer is one outcome with a type,
 // a status and a date. The types are doraemon's BenefitOutcome.OutcomeType.
 const OFFER_OUTCOME_TYPES = ['Reward','Cashback','Voucher','Smart tag','Partner points','Reward reversal','Cashback reversal'];
@@ -5548,7 +5699,7 @@ const OFFER_OUTCOME_STATUSES = ['Initiated','Settled','Verified for posting','Pa
 // Why an outcome was cancelled. Doraemon records all five; only the first is
 // published today.
 const OFFER_OUTCOME_CANCEL_REASONS = ['Usage limits exhausted','Confirmation not received','Variant upgrade pending','Ineligible for posting','Outcome posting disabled'];
-const REDEMPTION_CHANNELS = ['Airport lounge','Cashback','Golf','Voucher','Partner (TWID)'];
+const REDEMPTION_PARTNERS = ['TWID','GyFTR','Collinson'];
 const POINTS_CREDIT_REASONS = ['Transaction earn','Milestone payout','Promotional bonus','Goodwill adjustment','Partner transfer'];
 const REWARD_PARTNERS = ['Airline partner','Hotel partner','Retail partner'];
 const OFFER_LEVELS = ['Bronze','Silver','Gold','Platinum'];
@@ -5648,6 +5799,12 @@ const ELIGIBILITY_META = {
     // The KEY stays unit-free because it is stored on the condition. A key
     // carrying the unit would change under a saved nudge when its offer
     // changed.
+    // IN PRODUCTION TODAY, so kept. The live dashboard has one "Milestone"
+    // condition whose comparison list mixes amounts, percentages and
+    // Is Completed / Not Completed; here those are three readable conditions.
+    'Milestone status': {type:'select', options:['Completed','Not completed'], milestoneOnly:true},
+    'Milestone progress': {type:'number', unitFromOffer:true, milestoneOnly:true},
+    'Milestone progress %': {type:'number', placeholder:'%', unitLabel:'%', milestoneOnly:true, ops:['Greater than or equal to','Less than or equal to']},
     // PHASE 2+ · 'Progress achieved %': {type:'progressNumber', placeholder:'%', milestoneOnly:true, unitLabel:'%'},
     // PHASE 2+ · 'Progress achieved': {type:'progressNumber', unitFromOffer:true, milestoneOnly:true},
     // PHASE 2+ · 'Progress remaining %': {type:'progressNumber', placeholder:'%', milestoneOnly:true, unitLabel:'%'},
@@ -5679,8 +5836,12 @@ const ELIGIBILITY_META = {
     // The offer's own window. Per customer where the offer has one (a
     // milestone subscription plan carries its own activeFrom/activeTo),
     // global otherwise (the benefit's own dates). Same condition either way.
-    'Offer start date': {type:'date'},
-    'Offer end date': {type:'date'},
+    // Exact-day only (FR-6). Any range, or a fixed calendar date, stays true
+    // on every daily run and would message the same customers every day.
+    'Offer start date': {type:'date', ops:['Is in exactly','Was exactly']},
+    // Only ahead of the end: once it has passed, the offer has ended and can't
+    // be picked.
+    'Offer end date': {type:'date', ops:['Is in exactly']},
     // PRD 1 §7.7. Benefit.status and Benefit.updatedAt. Together they make
     // A4 (offer withdrawn) a condition: status Terminated, changed
     // yesterday. Doraemon also keeps Benefit.lastStatus, the status before
@@ -5736,15 +5897,15 @@ const ELIGIBILITY_META = {
     'Balance after': {type:'number', placeholder:'Points', isNew:true},
   },
   // The five facts are exactly the placeholders AU's own proposed message
-  // uses — points, last four, merchant, reference — plus the channel that
-  // identifies it as a partner redemption (PRD 2 §7.3).
+  // uses — points, last four, merchant, reference — plus the partner the
+  // points were redeemed through (PRD 2 §7.3).
   'Points redeemed': {
     // Card last four digits and transaction reference are message content,
     // not audience filters. Both identify a single card or a single
     // transaction, so neither can narrow a population — "customers whose
     // card ends 4821" is not a segment. They remain available to the
     // message editor as {cardLast4} and {txnRef}.
-    'Redemption channel': {type:'select', options:REDEMPTION_CHANNELS, isNew:true},
+    'Redemption partner': {type:'select', options:REDEMPTION_PARTNERS, isNew:true},
     'Points redeemed': {type:'number', placeholder:'Points', isNew:true},
     'Merchant name': {type:'freeText', placeholder:'Merchant', isNew:true},
     // NOT A FILTER · 'Card last four digits': {type:'freeText', placeholder:'e.g. 4821', isNew:true},
@@ -5799,15 +5960,20 @@ const ELIGIBILITY_META = {
     // Same exactly-N rule DATE_OPERATORS_GENERAL already applies.
     'Points expiring': {type:'expiringPoints', placeholder:'Points'},
     // PHASE 2+ · 'Points pending': {type:'number', placeholder:'Points'},
-    'Points expired': {type:'number', placeholder:'Points'},
-    'Points redeemed': {type:'number', placeholder:'Points'},
+    // Points that expired on one day, not a lifetime total: a total stays
+    // above zero for ever once a customer has lost any points.
+    'Points expired': {type:'expiringPoints', past:true, placeholder:'Points'},
+    // Lifetime total, separate from the Points redeemed event. 0 finds
+    // customers who have never redeemed, whom Last redemption date can't.
+    'Total points redeemed': {type:'number', placeholder:'Points'},
     // PHASE 2+ · 'Points reversed': {type:'number', placeholder:'Points'},
     // PHASE 2+ · 'Lifetime earned': {type:'number', placeholder:'Points'},
     'Rewards account status': {type:'select', options:['Active','Blocked','Inactive','Closed']},
     'Reward currency': {type:'select', options:REWARD_CURRENCIES},
-    // The only reward figure the existing read does not return. Flagged so
-    // nobody plans a campaign on it before the backend supplies it.
-    'Last redemption date': {type:'date', isNew:true},
+    'Last redemption date': {type:'date', ops:['Was exactly']},
+    // Ended offers are listed for the first: customers can still hold their points.
+    'Points earned from': {type:'offerRef', anyStatus:true, multi:true, phrase:'points are earned from'},
+    'Customer is on offer': {type:'offerRef', multi:true, phrase:'customer is on'},
   },
   'Card Control': Object.fromEntries(['Domestic Contact','Domestic Contactless','Domestic Ecommerce','Domestic Magnetic','Domestic Moto','Domestic Cash','International Contact','International Contactless','International Ecommerce','International Magnetic','International Moto','International Cash'].map(k=>[k,{type:'bool'}])),
   'Transaction EMI': {
@@ -5978,6 +6144,7 @@ const OPERATORS_BY_TYPE = {
   // Same comparisons as a number; the difference is the day-count input the
   // row renders alongside it (condRow's windowCell).
   expiringPoints:['Equals','Greater than','Greater than or equal to','Less than','Less than or equal to'],
+  offerRef:['Equals'],
   usagePeriod:['Equals','Greater than','Greater than or equal to','Less than','Less than or equal to'],
   // A real, fixed enum where more than one value can legitimately apply at
   // once (e.g. Transaction Status: APPROVED or PARTIAL_SETTLED or...) —
@@ -6110,7 +6277,7 @@ function searchSelectHtml(o){
           ? `<span style="overflow:hidden;"><b>${picked.name}</b>${picked.tag?` <span class="badge info" style="font-size:10px;vertical-align:middle;">${picked.tag}</span>`:''}${picked.sub?`<span style="display:block;font-size:11.5px;color:var(--gray-500);">${picked.sub}</span>`:''}</span>`
           : `<span style="color:var(--gray-400);">${o.placeholder}</span>`}
         <span style="color:var(--gray-400);flex-shrink:0;display:flex;gap:8px;align-items:center;">
-          ${picked ? `<span class="cond-remove" title="Clear" onclick="event.stopPropagation();${o.onClear}">✕</span>` : ''}
+          ${picked && o.onClear ? `<span class="cond-remove" title="Clear" onclick="event.stopPropagation();${o.onClear}">✕</span>` : ''}
           ${isOpen?'▴':'▾'}
         </span>
       </div>
@@ -6135,9 +6302,8 @@ function searchSelectHtml(o){
 // leave "progress is at least 20%" with no referent, and the one-offer rule
 // should be visible rather than accidental.
 //
-// Optional on purpose. A rewards nudge — points expiring, account active —
-// has no offer in it at all, and a mandatory field about something
-// unrelated would block it.
+// Required on a promotional nudge. A nudge about points has no offer in it,
+// which is why that is its own type, the Reward Nudge.
 //
 // Cycle and Variant Upgrade stay here because both are properties of the
 // offer, not of a condition.
@@ -6154,6 +6320,12 @@ function nudgeTypeSet(id){
   const current = wizSteps()[wiz.stepIdx];
   wiz.draft.nudgeType = id;
   if(id!=='PROMOTION'){ wiz.draft.offerId=''; wiz.draft.offerScopeType=''; }
+  // A condition the new type can't use is dropped, not kept out of sight.
+  const allowed = ELIGIBILITY_ENTITY_BY_TYPE[id];
+  if(allowed){
+    const kept = (wiz.draft.conditions||[]).filter(c=>!c.entity || allowed.includes(c.entity));
+    wiz.draft.conditions = kept.length ? kept : [{entity:'',attribute:'',operator:'',value:''}];
+  }
   const idx = wizSteps().findIndex(st=>st.id===current.id);
   wiz.stepIdx = idx >= 0 ? idx : 0;
   renderWizard();
@@ -6190,13 +6362,14 @@ function offerPickerStep(){
 function offerScopeTypeSet(t){
   wiz.draft.offerScopeType = t;
   const picked = offerById(wiz.draft.offerId);
-  if(picked && t && picked.type!==t) wiz.draft.offerId='';
+  if(picked && picked.type!==t) wiz.draft.offerId='';
   searchSelectQuery['offerScope']=''; openMultiSelectId=null;
   pruneOfferRowsForOffer();
   renderWizStep(offerPickerStep());
 }
 function offerScopeBlockHtml(d){
-  const pool = offersOfType(d.offerScopeType);
+  const type = offerTypeOf(d);
+  const pool = offersOfType(type);
   const picked = offerById(d.offerId);
   // Cycle and Variant Upgrade are milestone-only, in both the real dashboard
   // and the backend. The dashboard renders the cycle selector only when the
@@ -6210,18 +6383,18 @@ function offerScopeBlockHtml(d){
   return `
     <div class="cond-group" style="padding:14px;margin-bottom:12px;">
           <div class="toggle-row-label">Offer</div>
-          <div class="toggle-row-sub">Which offer this nudge is about. Needed only if you add an Offer condition below.</div>
+          <div class="toggle-row-sub">Which offer this nudge is about.</div>
 
       <div class="f-group" style="margin:12px 0 0;">
         <label class="f-label">Offer Type</label>
         <select class="f-input" onchange="offerScopeTypeSet(this.value)">
-          <option value="">All offer types</option>
-          ${OFFER_TYPE_OPTIONS.map(t=>`<option ${d.offerScopeType===t?'selected':''}>${t}</option>`).join('')}
+          <option value="">Select offer type</option>
+          ${OFFER_TYPE_OPTIONS.map(t=>`<option ${type===t?'selected':''}>${t}</option>`).join('')}
         </select>
       </div>
       <div class="f-group">
         <label class="f-label">Offer</label>
-        ${searchSelectHtml({
+        ${!type ? `<input class="f-input" type="text" placeholder="Choose an offer type first" disabled>` : searchSelectHtml({
           id:'offerScope',
           // The tag is the thing that decides which conditions the offer can
           // answer, so it belongs in the list rather than being discovered
@@ -6236,7 +6409,7 @@ function offerScopeBlockHtml(d){
           onClear:'offerScopeClear()',
           rerender:"renderWizStep('ELIGIBILITY')",
         })}
-        ${(!d.offerId && usesOffer) ? `<div class="f-hint" style="background:var(--error-bg);border:1px solid var(--error-border);border-radius:8px;padding:8px 12px;color:var(--error-text);margin-top:8px;">An Offer condition below needs an offer picked here.</div>` : ''}
+        ${(!d.offerId && usesOffer) ? `<div class="f-hint" style="background:var(--error-bg);border:1px solid var(--error-border);border-radius:8px;padding:8px 12px;color:var(--error-text);margin-top:8px;">Choose an offer. The conditions below are about it.</div>` : ''}
       </div>
       ${isMilestoneOffer ? `
       <div class="f-group">
@@ -6248,22 +6421,57 @@ function offerScopeBlockHtml(d){
       </div>
       <div class="toggle-row" style="${d.variantUpgrade?'':'margin-bottom:0;'}"><div class="toggle-row-label">Enable Variant Upgrade Handling</div><div class="toggle ${d.variantUpgrade?'on':''}" onclick="wizToggle('variantUpgrade','ELIGIBILITY')"></div></div>
       ${d.variantUpgrade ? `<div class="f-group" style="margin-bottom:0;"><label class="f-label">Select Offer Label</label><select class="f-input" onchange="fieldUpdate('offerLabel',this.value)"><option value="">Select label</option><option>Upgrade Eligible</option><option>Downgrade Path</option></select></div>` : ''}
-      ` : (picked ? `<div class="f-hint" style="margin:0;">${picked.name} is not a milestone offer, so it runs no cycles and tracks no progress. Cycle and Variant Upgrade Handling do not apply.</div>` : '')}
+      ` : ''}
     </div>`;
 }
+/* ---------------- Reward Nudge: offer as a condition ---------------- */
+// Two different questions, so two conditions named for what each one does.
+// "Points earned from" changes which points the group's other conditions
+// count; "Customer is on offer" changes which customers are kept.
+const OFFER_SCOPED_POINTS = ['Points available','Points expiring','Points expired'];
+const REWARD_OFFER_ATTRS = ['Points earned from','Customer is on offer'];
+function condOfferPick(key, idx, id){
+  const c = wiz.draft[key][idx];
+  if(((ELIGIBILITY_META[c.entity]||{})[c.attribute]||{}).multi) c.values = [...(c.values||[]), id];
+  else c.value = id;
+  openMultiSelectId = null; searchSelectQuery = {};
+  renderWizStep(wizSteps()[wiz.stepIdx].id);
+}
+function condOfferDrop(key, idx, id){
+  const c = wiz.draft[key][idx];
+  c.values = c.values.filter(v=>v!==id);
+  renderWizStep(wizSteps()[wiz.stepIdx].id);
+}
+function condOfferIds(c){ return c.values && c.values.length ? c.values : (c.value ? [c.value] : []); }
+// Checked per group, because groups are alternatives: one group that filters
+// on nothing but an offer would let in everyone on it.
+function rewardConditionError(d){
+  const groups = condGroups(d.conditions).map(g=>g.map(r=>r.c).filter(c=>c.attribute)).filter(g=>g.length);
+  if(!groups.length) return 'Add at least one reward condition.';
+  for(const g of groups){
+    const blank = g.find(c=>REWARD_OFFER_ATTRS.includes(c.attribute) && !condOfferIds(c).length);
+    if(blank) return `Choose an offer for ${blank.attribute}.`;
+    const from = g.filter(c=>c.attribute==='Points earned from').length;
+    if(from>1) return 'Use Points earned from once in a group, and pick all the offers there.';
+    if(from && !g.some(c=>OFFER_SCOPED_POINTS.includes(c.attribute))) return 'Points earned from needs a condition on points available, expiring or expired in the same group.';
+    if(g.every(c=>REWARD_OFFER_ATTRS.includes(c.attribute))) return 'Add a reward condition to each group. An offer on its own is not enough.';
+  }
+  return '';
+}
 function triggerOfferFieldHtml(d){
-  const pool = offersOfType(d.offerScopeType);
+  const type = offerTypeOf(d);
+  const pool = offersOfType(type);
   return `
     <div class="f-group">
       <label class="f-label">Offer Type</label>
       <select class="f-input" onchange="offerScopeTypeSet(this.value)">
-        <option value="">All offer types</option>
-        ${OFFER_TYPE_OPTIONS.map(t=>`<option ${d.offerScopeType===t?'selected':''}>${t}</option>`).join('')}
+        <option value="">Select offer type</option>
+        ${OFFER_TYPE_OPTIONS.map(t=>`<option ${type===t?'selected':''}>${t}</option>`).join('')}
       </select>
     </div>
     <div class="f-group">
       <label class="f-label">Offer</label>
-      ${searchSelectHtml({
+      ${!type ? `<input class="f-input" type="text" placeholder="Choose an offer type first" disabled>` : searchSelectHtml({
         id:'offerScope',
         items: pool.map(o=>({id:o.id, name:o.name, tag:o.milestone?'Milestone':null,
           sub: o.milestone && offerMeasuresText(o) ? `${o.type} · measured by ${offerMeasuresText(o)}` : o.type})),
@@ -6365,7 +6573,11 @@ function condRow(c, idx, entityOptions, containerKey, opts){
   // one no-filter attribute (Latest Eligible EMI Transaction) never shows one.
   const showSecond = c.entity && c.attribute && meta && meta.type!=='none';
   // Dates resolve per attribute; every other type keeps its flat list.
-  const ops = meta ? (meta.type==='date' ? dateOperatorsFor(c.attribute) : (OPERATORS_BY_TYPE[meta.type]||[])) : [];
+  const ops = meta ? (meta.ops || (meta.type==='date' ? dateOperatorsFor(c.attribute) : (OPERATORS_BY_TYPE[meta.type]||[]))) : [];
+  // A one-choice comparison still has to be stored, or Review and the
+  // backend see an empty operator on a complete-looking row. Set before the
+  // value widget is built: a date's widget depends on the operator.
+  if(showSecond && ops.length===1 && SINGLE_OP_WORD[ops[0]] && c.operator!==ops[0]) c.operator = ops[0];
 
   let valueWidget = '';
   // Between is the one operator that emits TWO widgets into the value
@@ -6389,6 +6601,16 @@ function condRow(c, idx, entityOptions, containerKey, opts){
           return `<option ${c.value===o?'selected':''} ${isDisabled?'disabled':''}>${o}${isDisabled?' (Coming soon)':''}</option>`;
         }).join('')}
       </select>`;
+    } else if(meta.type==='offerRef'){
+      // The attribute is already the verb, so the row is just "Points earned
+      // from [offer]" with no comparison between them.
+      const chosen = meta.multi ? (c.values||[]) : [];
+      const pool = (meta.anyStatus ? OFFER_CATALOGUE : offersOfType('')).filter(o=>!chosen.includes(o.id));
+      const pick = `condOfferPick.bind(null,'${containerKey}',${idx})`;
+      valueWidget = `<div class="cond-offer">${chosen.length ? `<div class="cond-offer-chips">${chosen.map(id=>`<span class="msel-chip">${(offerById(id)||{}).name} <span class="x" title="Remove" onclick="condOfferDrop('${containerKey}',${idx},'${id}')">✕</span></span>`).join('')}</div>` : ''}${searchSelectHtml({
+        id:`condOffer-${containerKey}-${idx}`, items:pool.map(o=>({id:o.id, name:o.name, sub:o.type+(o.status==='Ended'?' · Ended':'')})),
+        selectedId:meta.multi?'':c.value, placeholder:chosen.length?'Add another offer':'Select offer', searchPlaceholder:'Search offers by name', noun:'offers',
+        onPick:pick, rerender:`renderWizStep('ELIGIBILITY')` })}</div>`;
     } else if(meta.type==='bool'){
       valueWidget = `<select class="f-input" onchange="wizCondUpdate('${containerKey}',${idx},'value',this.value)">
         <option value="">Select value</option>
@@ -6519,9 +6741,9 @@ function condRow(c, idx, entityOptions, containerKey, opts){
   // an unfilled row stays visibly unfilled rather than silently assuming 30.
   const windowCell = !meta ? '' : (
     meta.type==='expiringPoints'
-      ? `<span class="cond-chunk"><span class="cond-word">in exactly</span>
-         <input type="number" min="0" step="1" class="f-input" style="width:72px;" placeholder="30" value="${c.window||''}" oninput="wizCondUpdate('${containerKey}',${idx},'window',this.value)">
-         <span class="cond-word">days</span></span>`
+      ? `<span class="cond-chunk"><span class="cond-word">${meta.past?'exactly':'in exactly'}</span>
+         <input type="number" min="0" step="1" class="f-input" style="width:72px;" placeholder="${meta.past?'1':'30'}" value="${c.window||''}" oninput="wizCondUpdate('${containerKey}',${idx},'window',this.value)">
+         <span class="cond-word">${meta.past?'days ago':'days'}</span></span>`
     : (meta.type==='outcomeLookback' || meta.type==='outcomeMatch')
       ? `<span class="cond-chunk"><span class="cond-word">exactly</span>
          <input type="number" min="0" step="1" class="f-input" placeholder="7" value="${c.window||''}" oninput="wizCondUpdate('${containerKey}',${idx},'window',this.value)">
@@ -6537,16 +6759,13 @@ function condRow(c, idx, entityOptions, containerKey, opts){
   // A comparison with exactly one choice is a word, not a dropdown: "is"
   // reads as part of the sentence where a select containing only "Equals"
   // reads as an unanswered question.
-  const opPart = !showSecond ? ''
+  const opPart = (!showSecond || meta.type==='offerRef') ? ''
     : (ops.length===1 && SINGLE_OP_WORD[ops[0]])
       ? `<span class="cond-word">${SINGLE_OP_WORD[ops[0]]}</span>`
       : `<select class="f-input" style="width:auto;max-width:230px;" onchange="wizCondUpdate('${containerKey}',${idx},'operator',this.value)">
           <option value="">${meta && meta.type==='date' ? 'when' : 'is'}…</option>
           ${ops.map(o=>`<option value="${o}" ${c.operator===o?'selected':''}>${OP_WORD[o]||o}</option>`).join('')}
         </select>`;
-  // A one-choice comparison still has to be stored, or Review and the
-  // backend see an empty operator on a complete-looking row.
-  if(showSecond && ops.length===1 && SINGLE_OP_WORD[ops[0]] && c.operator!==ops[0]) c.operator = ops[0];
 
   // Slot order is per type, because the sentence has to read as English.
   // The default is what · window · comparison · value ("Points expiring in
@@ -6731,7 +6950,7 @@ function wizCondSetWhat(key, idx, combined){
 }
 // When a type offers exactly one comparison, the comparison is a word in the
 // sentence rather than a dropdown with one choice in it.
-const SINGLE_OP_WORD = { 'Equals':'is', 'Any of':'is any of' };
+const SINGLE_OP_WORD = { 'Equals':'is', 'Any of':'is any of', 'Was exactly':'was exactly', 'Is in exactly':'is in exactly' };
 // Comparison labels as they read inside a sentence. The stored value is
 // unchanged — only the option TEXT differs, the same convention the isNew
 // "(New)" suffix uses — so nothing downstream sees these.
@@ -6814,19 +7033,24 @@ function condGroups(rows){
 // 550px right-side drawer — Email/SMS/RCS/WhatsApp sections in that exact
 // order, each Eligible/Duplicate("(Allowed)" if bypassed)/DNC("(Overridden)"
 // if bypassed)/Final, plus a "Last updated" stamp and a Retry icon.
-function estimatePill(){
+// `withLimits` is the Review and view-page version. The User Base step comes
+// before templates are picked, so there is no category to check limits for.
+function estimatePill(withLimits){
   const d = wiz.draft;
+  const limitsNote = withLimits || (HIDDEN_STEPS_BY_NUDGE_TYPE[d.nudgeType]||[]).includes('COMMUNICATION') ? '' : `<div class="estimate-pill-note">Message limits are applied once you pick templates.</div>`;
   if(!d.estimateData){
     return `<div class="estimate-pill" onclick="triggerEstimate()">
-      <div class="estimate-pill-left">${ic('users')}<div><div class="estimate-pill-label">No estimate yet — click to calculate based on your criteria</div></div></div>
+      <div class="estimate-pill-left">${ic('users')}<div><div class="estimate-pill-label">No estimate yet — click to calculate based on your criteria</div>${limitsNote}</div></div>
       <div class="btn primary small">Estimate User Base</div>
     </div>`;
   }
   const st = d.estimateData.stages;
   const twoStage = st && st.acctConds > 0;
-  return `<div class="estimate-pill" onclick="openEstimateBreakdown()">
+  const lim = withLimits ? cpEstimateWithLimits(d) : null;
+  return `<div class="estimate-pill" onclick="openEstimateBreakdown(${!!withLimits})">
     <div class="estimate-pill-left">${ic('users')}<div>
-      <div class="estimate-pill-label">Final user base: <b>${d.estimateData.finalUserBase.toLocaleString()}</b> users</div>
+      <div class="estimate-pill-label">Final user base: <b>${(lim?lim.final:d.estimateData.finalUserBase).toLocaleString()}</b> users</div>
+      ${lim && lim.limited ? `<div class="estimate-pill-note">${lim.limited.toLocaleString()} left out because they have reached a message limit</div>` : ''}${limitsNote}
       ${twoStage ? `<div style="font-size:11.5px;color:var(--gray-600);margin-top:2px;">${st.afterOffer.toLocaleString()} match the offer conditions, ${st.afterAccount.toLocaleString()} after the account conditions</div>` : ''}
     </div></div>
     <div class="btn secondary small">Show breakdown</div>
@@ -6857,18 +7081,27 @@ function computeEstimateData(){
   return { eligibleUsers:base, channels, finalUserBase, lastUpdated:'Just now',
            stages:{ afterOffer, afterAccount:base, offerConds:offerStage, acctConds:acctStage } };
 }
-function triggerEstimate(){ wiz.draft.estimateData = computeEstimateData(); renderWizStep(wizSteps()[wiz.stepIdx].id); }
-function openEstimateBreakdown(){
+function triggerEstimate(){
+  wiz.draft.estimateData = computeEstimateData();
+  if(currentPage==='nudges-view') renderNudgeView(); else renderWizStep(wizSteps()[wiz.stepIdx].id);
+}
+function openEstimateBreakdown(withLimits){
   const d = wiz.draft;
+  const lim = withLimits ? cpEstimateWithLimits(d) : null;
   const chSection = (label, key) => {
     const c = d.estimateData.channels[key];
+    const l = lim && lim.channels.find(x=>x.ch===key);
+    if(lim && !l) return '';
+    const final = l ? l.final : c.final;
     return `<div style="padding:4px 24px 16px;">
       <div style="font-size:16px;font-weight:600;margin-bottom:6px;">${label}:</div>
       <div class="card" style="background:#fff;">
         <div class="rev-field-row"><div class="rev-field-key">${ic('users')} Eligible Users</div><div class="rev-field-val">${c.eligible.toLocaleString()}</div></div>
         <div class="rev-field-row"><div class="rev-field-key">Duplicate Accounts</div><div class="rev-field-val">${d.allowDup ? '(Allowed)' : '−'+c.dup.toLocaleString()}</div></div>
         <div class="rev-field-row"><div class="rev-field-key">DNC Filter</div><div class="rev-field-val">${d.bypassDnc ? '(Overridden)' : '−'+c.dnc.toLocaleString()}</div></div>
-        <div class="rev-field-row"><div class="rev-field-key" style="font-weight:700;color:var(--neutral-900);">Final User Base</div><div class="rev-field-val" style="font-weight:700;">${c.final.toLocaleString()}</div></div>
+        ${l && l.limit ? `<div class="rev-field-row"><div class="rev-field-key">Limit Filter</div><div class="rev-field-val">−${l.limit.count.toLocaleString()}</div></div>
+          <div class="f-hint" style="margin:6px 0;">Reached their limit as of now. This can change by the time the nudge is sent.</div>${cpUsedByHtml(l.limit.usedBy)}` : ''}
+        <div class="rev-field-row"><div class="rev-field-key" style="font-weight:700;color:var(--neutral-900);">Final User Base</div><div class="rev-field-val" style="font-weight:700;">${final.toLocaleString()}</div></div>
       </div>
       <div style="margin-top:8px;display:inline-block;background:var(--gray-100);color:var(--gray-500);font-size:11.5px;padding:3px 10px;border-radius:12px;">Last updated on ${d.estimateData.lastUpdated}</div>
     </div>`;
@@ -6877,7 +7110,7 @@ function openEstimateBreakdown(){
     <div class="sd-head">
       <div class="sd-title">User Base Breakdown</div>
       <div style="display:flex;gap:8px;">
-        <div class="sd-icon-btn" title="Retry Estimation" onclick="triggerEstimate();openEstimateBreakdown()">${ic('repeat')}</div>
+        <div class="sd-icon-btn" title="Retry Estimation" onclick="triggerEstimate();openEstimateBreakdown(${!!withLimits})">${ic('repeat')}</div>
         <div class="sd-icon-btn" title="Close" onclick="closeSideDrawer()">✕</div>
       </div>
     </div>
@@ -7047,25 +7280,19 @@ function renderWizStep(stepId){
       // meant the user met "pick what to filter on" before being asked which
       // offer, and the block then appeared above where they were looking.
       //
-      // FR-4: it stays OPTIONAL. Reward points are not held against an offer
-      // — they accrue from transactions, milestones, promotions and manual
-      // postings into a rewards account, and a customer can hold several in
-      // different currencies. So a rewards-only nudge may leave it empty, and
-      // the block's own sub-text says so. AU's reward-expiry nudge has no
-      // offer anywhere in it, which is why this is load-bearing, not tidy.
-      //
-      // FR-5: it becomes REQUIRED only when a condition needs it — an Offer
-      // condition with no offer picked raises the error inside the block.
-      // Rewards scope by Reward currency instead — an ordinary condition in
-      // the list below, not a block.
+      // The offer is required here: a nudge about points is a Reward Nudge,
+      // where an offer is just one more condition.
+      const isReward = d.nudgeType==='REWARD';
       html = `
         <h1 class="wiz-heading">Set Up Nudge User Base</h1>
         <p class="wiz-sub">Define who this nudge targets.</p>
         ${estimatePill()}
         ${isPromo ? offerScopeBlockHtml(d) : ''}
-        <div class="f-group"><label class="f-label">${isPromo ? 'Conditions' : 'Eligibility Criteria'}</label>
-          <div class="f-hint" style="margin:0 0 10px;">Within a group every condition must be true. A customer matching any one group qualifies.${isPromo ? ' Offer conditions are about the offer chosen above.' : ''}</div>
-          ${condGroupsHtml(d.conditions, entities, 'conditions', isPromo ? 'Condition' : 'Criteria')}
+        <div class="f-group"><label class="f-label">${isPromo||isReward ? 'Conditions' : 'Eligibility Criteria'}</label>
+          <div class="f-hint" style="margin:0 0 10px;">Within a group every condition must be true. A customer matching any one group qualifies.${isPromo ? ' The conditions are about the offer chosen above.' : isReward ? ' A customer with more than one rewards account qualifies if any of them matches.' : ''}</div>
+          ${condGroupsHtml(d.conditions, entities, 'conditions', isPromo||isReward ? 'Condition' : 'Criteria')}
+          ${isReward && d.conditions.some(c=>c.attribute==='Customer is on offer') ? `<div class="f-hint"><b>Customer is on offer</b> matches any offer in the row. To require two offers, add a second row.</div>` : ''}
+          ${isReward && d.conditions.some(c=>c.attribute==='Points earned from') ? `<div class="f-hint"><b>Points earned from</b> applies to points available, expiring and expired in the same group.</div>` : ''}
         </div>
         ${dncBlock}
         ${wizFooter()}`;
@@ -7226,7 +7453,7 @@ function renderWizStep(stepId){
           ${!isEvent?`<div class="f-group"><label class="f-label">Trigger Name</label><input class="f-input" type="text" value="${b.name}" oninput="wiz.draft.commBlocks[${bi}].name=this.value"></div>
           <div class="f-group f-row2">
             <div><label class="f-label">Send at</label><input class="f-input" type="time" value="${b.sendTime||'10:00'}" onchange="wiz.draft.commBlocks[${bi}].sendTime=this.value"></div>
-            <div><label class="f-label">Send On${cadenceKind==='daily'?' <span class="f-opt">(not needed — runs daily)</span>':''}</label><input class="f-input" type="date" ${cadenceKind==='daily'?'disabled':''} value="${b.sendDate||''}" onchange="wiz.draft.commBlocks[${bi}].sendDate=this.value"></div>
+            <div><label class="f-label">Send On${cadenceKind==='daily'?' <span class="f-opt">(not needed — runs daily)</span>':''}</label><input class="f-input" type="date" ${cadenceKind==='daily'?'disabled':''} value="${b.sendDate||''}" onchange="wiz.draft.commBlocks[${bi}].sendDate=this.value;renderWizStep('COMMUNICATION')"></div>
           </div>
 `:''}
           <label class="f-label">Channels</label>
@@ -7422,7 +7649,7 @@ function renderWizStep(stepId){
   }
   else if(stepId==='FREQUENCY_LIMITS'){
     html = `
-      <h1 class="wiz-heading">Set Interaction Limits</h1>
+      <h1 class="wiz-heading">Set Cooldown</h1>
       <p class="wiz-sub">Prevent this event-based nudge from over-firing on the same customer.</p>
       <div class="f-group"><label class="f-label">Don't re-send within</label>
         <div style="display:flex;gap:8px;">
@@ -7432,12 +7659,7 @@ function renderWizStep(stepId){
           </select>
         </div>
       </div>
-      <div class="f-group"><label class="f-label">Quiet Hours Handling</label>
-        <div class="binary-pick">
-          <div class="pick-card ${d.quietHours==='Queue to next slot'?'sel':''}" onclick="fieldUpdate('quietHours','Queue to next slot');renderWizStep('FREQUENCY_LIMITS')"><div class="pick-card-title">Queue to next slot</div></div>
-          <div class="pick-card ${d.quietHours==='Drop the nudge'?'sel':''}" onclick="fieldUpdate('quietHours','Drop the nudge');renderWizStep('FREQUENCY_LIMITS')"><div class="pick-card-title">Drop the nudge</div></div>
-        </div>
-      </div>
+      <div class="f-hint">The cooldown is for this nudge only. Message limits and quiet hours come from the issuer's Communication Policy, based on each template's category.</div>
       ${wizFooter()}`;
   }
   else if(stepId==='REVIEW' || stepId==='EVENT_REVIEW'){
@@ -7463,11 +7685,17 @@ function openNudgeCommConfigModal(blockIdx, channel){
     retry: existing.retry ? {...newRetryConfig(), ...existing.retry, statuses:[...(existing.retry.statuses||[])]} : null };
   renderNudgeCommConfigModal();
 }
+// Template categories belong to an issuer, so a nudge is offered only its own
+// issuer's templates.
+function nudgeTemplatePool(channel){
+  return COMMS_TEMPLATES.filter(t=>t.channelType===channel && (!wiz.draft.issuer || t.partnerName===wiz.draft.issuer));
+}
 function renderNudgeCommConfigModal(){
   const s = nudgeCommModalState;
   const ch = CHANNEL_CONFIG_LABELS[s.channel];
-  const accounts = [...new Set(COMMS_TEMPLATES.filter(t=>t.channelType===s.channel).map(t=>t.accountName))];
-  const templates = COMMS_TEMPLATES.filter(t=>t.channelType===s.channel && (!s.account || t.accountName===s.account));
+  const pool = nudgeTemplatePool(s.channel);
+  const accounts = [...new Set(pool.map(t=>t.accountName))];
+  const templates = pool.filter(t=>!s.account || t.accountName===s.account);
   const selectedTemplate = templates.find(t=>t.id===s.templateId);
   const linkPreview = selectedTemplate ? `${selectedTemplate.name.toLowerCase().replace(/\s+/g,'-')}.hyperface.co/l?utm_trigger_id=...${s.utmParams.filter(p=>p.key).map(p=>`&${p.key}=${encodeURIComponent(p.value||'')}`).join('')}` : '';
   openSideDrawer(`
@@ -7483,8 +7711,9 @@ function renderNudgeCommConfigModal(){
       </div>
       <div class="f-group"><label class="f-label">Template</label>
         <select class="f-input" onchange="nudgeCommModalState.templateId=this.value;renderNudgeCommConfigModal()">
-          <option value="">Select template</option>${templates.map(t=>`<option value="${t.id}" ${s.templateId===t.id?'selected':''}>${t.name}</option>`).join('')}
+          <option value="">Select template</option>${templates.map(t=>`<option value="${t.id}" ${s.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
+        ${selectedTemplate ? cpPickedTemplateHint(selectedTemplate) : ''}
         ${!templates.length ? `<div class="f-hint">No ${ch} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
       </div>
       ${s.showPreview && selectedTemplate ? `<div class="card" style="background:var(--gray-25);box-shadow:none;margin-bottom:16px;">${selectedTemplate.message||selectedTemplate.body||''}</div>` : ''}
@@ -7611,8 +7840,8 @@ function renderRetrySection(s){
   if(r){
     const statusOptions = deliveryStatusOptionsFor(s.channel);
     const statusSelectHtml = multiSelectDropdownHtml('retry-status', 'Trigger on any of', statusOptions, r.statuses, (o)=>`toggleRetryStatus('${o}')`);
-    const accounts = r.channel ? [...new Set(COMMS_TEMPLATES.filter(t=>t.channelType===r.channel).map(t=>t.accountName))] : [];
-    const templates = r.channel ? COMMS_TEMPLATES.filter(t=>t.channelType===r.channel && (!r.account||t.accountName===r.account)) : [];
+    const accounts = r.channel ? [...new Set(nudgeTemplatePool(r.channel).map(t=>t.accountName))] : [];
+    const templates = r.channel ? nudgeTemplatePool(r.channel).filter(t=>!r.account||t.accountName===r.account) : [];
     // Backend validation rule (Delivery-Retry-PRD.md Section 6.6): the
     // retry's template must carry the exact same variable set as the
     // primary template — a mismatch means the retry send would either
@@ -7638,8 +7867,9 @@ function renderRetrySection(s){
           <option value="">${r.channel?'Select account':'Pick a channel first'}</option>${accounts.map(a=>`<option ${r.account===a?'selected':''}>${a}</option>`).join('')}
         </select></div>
         <div class="f-group"><label class="f-label">Template</label><select class="f-input" ${!r.account?'disabled':''} onchange="nudgeCommModalState.retry.templateId=this.value;renderNudgeCommConfigModal()">
-          <option value="">${r.account?'Select template':'Pick an account first'}</option>${templates.map(t=>`<option value="${t.id}" ${r.templateId===t.id?'selected':''}>${t.name}</option>`).join('')}
+          <option value="">${r.account?'Select template':'Pick an account first'}</option>${templates.map(t=>`<option value="${t.id}" ${r.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
+        ${retryTemplate ? cpPickedTemplateHint(retryTemplate) : ''}
         ${r.channel && r.account && !templates.length ? `<div class="f-hint">No ${CHANNEL_LABELS[r.channel]} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
         </div>
         ${varsMismatch ? `<div class="f-hint" style="background:var(--error-bg);border:1px solid var(--error-border);border-radius:8px;padding:10px 14px;color:var(--error-text);">⚠ Variable mismatch — primary template uses {${primaryVars.join(', ')||'none'}}, fallback template uses {${retryVars.join(', ')||'none'}}. Both templates must use the exact same variables before this can be saved.</div>` : ''}
@@ -7729,7 +7959,7 @@ function submitNudgeCommConfig(){
 //
 // Prose, not a key/value table, because the thing a reviewer is checking is
 // whether the nudge means what was intended — and a row reading
-// "Trigger Conditions | Redemption channel Equals Partner (TWID)" makes
+// "Trigger Conditions | Redemption partner Equals TWID" makes
 // them reassemble the sentence in their head before they can judge it.
 function condPhrase(c){
   const val = (c.values && c.values.length) ? c.values.join(' or ') : (c.value||'');
@@ -7761,7 +7991,7 @@ function eventTriggerSentence(d){
     ? ` Only when ${conds.map(condPhrase).join(' <i>and</i> ')}.`
     : ` No conditions on the event itself.`;
   const vol = EVENT_VOLUME[d.eventType];
-  if(vol==='bursty') out += ` This event arrives in bursts — check the quiet-hours choice below.`;
+  if(vol==='bursty') out += ` This event arrives in bursts. Messages due in quiet hours wait until they end.`;
   return out;
 }
 // The batch twin of eventUserBaseSentence. Same job: say who this reaches in
@@ -7800,19 +8030,17 @@ function eventUserBaseSentence(d){
   return out;
 }
 function frequencySentence(d){
-  const cd = d.cooldown ? `At most one of these per customer every <b>${d.cooldown} ${d.cooldownUnit||''}</b>.` : `No cooldown — every qualifying event sends.`;
-  const qh = d.quietHours
-    ? ` In quiet hours: <b>${d.quietHours.toLowerCase()}</b>.${/queue/i.test(d.quietHours) ? ' A large burst arriving overnight will all land together in the next allowed slot.' : (/drop|skip/i.test(d.quietHours) ? ' A burst arriving overnight is discarded, not delayed.' : '')}`
-    : '';
-  return cd + qh;
+  return d.cooldown ? `At most one of these per customer every <b>${d.cooldown} ${d.cooldownUnit||''}</b>.` : `No cooldown — every qualifying event sends.`;
 }
 
 function renderWizPreview(){
   const d = wiz.draft;
   const el = document.getElementById('wizPreview');
   if(!el) return;
-  let phone = `<div class="pv-empty">Configure Display Elements to see a live preview here.</div>`;
-  if(d.displayEnabled!==false && d.variant){
+  el.parentElement.classList.toggle('no-preview', !wizHasPreview());
+  if(!wizHasPreview()){ el.innerHTML=''; return; }
+  let phone = `<div class="pv-empty">Pick a nudge variant to see the preview.</div>`;
+  if(d.variant){
     const heading = d.heading || 'Convert to EMI and save';
     const sub = d.subtext || 'Split your recent purchase into easy installments';
     const cta = d.ctaText || 'Convert Now';
@@ -7820,8 +8048,6 @@ function renderWizPreview(){
     else if(d.variant==='BANNER'||d.variant==='OFFERSTATE') phone = `<div class="pv-banner"><b>${heading}</b>${sub}<div class="pv-cta">${cta}</div></div>`;
     else if(d.variant==='MODAL') phone = `<div class="pv-modal"><b>${heading}</b><div style="color:var(--gray-500);margin-bottom:10px;">${sub}</div><div class="pv-cta">${cta}</div></div>`;
     else if(d.variant==='DRAWER') phone = `<div class="pv-drawer"><b>${heading}</b><div style="color:var(--gray-500);">${sub}</div><div class="pv-cta">${cta}</div></div>`;
-  } else if(wiz.triggerType==='event-based'){
-    phone = `<div class="pv-pill">${ic('message')} ${d.channels&&d.channels.length ? d.channels.join(', ')+' message' : 'Configure Message Content'}</div>`;
   }
   el.innerHTML = `<div class="wiz-preview-label">Live Preview</div>
     <div class="phone"><div class="phone-screen">${phone}</div></div>
@@ -7884,42 +8110,35 @@ function condGroupsSummary(rows){
 // A condition on a STATE — progress is at least 20%, points available is at
 // least 10000, subscription status is Expired — stays true once it starts
 // being true. A daily run sends to the same person every day until they
-// stop matching. That needs either a one-off send date or a cooldown.
+// stop matching. Batch nudges have no cooldown, so that needs a send date.
+//
+// Rows in a group combine with AND, so one exact-day row limits the whole
+// group to one day. Groups combine with OR, so every group needs its own.
 //
 // This is derived rather than asked, because an author cannot reliably tell
 // which kind they have just built, and getting it wrong floods customers.
 const SELF_LIMITING_OPERATORS = ['Was exactly','Is in exactly'];
 function conditionCadence(d){
-  const conds = (d.conditions||[]).filter(c=>c.attribute);
-  if(!conds.length) return {kind:'none'};
-  // Partition once, so every condition lands in exactly one bucket. Splitting
-  // this into two independent filters left a condition that was neither —
-  // an outcome pinned to an exact age — counted as sticky with nothing to
-  // name, which printed an empty warning.
-  const isSelfLimiting = (c)=>{
+  const groups = condGroups(d.conditions).map(g=>g.map(r=>r.c).filter(c=>c.attribute)).filter(g=>g.length);
+  if(!groups.length) return {kind:'none'};
+  const isExactDay = (c)=>{
     if(SELF_LIMITING_OPERATORS.includes(c.operator)) return true;
     const m = (ELIGIBILITY_META[c.entity]||{})[c.attribute];
-    // "an outcome exactly 7 days old" matches each outcome on one day, the
-    // same way "is in exactly 7 days" does
-    if(m && (m.type==='outcomeMatch' || m.type==='outcomeLookback') && c.window) return true;
-    return false;
+    return !!(m && ['expiringPoints','outcomeMatch','outcomeLookback'].includes(m.type) && c.window);
   };
-  const daily = conds.filter(isSelfLimiting);
-  const sticky = conds.filter(c=>!isSelfLimiting(c));
-  if(daily.length && !sticky.length) return {kind:'daily', because:condSummary(daily[0])};
-  if(daily.length && sticky.length)  return {kind:'mixed', because:condSummary(daily[0]), sticky:sticky.map(condSummary)};
-  return {kind:'sticky', sticky:sticky.map(condSummary)};
+  const open = groups.filter(g=>!g.some(isExactDay));
+  if(!open.length) return {kind:'daily', because:groups.map(g=>condSummary(g.find(isExactDay)))};
+  return {kind: open.length<groups.length ? 'mixed' : 'sticky', sticky:open.flat().map(condSummary)};
 }
 function cadenceNoticeHtml(d){
   const c = conditionCadence(d);
-  const cd = d.cooldown ? `<b>${d.cooldown} ${d.cooldownUnit||''}</b>` : null;
+  if(c.kind!=='daily' && (d.commBlocks||[]).length && d.commBlocks.every(b=>b.sendDate)) return `<div class="cadence-ok"><b>Goes out once</b> on each send date below.</div>`;
+  // Everyone on the offer is a real use case, so it asks for a date, not conditions.
+  if(c.kind==='none' && d.nudgeType==='PROMOTION') return `<div class="wiz-warn cadence-warn"><b>This goes to everyone on the offer.</b> <b>Set a send date</b> so it goes out once, or the same customer is messaged every day.</div>`;
   if(c.kind==='none') return `<div class="wiz-warn cadence-warn">Add conditions on the User Base step and this will say when the nudge sends.</div>`;
-  if(c.kind==='daily') return `<div class="cadence-ok"><b>Runs on the daily run.</b> Each customer matches on one day only, because <i>${c.because}</i>. Pick the time of day below.</div>`;
-  const list = (c.sticky||[]).map(x=>`<i>${x}</i>`).join(', ');
-  const tail = cd
-    ? ` Your cooldown of ${cd} limits this to one message per customer per ${d.cooldown} ${d.cooldownUnit||''}.`
-    : ` <b>Set a cooldown on the Frequency step, or give a send date</b>, or the same customer is messaged every day.`;
-  return `<div class="wiz-warn cadence-warn"><b>${c.kind==='mixed'?'Some conditions stay true':'These conditions stay true'} after they first match</b> — ${list}.${tail}</div>`;
+  if(c.kind==='daily') return `<div class="cadence-ok"><b>Runs every day.</b> Each customer matches on one day only, because of <i>${c.because.join('</i> or <i>')}</i>. Pick the time of day below.</div>`;
+  const list = c.sticky.map(x=>`<i>${x}</i>`).join(', ');
+  return `<div class="wiz-warn cadence-warn"><b>${c.kind==='mixed'?'Some conditions stay true':'These conditions stay true'} after they first match</b>: ${list}. <b>Set a send date</b> so the nudge goes out once, or the same customer is messaged every day.</div>`;
 }
 function condSummary(c){
   const attr = attrLabel(c.entity, c.attribute) || c.attribute || '';
@@ -7928,6 +8147,8 @@ function condSummary(c){
   // words. Without this it said "Points available Greater than or equal to
   // 10000" — the stored operator name leaking into prose.
   const op = (o)=> OP_WORD[o] || String(o||'').toLowerCase();
+  const om = (ELIGIBILITY_META[c.entity]||{})[c.attribute];
+  if(om && om.type==='offerRef') return `${om.phrase} ${condOfferIds(c).map(id=>(offerById(id)||{}).name).join(' or ')||'—'}`;
   if(c.values && c.values.length) return tidy(`${attr} ${op(c.operator)} ${c.values.join(', ')}`);
   const am = (ELIGIBILITY_META[c.entity]||{})[attr];
   // Same reason the window may not be dropped above: "an outcome with
@@ -7957,7 +8178,8 @@ function condSummary(c){
   // more than 0" and "Usage count is 0" are far broader statements than the
   // ones actually configured, so neither may be dropped from the read-back.
   if(am && am.type==='expiringPoints'){
-    return tidy(`${attr} in exactly ${c.window||'—'} days ${op(c.operator)} ${c.value||''}`);
+    const n = c.window||'—', days = n==='1' ? 'day' : 'days';
+    return tidy(`${attr} ${am.past ? `exactly ${n} ${days} ago` : `in exactly ${n} ${days}`} ${op(c.operator)} ${c.value||''}`);
   }
   if(am && am.type==='usagePeriod'){
     return tidy(`${attr} in the ${(c.window||'—').toLowerCase()} ${op(c.operator)} ${c.value||''}`);
@@ -8063,6 +8285,7 @@ function reviewSections(){
         ...retryReviewRows(d.commBlocks),
         ...dncRows(),
       ]});
+      sections.push(...cpNudgeReviewSection(d, 'COMMUNICATION'), ...cpEstimateSection(d));
     } else {
       sections.push({title:'Communication', stepId:'ELIGIBILITY', rows: dncRows()});
     }
@@ -8071,7 +8294,8 @@ function reviewSections(){
       ['Communication Templates', (d.commBlocks||[]).flatMap(b=>Object.keys(b.configured||{}).filter(k=>b.configured[k])).join(', ')||'—'],
       ...retryReviewRows(d.commBlocks),
     ]});
-    sections.push({title:'Frequency Limits', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
+    sections.push(...cpNudgeReviewSection(d, 'MESSAGE_CONTENT'));
+    sections.push({title:'Cooldown', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
   }
   return sections;
 }
@@ -8087,8 +8311,9 @@ function renderReviewBody(isViewOnly, statusOverride){
       <div class="rev-section">
         <div class="rev-section-head">
           <div class="rev-section-title">${s.title}</div>
-          ${!isViewOnly ? `<div class="rev-edit-link" onclick="wizGoStep(${wizSteps().findIndex(st=>st.id===s.stepId)})">Edit</div>` : ''}
+          ${!isViewOnly && s.stepId ? `<div class="rev-edit-link" onclick="wizGoStep(${wizSteps().findIndex(st=>st.id===s.stepId)})">Edit</div>` : ''}
         </div>
+        ${s.html||''}
         ${s.sentence ? `<div class="rev-sentence">${s.sentence}</div>` : ''}
         ${(s.rows||[]).map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}
       </div>`).join('')}
@@ -8108,6 +8333,7 @@ function submitNudge(){
     showToast('Fix the invalid placeholder in Display Elements before submitting.', 'error');
     return;
   }
+  if(wizUserBaseInvalid()) return;
   const isMakerChecker = !!d.isMakerCheckerEnabled && wiz.triggerType!=='event-based';
   const status = wiz.triggerType==='event-based' ? 'ACTIVE' : (isMakerChecker ? 'PENDING_REVIEW' : 'SCHEDULED');
   // triggerType lives on `wiz`, not `wiz.draft` — but the saved NUDGES entry
@@ -8328,7 +8554,7 @@ function renderNudgeView(){
             </div>`).join('')}
         </div>` : ''}
       </div>
-      ${(!showTabs || nvState.tab==='details') ? `<div style="width:280px;flex-shrink:0;">
+      ${(wizHasPreview() && (!showTabs || nvState.tab==='details')) ? `<div style="width:280px;flex-shrink:0;">
         <div class="wiz-preview-label" style="margin-bottom:10px;">Live Preview</div>
         <div class="phone" id="viewPhoneWrap"></div>
       </div>` : ''}
@@ -8360,8 +8586,8 @@ function refreshNudgeExecutionView(d){
 }
 function wizPreviewInto(targetId){
   const d = wiz.draft;
-  let phone = `<div class="pv-empty">No display configured.</div>`;
-  if(d.displayEnabled!==false && d.variant){
+  let phone = `<div class="pv-empty">No nudge variant picked.</div>`;
+  if(d.variant){
     const heading = d.heading || 'Convert to EMI and save';
     const sub = d.subtext || 'Split your recent purchase into easy installments';
     const cta = d.ctaText || 'Convert Now';
@@ -8369,8 +8595,6 @@ function wizPreviewInto(targetId){
     else if(d.variant==='BANNER'||d.variant==='OFFERSTATE') phone = `<div class="pv-banner"><b>${heading}</b>${sub}<div class="pv-cta">${cta}</div></div>`;
     else if(d.variant==='MODAL') phone = `<div class="pv-modal"><b>${heading}</b><div style="color:var(--gray-500);margin-bottom:10px;">${sub}</div><div class="pv-cta">${cta}</div></div>`;
     else if(d.variant==='DRAWER') phone = `<div class="pv-drawer"><b>${heading}</b><div style="color:var(--gray-500);">${sub}</div><div class="pv-cta">${cta}</div></div>`;
-  } else if(wiz.triggerType==='event-based'){
-    phone = `<div class="pv-pill">${ic('message')} ${(d.channels||[]).join(', ')||'Message'}</div>`;
   }
   const el = document.getElementById(targetId);
   if(el) el.innerHTML = `<div class="phone-screen">${phone}</div>`;
@@ -8532,6 +8756,7 @@ function channelCardHtml(nudge, ch, ci, roleLabel, range){
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin-top:16px;">
       ${m.small.map(label=>`<div><div class="f-hint" style="margin:0;">${label}</div><div style="font-size:13px;color:var(--gray-600);">${data.smallValues[label].toLocaleString()}</div></div>`).join('')}
+      ${cpChannelStatuses(nudge, ch, range).map(([label,n])=>`<div><div class="f-hint" style="margin:0;">${label}</div><div style="font-size:13px;color:var(--gray-600);">${n.toLocaleString()}</div></div>`).join('')}
     </div>
   </div>`;
 }
@@ -8590,7 +8815,8 @@ function renderNudgeAnalytics(baseNudge){
 // "Now" for this page's mock data — its own fixed reference (not
 // maxDatasetDate(), which is CASES/EMI-specific), matching this file's
 // established dated-mock-data convention.
-function nudgeExecNow(){ return new Date(2026,8,21); }
+// The same day as the message record (CP_NOW), which message limits read from.
+function nudgeExecNow(){ return new Date(2026,11,2); }
 
 // 60 days of granular daily records — every metric (received/matched/
 // dispatched/delivered/suppression/latency) computed PER DAY, so any
@@ -8617,6 +8843,7 @@ function mockNudgeExecutionDaily(d){
   const now = nudgeExecNow();
   const daily = [];
   const idSeed = hashCode(d.id);
+  const limitDays = channels.map(ch=>cpStopsDaily(d, ch));
   for(let i=days-1;i>=0;i--){
     const date = new Date(now); date.setDate(date.getDate()-i);
     // intHash on a numeric (seed + day-index), not hashCode() on a date
@@ -8632,7 +8859,7 @@ function mockNudgeExecutionDaily(d){
     // (intHash's own comment); this call site just wasn't switched over
     // when intHash was introduced.
     const dseed = intHash(idSeed + i);
-    const matched = Math.max(0, Math.round((totalMatched/days)*(0.5+(dseed%100)/100)));
+    const passed = Math.max(0, Math.round((totalMatched/days)*(0.5+(dseed%100)/100)));
     // Success Rate Trend (dispatched/matched) needs the suppression rate
     // itself to move day to day — suppressionRate above is a single fixed
     // value for the whole nudge, so using it directly here made
@@ -8646,8 +8873,13 @@ function mockNudgeExecutionDaily(d){
     // lockstep) rather than reusing dseed's own modulus.
     const dsSeed = intHash(idSeed + i*13 + 97);
     const daySuppressionRate = Math.min(0.6, Math.max(0.05, suppressionRate + ((dsSeed%21)-10)/200)); // jitter ±5pp
-    const suppressed = Math.round(matched*daySuppressionRate);
-    const dispatched = matched-suppressed;
+    const suppressed = Math.round(passed*daySuppressionRate);
+    const dispatched = passed-suppressed;
+    // Messages the Communication Policy stopped, from the same days the
+    // channel cards add up.
+    const stopped = o=>limitDays.reduce((n,x)=>n+x[days-1-i][o],0);
+    const limitReached = stopped('limit');
+    const matched = passed + limitReached + stopped('held');
     const delivered = Math.round(dispatched*deliveryRate);
     const received = Math.round(matched/matchRate) || matched;
     // Real vocabulary, straight from the Metabase "Cancellation Reasons
@@ -8656,7 +8888,7 @@ function mockNudgeExecutionDaily(d){
     const cancelEvent = Math.round(suppressed*0.44);
     daily.push({
       date, received, matched, dispatched, delivered,
-      suppression:{COOLDOWN_PERIOD_ACTIVE:cooldown, CANCEL_EVENT_RECEIVED:cancelEvent, NUDGE_DEACTIVATED:Math.max(0,suppressed-cooldown-cancelEvent)},
+      suppression:{COOLDOWN_PERIOD_ACTIVE:cooldown, CANCEL_EVENT_RECEIVED:cancelEvent, NUDGE_DEACTIVATED:Math.max(0,suppressed-cooldown-cancelEvent), LIMIT_REACHED:limitReached},
       latency: 2+(dseed%15), // 2-16s
     });
   }
@@ -8672,9 +8904,9 @@ function aggregateNudgeExecutionRange(d, daily, from, to){
   const rows = daily.filter(r=>r.date>=from && r.date<=to);
   const sum = key => rows.reduce((s,r)=>s+r[key],0);
   const received=sum('received'), matched=sum('matched'), dispatched=sum('dispatched'), delivered=sum('delivered');
-  const suppression = {COOLDOWN_PERIOD_ACTIVE:0, CANCEL_EVENT_RECEIVED:0, NUDGE_DEACTIVATED:0};
+  const suppression = {COOLDOWN_PERIOD_ACTIVE:0, CANCEL_EVENT_RECEIVED:0, NUDGE_DEACTIVATED:0, LIMIT_REACHED:0};
   rows.forEach(r=>Object.keys(suppression).forEach(k=>suppression[k]+=r.suppression[k]));
-  const suppressed = suppression.COOLDOWN_PERIOD_ACTIVE+suppression.CANCEL_EVENT_RECEIVED+suppression.NUDGE_DEACTIVATED;
+  const suppressed = Object.values(suppression).reduce((a,b)=>a+b,0);
   const seed = hashCode(d.id);
   const uniqueRatio = 0.60 + (seed%25)/100; // 60-84% — some customers get touched more than once
   const uniqueCustomers = Math.max(delivered?1:0, Math.round(delivered*uniqueRatio));
@@ -8861,8 +9093,10 @@ function renderNudgeExecutionCharts(d){
     COOLDOWN_PERIOD_ACTIVE: 'Customer in cooldown',
     CANCEL_EVENT_RECEIVED: 'Cancelled before sending',
     NUDGE_DEACTIVATED: 'Nudge was turned off',
+    LIMIT_REACHED: 'Limit reached',
   };
-  const suppressionRows = Object.entries(data.suppression).map(([reason,count])=>({label:SUPPRESSION_REASON_LABELS[reason]||reason, count}));
+  const suppressionRows = Object.entries(data.suppression).map(([reason,count])=>({label:SUPPRESSION_REASON_LABELS[reason]||reason, count}))
+    .filter(r=>r.count || r.label!=='Limit reached').sort((a,b)=>b.count-a.count);
   const smax = Math.max(...suppressionRows.map(r=>r.count),1);
   document.getElementById('nudgeExecSuppressionBody').innerHTML = suppressionRows.map(r=>`
     <div class="funnel-row">
@@ -9860,6 +10094,357 @@ function renderAbViewPage(){
 }
 
 /* =========================================================================
+   ISSUERS → COMMUNICATION POLICY — Communication-Policy-PRD.md.
+
+   One policy per issuer. Template categories down the side, message limits
+   across the top. A template points at a category by id, so renaming one
+   never detaches its templates.
+
+   No category is special by name, and any number can be never limited. A
+   template with no category is not limited. That only happens to templates
+   older than the policy, because saving one now needs a category.
+   ========================================================================= */
+const CP_CHANNELS = ['SMS','WHATSAPP','EMAIL','RCS'];
+const CP_COLUMNS = ['ALL', ...CP_CHANNELS];
+const CP_CHANNEL_LABELS = { ALL:'All channels', SMS:'SMS', WHATSAPP:'WhatsApp', EMAIL:'Email', RCS:'RCS' };
+const CP_PERIODS = [['day','a day','daily'],['week','a week','weekly']];
+
+const ISSUERS = [
+  { id:'ISS-1001', name:'IndusInd Bank (IBL)', createdOn:'12 Mar 2024, 11:20', modifiedOn:'01 Dec 2026, 16:05', country:'India', currency:'INR', language:'English' },
+  { id:'ISS-1002', name:'Yes Bank', createdOn:'03 Jun 2024, 10:02', modifiedOn:'18 Nov 2026, 12:41', country:'India', currency:'INR', language:'English' },
+];
+// A blank number means no limit for that period.
+function cpLimit(day, week){ return { day:day||'', week:week||'' }; }
+function cpBlankLimits(){ return Object.fromEntries(CP_COLUMNS.map(c=>[c, cpLimit()])); }
+// What every new issuer starts with, so no issuer begins unlimited.
+function cpDefaultPolicy(){
+  return {
+    categories: [
+      { id:'SERVICE', name:'Service', definition:"Updates about the customer's own account, such as bills, payments and card status.", neverLimited:true, limits:cpBlankLimits() },
+      { id:'ENGAGEMENT', name:'Engagement', definition:'Reminders to use something the customer already has, such as card activation, PIN setup and expiring rewards.', limits:{ ...cpBlankLimits(), ALL:cpLimit(2,4), SMS:cpLimit('',2), WHATSAPP:cpLimit('',3) } },
+      { id:'PROMOTIONAL', name:'Promotional', definition:'Offers that encourage a new purchase or product, such as EMI and cashback campaigns.', limits:{ ...cpBlankLimits(), ALL:cpLimit(1,3), SMS:cpLimit('',1) } },
+    ],
+    combined: cpLimit(3,6),
+    quiet: { on:true, start:'21:00', end:'09:00' },
+    history: [],
+  };
+}
+const COMM_POLICIES = Object.fromEntries(ISSUERS.map(i=>[i.name, cpDefaultPolicy()]));
+COMM_POLICIES['IndusInd Bank (IBL)'].categories.push({ id:'COLLECTIONS', name:'Collections', definition:'Reminders to pay an overdue amount.',
+  limits:{ ...cpBlankLimits(), ALL:cpLimit(1,4), SMS:cpLimit('',2) } });
+COMM_POLICIES['IndusInd Bank (IBL)'].history = [
+  { by:'Ananya Iyer', on:'01 Dec 2026, 16:05', changes:['Added the Collections category: 1 a day, 4 a week · SMS: 2 a week','Combined limit: 8 a week → 3 a day, 6 a week'] },
+  { by:'Rohan Mehta', on:'20 Nov 2026, 11:30', changes:['Promotional · SMS: 2 a week → 1 a week'] },
+];
+
+/* ---- reading the policy (used by templates, the wizards and Review) ---- */
+function cpPolicy(issuer){ return COMM_POLICIES[issuer]; }
+function cpIsNeverLimited(cat){ return !!cat && !!cat.neverLimited; }
+// Stands in for the category of a template that has none: never blocked or
+// held, but still counted in the combined total.
+const CP_NO_CATEGORY = { id:'', name:'No category', neverLimited:true };
+// {policy, cat, unset} for a template. `unset` means it carries no category.
+function cpTemplateCategory(t){
+  const policy = t && cpPolicy(t.partnerName);
+  if(!policy) return null;
+  const own = policy.categories.find(c=>c.id===t.messageCategory);
+  return { policy, cat: own || CP_NO_CATEGORY, unset: !own };
+}
+function cpTemplateCategoryName(t){ const r = cpTemplateCategory(t); return r ? escIncentiveText(r.cat.name) : '—'; }
+function cpLimitText(l){ return CP_PERIODS.filter(([p])=>l[p]).map(([p,words])=>`${l[p]} ${words}`).join(', '); }
+function cpTime(t){
+  const [h,m] = t.split(':').map(Number);
+  return `${h%12||12}${m?':'+String(m).padStart(2,'0'):''}${h<12?'am':'pm'}`;
+}
+function cpQuietText(q){ return q.on ? `${cpTime(q.start)} – ${cpTime(q.end)}` : 'Off'; }
+// "1 a day, 3 a week · SMS: 1 a week". Only the channels asked for, so a
+// WhatsApp nudge is not read an SMS limit.
+function cpCategoryLimitsText(cat, channels){
+  if(cat===CP_NO_CATEGORY) return 'Not limited until the template is given a category';
+  if(cpIsNeverLimited(cat)) return 'Never limited, and never held for quiet hours';
+  return [cpLimitText(cat.limits.ALL) || 'No overall limit', ...cpChannelLimits(cat, channels)].join(' · ');
+}
+function cpChannelLimits(cat, channels){
+  return (channels||CP_CHANNELS).filter(ch=>cpLimitText(cat.limits[ch])).map(ch=>`${CP_CHANNEL_LABELS[ch]}: ${cpLimitText(cat.limits[ch])}`);
+}
+function cpLimitsSummary(policy, cat, channels){
+  return cpCategoryLimitsText(cat, channels) + (cpIsNeverLimited(cat) ? '' : ` · Quiet hours: ${cpQuietText(policy.quiet)}`);
+}
+function cpCategoryBadge(t){
+  const r = cpTemplateCategory(t);
+  if(!r) return '—';
+  return r.unset ? `<span class="badge warning" title="Not limited until it is given a category">Not set</span>`
+    : `<span class="badge ${cpIsNeverLimited(r.cat)?'success':'info'}">${escIncentiveText(r.cat.name)}</span>`;
+}
+// Shown under a template picker. The category belongs to the template, so
+// there is nothing here to change.
+function cpPickedTemplateHint(t){
+  const r = cpTemplateCategory(t);
+  if(!r) return '';
+  return `<div class="cp-note"><b>${escIncentiveText(r.cat.name)}</b>${r.unset?'':cpIsNeverLimited(r.cat)?' · never limited':' · subject to message limits'}
+    <div>${cpLimitsSummary(r.policy, r.cat, [t.channelType])}</div></div>`;
+}
+
+/* ---- a nudge's own limits, for Review and the nudge's view page ---- */
+// Some sample nudges name their template without an id.
+function cpFindTemplate(cfg){ return COMMS_TEMPLATES.find(t=>t.id===cfg.templateId) || COMMS_TEMPLATES.find(t=>t.name===cfg.templateName); }
+function cpNudgeTemplates(d){
+  const out = [];
+  (d.commBlocks||[]).forEach(b=>Object.values(b.configured||{}).filter(Boolean).forEach(cfg=>{
+    const t = cpFindTemplate(cfg);
+    if(t) out.push({ t, fallback:false });
+    const f = cfg.retry && cpFindTemplate(cfg.retry);
+    if(f) out.push({ t:f, fallback:true });
+  }));
+  return out;
+}
+function cpNudgeReviewSection(d, stepId){
+  const used = cpNudgeTemplates(d);
+  if(!used.length) return [];
+  const byCat = new Map();
+  used.forEach(({t})=>{
+    const r = cpTemplateCategory(t);
+    if(!byCat.has(r.cat)) byCat.set(r.cat, { policy:r.policy, channels:new Set() });
+    byCat.get(r.cat).channels.add(t.channelType);
+  });
+  const lines = [...byCat].map(([cat,g])=>`<div><b>${escIncentiveText(cat.name)}:</b> ${cpCategoryLimitsText(cat, [...g.channels])}</div>`);
+  const policy = [...byCat.values()][0].policy;
+  const combined = cpLimitText(policy.combined);
+  if([...byCat.keys()].some(c=>!cpIsNeverLimited(c))){
+    if(combined) lines.push(`<div><b>Combined limit:</b> ${combined}</div>`);
+    lines.push(`<div><b>Quiet hours:</b> ${cpQuietText(policy.quiet)}</div>`);
+  }
+  return [{ title:'Message Limits', stepId,
+    sentence: lines.join('') + `<div class="f-hint">Set in the issuer's Communication Policy.</div>`,
+    rows: used.map(({t,fallback})=>[`${CP_CHANNEL_LABELS[t.channelType]}${fallback?' (fallback)':''} · ${escIncentiveText(t.name)}`, cpCategoryBadge(t)]) }];
+}
+
+/* ---- issuer list and issuer page ---- */
+const ISSUER_TABS = ['Home','User Management','Card Management','Authorization Expiry Config','API Authentication','Smart Tag Effects',
+  'Communication Policy','Currency Rounding','Theme','Outstanding EMI Eligibility','Reward Point and Cashback','Reward Experience'];
+const ISSUER_TABS_BUILT = ['Home','Communication Policy'];
+// `edit` is a copy of the policy while a drawer is open, `target` the part of
+// it that drawer shows: a category id, or 'shared' for the rules on them all.
+let issuerState = { id:null, tab:'Home' };
+function renderIssuersList(){
+  document.getElementById('issuersListBody').innerHTML = ISSUERS.map(i=>`
+    <tr onclick="openIssuerView('${i.id}')"><td class="mono">${i.id}</td><td><b>${i.name}</b></td><td>${i.createdOn}</td><td>${i.modifiedOn}</td></tr>`).join('');
+}
+function openIssuerView(id, tab){
+  issuerState = { id, tab:tab||'Home' };
+  switchPage('issuers-view');
+  renderIssuerView();
+}
+function openIssuerPolicyByName(name){ openIssuerView(ISSUERS.find(i=>i.name===name).id, 'Communication Policy'); }
+function renderIssuerView(){
+  const i = ISSUERS.find(x=>x.id===issuerState.id);
+  if(!i) return;
+  document.getElementById('issuerViewRoot').innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('issuers-list')">Issuers</span> / ${i.name}</div>
+    <h1 class="page-title" style="margin-bottom:16px;">${i.name}</h1>
+    <div class="tabs cp-tabs">${ISSUER_TABS.map(t=>ISSUER_TABS_BUILT.includes(t)
+      ? `<div class="tab ${issuerState.tab===t?'active':''}" onclick="issuerState.tab='${t}';renderIssuerView()">${t}${t==='Communication Policy'?' <span class="sb-new-tag">NEW</span>':''}</div>`
+      : `<div class="tab" style="opacity:.45;cursor:default;" title="Not part of this prototype">${t}</div>`).join('')}</div>
+    ${issuerState.tab==='Home' ? `<div class="card" style="max-width:640px;"><p class="card-title" style="margin-bottom:10px;">Issuer Details</p>
+      ${[['Issuer ID',i.id],['Issuer Name',i.name],['Country',i.country],['Currency',i.currency],['Preferred Language',i.language],['Created On',i.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>`
+      : renderCommPolicyTab(i)}`;
+}
+
+/* ---- Communication Policy tab ---- */
+// The template list is split by channel, so open on one that has some.
+function openCategoryTemplates(catId){
+  const issuer = ISSUERS.find(x=>x.id===issuerState.id).name;
+  const used = COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.messageCategory===catId);
+  commsState = { tab:CHANNEL_TABS.find(ch=>used.some(t=>t.channelType===ch.v)).v, namePrefix:'', issuer, vendor:'', account:'',
+    category:cpPolicy(issuer).categories.find(c=>c.id===catId).name };
+  switchPage('comms-list');
+}
+function cpTemplatesUsing(issuer, catId){ return COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.messageCategory===catId).length; }
+// Settings that probably are not meant. Shown, never blocking.
+function cpLimitWarnings(where, l){
+  return l.day && l.week && +l.day>=+l.week ? [`<b>${where}:</b> The weekly limit will be reached first, so this daily limit has no effect.`] : [];
+}
+function cpCategoryWarnings(c){
+  if(cpIsNeverLimited(c)) return [];
+  const name = escIncentiveText(c.name)||'Unnamed category';
+  return CP_COLUMNS.flatMap(ch=>{
+    const where = `${name} · ${CP_CHANNEL_LABELS[ch]}`, l = c.limits[ch], all = c.limits.ALL;
+    return [...cpLimitWarnings(where, l), ...(ch==='ALL' ? [] : CP_PERIODS.filter(([p])=>l[p] && all[p] && +l[p]>+all[p])
+      .map(([,,period])=>`<b>${where}:</b> The overall ${period} limit will be reached first, so this channel limit has no effect.`))];
+  });
+}
+function cpWarningsHtml(list){ return list.map(w=>`<div class="wiz-warn cp-warn">${w}</div>`).join(''); }
+
+/* The edit drawer: one category, or the rules shared by all of them. */
+function cpEditTarget(){ return issuerState.edit.categories.find(c=>c.id===issuerState.target); }
+// Opens the drawer to edit, or to read with every field disabled.
+function cpOpenEdit(target, view){
+  const edit = JSON.parse(JSON.stringify(cpPolicy(ISSUERS.find(x=>x.id===issuerState.id).name)));
+  const isNew = target==='new';
+  if(isNew){ target = 'CAT-'+Date.now(); edit.categories.push({ id:target, name:'', definition:'', limits:cpBlankLimits() }); }
+  Object.assign(issuerState, { edit, target, isNew, view:!!view, error:'' });
+  const c = cpEditTarget();
+  issuerState.channels = c ? CP_CHANNELS.filter(ch=>cpLimitText(c.limits[ch])) : [];
+  renderCpDrawer();
+  if(isNew) document.getElementById('cpName').focus();
+}
+// Typing does not redraw the drawer, so moving between boxes keeps focus.
+// Half-typed text such as "1e" reads as blank, which would mean no limit.
+function cpSetLimit(ch, period, input){
+  const l = ch==='combined' ? issuerState.edit.combined : cpEditTarget().limits[ch];
+  l[period] = input.validity.badInput ? 'invalid' : input.value.trim();
+  document.getElementById('cpDrawerWarnings').innerHTML = cpDrawerWarnings();
+}
+function cpDrawerWarnings(){
+  const c = cpEditTarget();
+  return cpWarningsHtml(c ? cpCategoryWarnings(c) : cpLimitWarnings('Combined limit', issuerState.edit.combined));
+}
+function cpAddChannel(ch){ issuerState.channels.push(ch); renderCpDrawer(); document.getElementById(`cp-${ch}-day`).focus(); }
+function cpRemoveChannel(ch){
+  issuerState.channels = issuerState.channels.filter(x=>x!==ch);
+  cpEditTarget().limits[ch] = cpLimit();
+  renderCpDrawer();
+}
+function cpToggleNeverLimited(){ const c = cpEditTarget(); c.neverLimited = !c.neverLimited; renderCpDrawer(); }
+function cpToggleQuiet(){ const q = issuerState.edit.quiet; q.on = !q.on; renderCpDrawer(); }
+function cpLimitRow(ch, label, l, removable){
+  return `<tr><td>${label}</td>${CP_PERIODS.map(([p,words])=>`<td><input class="f-input" type="number" min="1" step="1" id="cp-${ch}-${p}" aria-label="${label}, ${words}" value="${l[p]}" oninput="cpSetLimit('${ch}','${p}',this)"></td>`).join('')}
+    <td>${removable ? `<button type="button" class="cond-remove" style="background:none;border:none;" aria-label="Remove ${label} limit" title="Remove ${label} limit" onclick="cpRemoveChannel('${ch}')">✕</button>` : ''}</td></tr>`;
+}
+function cpLimitsTable(rows){ return `<table class="cp-limits"><thead><tr><th></th><th>A day</th><th>A week</th><th></th></tr></thead><tbody>${rows}</tbody></table>`; }
+const CP_COUNT_NOTE = '<div class="f-hint" style="margin-top:12px;">A day is the calendar day. A week is the last 7 days. Only delivered messages count.</div>';
+function renderCpDrawer(){
+  const { edit, target, isNew, view, error, channels } = issuerState, c = cpEditTarget();
+  const unused = CP_CHANNELS.filter(ch=>!channels.includes(ch));
+  const q = edit.quiet;
+  const block = (title, sub, action, body)=>`<section class="cp-block"><div class="cp-block-head"><div><p class="card-title">${title}</p>${sub?`<p class="card-sub">${sub}</p>`:''}</div>${action}</div>${body?`<div class="cp-block-body">${body}</div>`:''}</section>`;
+  openSideDrawer(`
+    <div class="sd-head"><div class="sd-title">${!c ? 'Global Configs' : isNew ? 'Add Category' : view ? 'View Category' : 'Edit Category'}</div><div class="sd-icon-btn" title="Close" onclick="closeSideDrawer()">✕</div></div>
+    <div class="sd-body">
+      ${error ? `<div class="wiz-warn cp-warn cp-error" role="alert">${escIncentiveText(error)}</div>` : ''}
+      <fieldset class="cp-fields" ${view?'disabled':''}>
+      ${c ? block('Details', '', '', `
+          <div class="f-group"><label class="f-label" for="cpName">Category Name</label>
+            <input type="text" class="f-input" id="cpName" value="${escIncentiveText(c.name)}" oninput="cpEditTarget().name=this.value"></div>
+          <div class="f-group"><label class="f-label" for="cpDefinition">Definition <span style="font-weight:400;color:var(--gray-500);">(optional)</span></label>
+            <textarea class="f-input" id="cpDefinition" rows="2" maxlength="150" placeholder="Which messages belong in this category" oninput="cpEditTarget().definition=this.value">${escIncentiveText(c.definition)}</textarea>
+            <div class="f-hint">Shown to anyone choosing a category for a template.</div></div>`)
+        + block('Message Limits', '', '', `
+          <div class="cp-option"><label class="cp-never"><input type="checkbox" ${c.neverLimited?'checked':''} onchange="cpToggleNeverLimited()"> Never limited</label>
+            <div class="f-hint">Always sent, even in quiet hours. Still counts towards the combined limit.</div></div>
+          ${c.neverLimited ? '' : `
+            <div class="f-hint" style="margin-top:16px;">The most a customer can receive. Leave blank for no limit.</div>
+            ${cpLimitsTable(cpLimitRow('ALL','All channels',c.limits.ALL) + CP_CHANNELS.filter(ch=>channels.includes(ch)).map(ch=>cpLimitRow(ch,CP_CHANNEL_LABELS[ch],c.limits[ch],!view)).join(''))}
+            ${unused.length && !view ? `<select class="f-input" style="width:auto;" aria-label="Add channel limit" onchange="cpAddChannel(this.value)"><option value="">+ Add channel limit</option>${unused.map(ch=>`<option value="${ch}">${CP_CHANNEL_LABELS[ch]}</option>`).join('')}</select>` : ''}
+            ${CP_COUNT_NOTE}`}
+          <div id="cpDrawerWarnings" style="margin-top:12px;">${cpDrawerWarnings()}</div>`)
+      : block('Combined Limit', 'The most a customer can receive across every category and channel. Leave blank for no limit.', '', `
+          ${cpLimitsTable(cpLimitRow('combined','All categories',edit.combined))}${CP_COUNT_NOTE}
+          <div id="cpDrawerWarnings" style="margin-top:12px;">${cpDrawerWarnings()}</div>`)
+        + block('Quiet Hours', 'Messages due in these hours wait until they end.', `<button type="button" class="toggle ${q.on?'on':''}" role="switch" aria-checked="${q.on}" aria-label="Quiet hours" onclick="cpToggleQuiet()"></button>`,
+          q.on ? `<div class="cp-quiet"><input type="time" aria-label="Quiet hours start" value="${q.start}" onchange="issuerState.edit.quiet.start=this.value"> to <input type="time" aria-label="Quiet hours end" value="${q.end}" onchange="issuerState.edit.quiet.end=this.value"></div>` : '')}
+      </fieldset>
+    </div>
+    <div class="sd-foot">${view ? `<button class="btn secondary" onclick="closeSideDrawer()">Close</button><button class="btn primary" onclick="cpOpenEdit('${target}')">Edit</button>`
+      : `<button class="btn secondary" onclick="closeSideDrawer()">Cancel</button><button class="btn primary" onclick="cpSave()">Save</button>`}</div>`, 480);
+}
+function cpDeleteBlockedReason(policy, issuer, c){
+  if(policy.categories.length===1) return 'Every template needs a category, so one has to stay';
+  const n = cpTemplatesUsing(issuer, c.id);
+  return n ? `${n} template${n===1?' uses':'s use'} this category. Move ${n===1?'it':'them'} to another category first` : '';
+}
+function cpDeleteCategory(id){
+  const saved = cpPolicy(ISSUERS.find(x=>x.id===issuerState.id).name);
+  if(!confirm(`Delete the ${saved.categories.find(c=>c.id===id).name} category?`)) return;
+  cpCommit({ ...saved, categories:saved.categories.filter(c=>c.id!==id), history:[...saved.history] });
+}
+function cpValidate(p){
+  const names = p.categories.map(c=>c.name.trim());
+  if(names.some(n=>!n)) return 'Enter a category name.';
+  if(new Set(names.map(n=>n.toLowerCase())).size !== names.length) return 'Another category already has this name.';
+  const limits = [['Combined limit', p.combined], ...p.categories.filter(c=>!c.neverLimited).flatMap(c=>CP_COLUMNS.map(ch=>[CP_CHANNEL_LABELS[ch], c.limits[ch]]))];
+  const bad = limits.find(([,l])=>CP_PERIODS.some(([k])=>l[k]!=='' && !/^[1-9]\d*$/.test(String(l[k]))));
+  if(bad) return `${bad[0]}: limits must be whole numbers of 1 or more. Leave blank for no limit.`;
+  if(p.quiet.on && (!p.quiet.start || !p.quiet.end || p.quiet.start===p.quiet.end)) return 'Quiet hours need a start and a different end time.';
+  return '';
+}
+function cpDiff(a, b){
+  const out = [];
+  const say = l => cpLimitText(l) || 'No limit';
+  const limits = c => c.neverLimited ? 'Never limited' : cpCategoryLimitsText(c);
+  b.categories.forEach(c=>{
+    const was = a.categories.find(x=>x.id===c.id);
+    if(!was){ out.push(`Added the ${c.name} category: ${limits(c)}`); return; }
+    if(!!was.neverLimited!==!!c.neverLimited) out.push(`${c.name}: ${c.neverLimited?'now never limited':'no longer never limited'}`);
+    if(was.name!==c.name) out.push(`Renamed ${was.name} to ${c.name}`);
+    if(was.definition!==c.definition) out.push(`${c.name} · Definition: ${was.definition||'None'} → ${c.definition||'None'}`);
+    CP_COLUMNS.forEach(ch=>{ if(say(was.limits[ch])!==say(c.limits[ch])) out.push(`${c.name} · ${CP_CHANNEL_LABELS[ch]}: ${say(was.limits[ch])} → ${say(c.limits[ch])}`); });
+  });
+  a.categories.filter(x=>!b.categories.some(c=>c.id===x.id)).forEach(x=>out.push(`Deleted the ${x.name} category: ${limits(x)}`));
+  if(say(a.combined)!==say(b.combined)) out.push(`Combined limit: ${say(a.combined)} → ${say(b.combined)}`);
+  if(cpQuietText(a.quiet)!==cpQuietText(b.quiet)) out.push(`Quiet hours: ${cpQuietText(a.quiet)} → ${cpQuietText(b.quiet)}`);
+  return out;
+}
+function cpSave(){
+  const e = issuerState.edit, c = cpEditTarget();
+  // A never-limited category keeps its numbers for later, but not bad ones.
+  if(c && c.neverLimited) CP_COLUMNS.forEach(ch=>CP_PERIODS.forEach(([p])=>{ if(!/^[1-9]\d*$/.test(String(c.limits[ch][p]))) c.limits[ch][p] = ''; }));
+  issuerState.error = cpValidate(e);
+  if(issuerState.error){ renderCpDrawer(); return; }
+  if(c){ c.name = c.name.trim(); c.definition = c.definition.trim(); }
+  cpCommit(e);
+}
+function cpCommit(next){
+  const i = ISSUERS.find(x=>x.id===issuerState.id);
+  const changes = cpDiff(cpPolicy(i.name), next);
+  if(changes.length){
+    const on = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    next.history.unshift({ by:'Ananya Iyer', on, changes });
+    i.modifiedOn = on;
+  }
+  COMM_POLICIES[i.name] = next;
+  closeSideDrawer();
+  renderIssuerView();
+  showToast(changes.length ? 'Communication Policy saved. It applies from the next message.' : 'Nothing changed.');
+}
+// Every table on this tab shares one shape: a bold name with a line under it, then values.
+const cpSection = (title, sub, action, cls, id, heads, rows)=>`
+    <div class="cp-section"><div><p class="card-title">${title}</p>${sub?`<p class="card-sub">${sub}</p>`:''}</div>${action}</div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="cp-grid ${cls}" id="${id}">
+      <thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}${cls?'':'<th class="cp-go"></th>'}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const cpFirstCell = (name, sub)=>`<td><b>${escIncentiveText(name)}</b>${sub?`<div class="f-hint">${escIncentiveText(sub)}</div>`:''}</td>`;
+function cpShowTab(view){ issuerState.policyView = view; renderIssuerView(); }
+function renderCommPolicyTab(i){
+  const usage = issuerState.policyView==='usage';
+  return `<div class="nlist-tabs">${[['policy','Policy'],['usage','Usage']].map(([v,l])=>`<div class="nlist-tab ${usage===(v==='usage')?'active':''}" onclick="cpShowTab('${v}')">${l}</div>`).join('')}</div>`
+    + (usage ? renderPolicyUsage(i) : renderPolicySettings(i));
+}
+function renderPolicySettings(i){
+  const p = cpPolicy(i.name);
+  const warnings = [...cpLimitWarnings('Combined limit', p.combined), ...p.categories.flatMap(cpCategoryWarnings)];
+  const act = (icon, label, onclick, blocked, tip)=>`<button type="button" class="cp-act" aria-label="${label}" ${blocked?'aria-disabled="true"':`onclick="${onclick}"`}>${ic(icon)}<span class="cp-tip">${blocked||tip||label.split(' ')[0]}</span></button>`;
+  const row = (target, name, sub, cells, del='')=>`<tr tabindex="0" aria-label="View ${escIncentiveText(name)}" onclick="cpOpenEdit('${target}',true)" onkeydown="if(event.key==='Enter'&&event.target===this)cpOpenEdit('${target}',true)">${cpFirstCell(name,sub)}${cells}
+    <td class="cp-go" onclick="event.stopPropagation()"><div class="cp-actions">${act('pencil', `Edit ${escIncentiveText(name)}`, `cpOpenEdit('${target}')`)}${del}</div></td></tr>`;
+  const templates = c=>{
+    const n = cpTemplatesUsing(i.name, c.id);
+    return n ? `<td class="cp-go" onclick="event.stopPropagation()"><div class="cp-actions" style="align-items:center;">${n}${act('external', `View ${escIncentiveText(c.name)} templates`, `openCategoryTemplates('${c.id}')`, '', 'View templates')}</div></td>` : `<td>0</td>`;
+  };
+  const del = c=>act('trash', `Delete ${escIncentiveText(c.name)}`, `cpDeleteCategory('${c.id}')`, cpDeleteBlockedReason(p, i.name, c));
+  const none = '<span class="cp-none">No limit</span>';
+  return `
+    ${cpWarningsHtml(warnings)}
+    ${cpSection('Global Configs', 'These apply to every message from batch and event-based nudges, except never limited categories.', '', '', 'cpShared', ['Setting','Value'],
+      row('shared','Combined limit','The most a customer can receive across every category and channel.',`<td>${cpLimitText(p.combined)||none}</td>`)
+      + row('shared','Quiet hours','Messages due in these hours wait until they end.',`<td>${cpQuietText(p.quiet)}</td>`))}
+    ${cpSection('Template Categories', 'Each template follows the limits of its category. Templates with no category are not limited.', `<button class="btn secondary small" onclick="cpOpenEdit('new')">+ Add Category</button>`, '', 'cpCategories', ['Template Category','All Channels','Channel Limits','Templates'],
+      p.categories.map(c=>row(c.id, c.name, c.definition, (cpIsNeverLimited(c) ? `<td colspan="2"><span class="badge success">Never limited</span></td>`
+        : `<td>${cpLimitText(c.limits.ALL)||none}</td><td>${cpChannelLimits(c).map(x=>`<div>${x}</div>`).join('')||'<span class="cp-none">—</span>'}</td>`) + templates(c), del(c))).join(''))}
+    ${cpSection('Change History', '', '', 'cp-static', 'cpHistory', ['Changed By','Changes'],
+      p.history.map(h=>`<tr>${cpFirstCell(h.by,h.on)}<td>${h.changes.map(c=>`<div>${escIncentiveText(c)}</div>`).join('')}</td></tr>`).join('')
+        || '<tr><td colspan="2" class="cp-none">No changes yet. This issuer is on the default policy.</td></tr>')}`;
+}
+
+/* =========================================================================
    COMMS. TEMPLATES — verified against communication-template's real
    list/create/view (channel tabs, Issuer→Account→Name progressive reveal,
    per-channel Configure modal, default variable list).
@@ -9867,7 +10452,7 @@ function renderAbViewPage(){
 const CHANNEL_TABS = [{v:'SMS',l:'SMS'},{v:'EMAIL',l:'Email'},{v:'RCS',l:'RCS'},{v:'WHATSAPP',l:'WhatsApp'}];
 const CHANNEL_CONFIG_LABELS = {SMS:'SMS', EMAIL:'E-mail', RCS:'RCS', WHATSAPP:'WhatsApp'};
 const VENDOR_OPTIONS = {'IndusInd Bank (IBL)':'Karix', 'Yes Bank':'Gupshup'};
-// All 40, from communication-template/constants.js's own templateVariables.
+// The first 40 are from communication-template/constants.js's own templateVariables.
 // The list here used to be a 17-entry subset, so two thirds of the real
 // variables could not be inserted into a template at all.
 const TEMPLATE_VARIABLES = [
@@ -9877,7 +10462,10 @@ const TEMPLATE_VARIABLES = [
   'shortUrl','milestoneThresholdValue','milestoneCurrentValue','milestoneRemainingValue',
   'milestoneCurrentPercentage','milestoneRemainingPercentage','benefitName','benefitStartDate','benefitEndDate',
   'benefitSubPlanStart','benefitSubPlanEnd','benefitOutcomeValue','last-financial-quarter',
-  'current-financial-quarter','next-financial-quarter','current-month','next-month','last-month','current-date'];
+  'current-financial-quarter','next-financial-quarter','current-month','next-month','last-month','current-date',
+  // Reward variables added by the offer and reward PRD (FR-10).
+  'pointsExpiring','pointsExpired','pointsAvailable','pointsRedeemed','currencyName','expiryDate','lastRedemptionDate',
+  'merchantName','txnRef','postingDate'];
 
 // whatsappTemplateType + mediaConfig, verbatim from the same constants file.
 // In the real app the format itself is a vendor-driven field delivered with
@@ -9892,47 +10480,370 @@ const WHATSAPP_MEDIA_CONFIG = {
 };
 
 const COMMS_TEMPLATES = [
-  { id:'CT-3301', name:'EMI Conversion SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'22 Jul 2026, 10:12', message:'Hi ${customerFirstName}, convert your recent purchase to EMI in just 2 taps: ${shortUrl}' },
-  { id:'CT-3288', name:'Festive Offer Email', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'18 Jul 2026, 15:40', body:'<h2>Hi ${customerFirstName}</h2><p>Your festive EMI offer is here.</p>' },
-  { id:'CT-3270', name:'Activation Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Onb', createdOn:'10 Jul 2026, 09:05', message:'Hi ${customerFirstName}, activate your card now: ${shortUrl}' },
+  { id:'CT-3301', messageCategory:'PROMOTIONAL', dltCategory:'Promotional', name:'EMI Conversion SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'22 Jul 2026, 10:12', message:'Hi ${customerFirstName}, convert your recent purchase to EMI in just 2 taps: ${shortUrl}' },
+  { id:'CT-3288', messageCategory:'PROMOTIONAL', name:'Festive Offer Email', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'18 Jul 2026, 15:40', body:'<h2>Hi ${customerFirstName}</h2><p>Your festive EMI offer is here.</p>' },
+  { id:'CT-3270', messageCategory:'ENGAGEMENT', name:'Activation Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Onb', createdOn:'10 Jul 2026, 09:05', message:'Hi ${customerFirstName}, activate your card now: ${shortUrl}' },
+  // No category on purpose: shows how an older template is read.
   { id:'CT-3255', name:'OS-to-EMI RCS Push', channelType:'RCS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'02 Jul 2026, 12:00', message:'Convert your outstanding balance to easy EMIs, ${customerFirstName}.' },
   // Added while stress-testing the Drip builder as a real campaign
   // manager (2026-09-16) — IBL had zero WhatsApp templates, which
   // blocked building the Auth-Txn-to-EMI campaign the way the actual
   // Master PRD describes it (WhatsApp-first, per the IndusInd PWA
   // screens). A real data-completeness gap, not a builder bug.
-  { id:'CT-3310', name:'Auth-to-EMI Consent WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:00', message:'Hi ${customerFirstName}, you have an eligible transaction — convert to EMI in 2 taps: ${shortUrl}' },
-  { id:'CT-3311', name:'Auth-to-EMI Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:05', message:'Still deciding? Your EMI conversion offer is open for a limited time: ${shortUrl}' },
-  { id:'CT-3312', name:'EMI Outcome Notification WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:10', message:'Update on your EMI request: ${emiStatus}. Check Manage EMIs for details.' },
-  { id:'CT-3313', name:'Card Activation WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:15', message:'Hi ${customerFirstName}, activate your new card and set your PIN: ${shortUrl}' },
-  { id:'CT-3314', name:'PIN Setup Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:20', message:'You\'re almost there — finish setting your PIN to start using your card: ${shortUrl}' },
+  { id:'CT-3310', messageCategory:'PROMOTIONAL', name:'Auth-to-EMI Consent WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:00', message:'Hi ${customerFirstName}, you have an eligible transaction — convert to EMI in 2 taps: ${shortUrl}' },
+  { id:'CT-3311', messageCategory:'PROMOTIONAL', name:'Auth-to-EMI Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:05', message:'Still deciding? Your EMI conversion offer is open for a limited time: ${shortUrl}' },
+  { id:'CT-3312', messageCategory:'SERVICE', name:'EMI Outcome Notification WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:10', message:'Update on your EMI request: ${emiStatus}. Check Manage EMIs for details.' },
+  { id:'CT-3313', messageCategory:'ENGAGEMENT', name:'Card Activation WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:15', message:'Hi ${customerFirstName}, activate your new card and set your PIN: ${shortUrl}' },
+  { id:'CT-3320', messageCategory:'SERVICE', dltCategory:'Service', name:'Bill Due SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:00', message:'Hi ${customerFirstName}, your card bill is due on ${cardStatementDueDate}.' },
+  { id:'CT-3321', messageCategory:'SERVICE', dltCategory:'Promotional', name:'Limit Increase SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:10', message:'Hi ${customerFirstName}, you are eligible for a higher limit: ${shortUrl}' },
+  { id:'CT-3322', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'Offer Expiry Reminder SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:20', message:'Still deciding? Your offer ends soon: ${shortUrl}' },
+  { id:'CT-3340', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — Welcome Benefit credited (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Welcome Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank' },
+  { id:'CT-3341', messageCategory:'ENGAGEMENT', name:'AU — Welcome Benefit credited (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', body:'<p>Dear ${firstName}, ${outcomeValue} Reward Points for Welcome Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank</p>' },
+  { id:'CT-3342', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — Birthday Benefit credited (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Birthday Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank' },
+  { id:'CT-3343', messageCategory:'ENGAGEMENT', name:'AU — Birthday Benefit credited (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', body:'<p>Dear ${firstName}, ${outcomeValue} Reward Points for Birthday Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank</p>' },
+  { id:'CT-3344', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — Anniversary Benefit credited (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Anniversary Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank' },
+  { id:'CT-3345', messageCategory:'ENGAGEMENT', name:'AU — Anniversary Benefit credited (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', body:'<p>Dear ${firstName}, ${outcomeValue} Reward Points for Anniversary Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank</p>' },
+  { id:'CT-3346', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — Milestone Benefit credited (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', message:'Dear ${firstName}, ${outcomeValue} Reward Points for Milestone Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank' },
+  { id:'CT-3347', messageCategory:'ENGAGEMENT', name:'AU — Milestone Benefit credited (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', body:'<p>Dear ${firstName}, ${outcomeValue} Reward Points for Milestone Benefit are credited and available for redemption. Redeem on the AU Bank app or net banking. Queries: 1800 1200 1500. - AU Bank</p>' },
+  { id:'CT-3333', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — points expiring (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:20', message:'Dear ${firstName}, your Reward Points are expiring soon. Redeem on the AU Bank app. - AU Bank' },
+  { id:'CT-3334', messageCategory:'ENGAGEMENT', name:'AU — points expiring (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:20', body:'<p>Dear ${firstName}, your Reward Points are expiring soon.</p>' },
+  { id:'CT-3332', messageCategory:'SERVICE', dltCategory:'Service', name:'AU — TWID redemption (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:10', message:'You have redeemed ${pointsRedeemed} Reward Points on ${merchantName}.' },
+  { id:'CT-3314', messageCategory:'ENGAGEMENT', name:'PIN Setup Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:20', message:'You\'re almost there — finish setting your PIN to start using your card: ${shortUrl}' },
 ];
-let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'' };
+/* =========================================================================
+   THE MESSAGE RECORD — Communication-Policy-PRD.md 6.6.
+
+   One entry per message attempt. The limit check, the estimator, analytics,
+   the customer view and the Usage view all count from these entries, so none
+   of them can disagree. No screen keeps a count of its own.
+
+   The sample entries are simulated: a month of sends from the real sample
+   nudges, each checked against the policy as it goes, so nothing here could
+   not have happened.
+   ========================================================================= */
+// Late evening, so the sample includes messages waiting for quiet hours to end.
+const CP_NOW = new Date(2026,11,2,22,30).getTime();
+const CP_HOUR = 3600e3, CP_DAY = 24*CP_HOUR;
+
+// Templates for the sample nudges that named only their channels.
+[['ND-90001',{SMS:'CT-3333',EMAIL:'CT-3334'}],['ND-90037',{SMS:'CT-3333',EMAIL:'CT-3334'}],['ND-90029',{SMS:'CT-3333'}],
+ ['ND-90038',{SMS:'CT-3301'}],['ND-90021',{SMS:'CT-3301',EMAIL:'CT-3288'}],['EV-41104',{SMS:'CT-3322'}],['EV-41105',{SMS:'CT-3322'}]
+].forEach(([id,byChannel])=>{
+  const configured = {};
+  Object.entries(byChannel).forEach(([ch,tid])=>{ const t = COMMS_TEMPLATES.find(x=>x.id===tid); configured[ch] = { account:t.accountName, templateId:tid, templateName:t.name, tracking:false, utmParams:[], retry:null }; });
+  NUDGES.find(n=>n.id===id).commBlocks = [{ name:'Send', sendDate:'', sendTime:'10:00', configured }];
+});
+
+function cpWindowStart(period, at){
+  if(period==='day'){ const d = new Date(at); d.setHours(0,0,0,0); return d.getTime(); }
+  return at - 7*CP_DAY;
+}
+// Every rule that would stop this message at this moment, with the delivered
+// messages that used it up. Empty means it can go. `entries` is one account's.
+function cpBlockingRules(policy, cat, channel, entries, at){
+  if(cpIsNeverLimited(cat)) return [];
+  const delivered = entries.filter(e=>e.outcome==='Delivered' && e.at<=at);
+  const rules = [[cat,'ALL',cat.limits.ALL],[cat,channel,cat.limits[channel]],[null,'ALL',policy.combined]];
+  return rules.flatMap(([c,ch,l])=>CP_PERIODS.flatMap(([p,words])=>{
+    const limit = +l[p];
+    if(!limit) return [];
+    const from = cpWindowStart(p, at);
+    const counted = delivered.filter(e=>(p==='day' ? e.at>=from : e.at>from) && (!c || e.catId===c.id) && (ch==='ALL' || e.channel===ch));
+    return counted.length>=limit ? [{ catId:c?c.id:null, channel:ch, period:p, limit, words, counted, until:cpAvailableAgain(p, limit, counted, at) }] : [];
+  }));
+}
+// When a reached limit lets the next message through: the next day, or when
+// enough of the counted messages are more than 7 days old.
+function cpAvailableAgain(period, limit, counted, at){
+  if(period==='week') return counted[counted.length-limit].at + 7*CP_DAY;
+  const d = new Date(at); d.setHours(24,0,0,0); return d.getTime();
+}
+function cpDate(ts, withTime){
+  const d = new Date(ts), day = `${d.getDate()} ${d.toLocaleString('en-GB',{month:'short'}).slice(0,3)}`;
+  return withTime ? `${day}, ${cpTime(`${d.getHours()}:${d.getMinutes()}`)}` : day;
+}
+function cpAvailableText(rule){
+  if(rule.period==='week') return `Available again on ${cpDate(rule.until, true)}`;
+  return rule.until===cpAvailableAgain('day',0,[],CP_NOW) ? 'Available again tomorrow' : `Available again on ${cpDate(rule.until)}`;
+}
+// A message can break several limits at once. The one that frees up last is
+// the one that decides when the customer can receive again, so it is named.
+function cpMainRule(rules){ return rules.reduce((a,b)=>b.until>a.until ? b : a); }
+// "1 Promotional SMS message a week", or "6 messages a week, across all categories".
+function cpRuleText(policy, rule){
+  const c = policy.categories.find(x=>x.id===rule.catId);
+  const kind = [c ? escIncentiveText(c.name) : '', rule.channel==='ALL' ? '' : CP_CHANNEL_LABELS[rule.channel], rule.limit===1 ? 'message' : 'messages'].filter(Boolean).join(' ');
+  return `${rule.limit} ${kind} ${rule.words}${rule.catId===null ? ', across all categories' : ''}`;
+}
+function cpQuietEnd(policy, cat, at){
+  if(cpIsNeverLimited(cat) || !policy.quiet.on) return null;
+  const d = new Date(at), mins = d.getHours()*60+d.getMinutes();
+  const [s,e] = [policy.quiet.start,policy.quiet.end].map(t=>{ const [h,m]=t.split(':').map(Number); return h*60+m; });
+  if(!(s<e ? mins>=s && mins<e : mins>=s || mins<e)) return null;
+  const end = new Date(at); end.setHours(Math.floor(e/60), e%60, 0, 0);
+  if(end.getTime()<=at) end.setDate(end.getDate()+1);
+  return end.getTime();
+}
+
+// [nudge, chance a given account gets it on a given day, hour it goes out].
+// No hour means an event nudge, which can fire at any time.
+const CP_SAMPLE_SENDERS = [
+  ['ND-90005',.05,10],['ND-90038',.11,11],['ND-90021',.07,12],['EV-41104',.05],['EV-41105',.04],
+  ['ND-90001',.05,10],['ND-90037',.04,10],['ND-90029',.03,12],['EV-41120',.03],['EV-41121',.02],['EV-41122',.02],['EV-41123',.05],['EV-41109',.03],
+];
+const CP_SAMPLE_ACCOUNTS = 500;
+let cpRecordCache = null;
+// Map of issuer -> [{account, entries}], built once on first use.
+function cpMessageRecord(){
+  if(cpRecordCache) return cpRecordCache;
+  let seed = 20261202;
+  const rand = ()=>{ seed = (seed+0x6D2B79F5)|0; let t = Math.imul(seed^(seed>>>15),1|seed); t = (t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+  cpRecordCache = {};
+  ISSUERS.forEach((issuer,ii)=>{
+    const policy = cpPolicy(issuer.name);
+    const senders = CP_SAMPLE_SENDERS.map(([id,chance,hour])=>({ n:NUDGES.find(x=>x.id===id), chance, hour })).filter(x=>x.n && x.n.issuer===issuer.name);
+    cpRecordCache[issuer.name] = Array.from({length:CP_SAMPLE_ACCOUNTS},(_,ai)=>{
+      const reach = .3 + rand()*1.6; // some customers qualify for far more than others
+      const tries = [];
+      for(let day=30; day>=0; day--) senders.forEach(({n,chance,hour})=>{
+        if(rand() > chance*reach) return;
+        const d = new Date(CP_NOW - day*CP_DAY);
+        d.setHours(hour===undefined ? Math.floor(rand()*24) : hour, Math.floor(rand()*60), 0, 0);
+        cpNudgeTemplates(n).filter(x=>!x.fallback).forEach(({t})=>tries.push({ nudgeId:n.id, nudgeName:n.name, t, due:d.getTime() }));
+      });
+      const queue = tries.map(x=>{
+        const cat = cpTemplateCategory(x.t).cat, heldUntil = cpQuietEnd(policy, cat, x.due);
+        return {...x, cat, heldUntil, at: heldUntil || x.due };
+      }).filter(x=>x.due<=CP_NOW).sort((a,b)=>a.at-b.at);
+      const entries = [];
+      queue.forEach(x=>{
+        const e = { nudgeId:x.nudgeId, nudgeName:x.nudgeName, templateId:x.t.id, catId:x.cat.id, channel:x.t.channelType, due:x.due, at:x.at, held:!!x.heldUntil };
+        if(x.at>CP_NOW) e.outcome = 'Held for quiet hours';
+        else {
+          const rules = cpBlockingRules(policy, x.cat, e.channel, entries, x.at);
+          if(rules.length){ e.outcome = e.held ? 'Limit reached after quiet hours' : 'Limit reached'; e.rules = rules; }
+          else e.outcome = rand()<.95 ? 'Delivered' : 'Failed';
+        }
+        entries.push(e);
+      });
+      return { account:`ACC-${(ii+1)*100000+ai*37+214}`, entries };
+    });
+  });
+  return cpRecordCache;
+}
+
+/* ---- "Limit used by" ---- */
+// Which nudges' delivered messages used up the limits in question, as shares.
+function cpUsedBy(messages){
+  const by = new Map();
+  messages.forEach(m=>{ const x = by.get(m.nudgeId) || { id:m.nudgeId, name:m.nudgeName, count:0 }; x.count++; by.set(m.nudgeId, x); });
+  return [...by.values()].sort((a,b)=>b.count-a.count).map(x=>({...x, share:Math.round(x.count/messages.length*100)}));
+}
+// A new tab, because these links also sit inside a wizard with unsaved work.
+function cpNudgeLink(id, name){
+  return NUDGES.some(n=>n.id===id) ? `<a class="cp-link" href="?page=nudges-view&nudge=${id}" target="_blank" rel="noopener">${escIncentiveText(name)}</a>` : escIncentiveText(name);
+}
+function cpUsedByHtml(list){
+  if(!list.length) return '';
+  return `<div class="cp-used"><div class="cp-used-title">Limit used by</div>${list.map(x=>`<div class="cp-used-row"><span>${cpNudgeLink(x.id,x.name)}</span><b>${x.share||'<1'}%</b></div>`).join('')}</div>`;
+}
+
+/* ---- Communication Policy → Usage ---- */
+// The last 7 days of the record, counted at the same volumes as nudge
+// analytics: each nudge's sample messages stand for what its page says was sent.
+function cpPolicyUsage(issuer){
+  const stops = {}, usage = {};
+  cpMessageRecord()[issuer].flatMap(a=>a.entries).filter(e=>e.outcome!=='Held for quiet hours' && e.at>CP_NOW-7*CP_DAY).forEach(e=>{
+    const d = NUDGES.find(n=>n.id===e.nudgeId), c = (stops[d.id] = stops[d.id] || cpNudgeStops(d))[e.channel];
+    const u = usage[e.catId] = usage[e.catId] || { sent:0, stopped:0 };
+    u[e.rules ? 'stopped' : 'sent'] += c.sent ? (mockAnalyticsChannelData(d.id, e.channel).values.Sent/60) / (c.sent/31) : 1;
+  });
+  return usage;
+}
+function renderPolicyUsage(i){
+  const usage = cpPolicyUsage(i.name), n = x=>Math.round(x||0).toLocaleString('en-IN');
+  return cpSection('Last 7 Days', 'Messages sent, and messages not sent because the customer had reached a limit.', '', 'cp-static', 'cpUsage', ['Template Category','Messages Sent','Stopped by Limits'],
+    cpPolicy(i.name).categories.map(c=>{ const u = usage[c.id] || {};
+      return `<tr>${cpFirstCell(c.name)}<td>${n(u.sent)}</td><td>${cpIsNeverLimited(c) ? '<span class="badge success">Never limited</span>' : n(u.stopped)}</td></tr>`; }).join(''));
+}
+
+/* ---- nudge analytics ---- */
+// Per channel: how many of a nudge's messages were sent, stopped by a limit,
+// or are waiting for quiet hours, in the message record.
+function cpNudgeStops(d){
+  const channels = {};
+  (cpMessageRecord()[d.issuer]||[]).forEach(a=>a.entries.filter(e=>e.nudgeId===d.id).forEach(e=>{
+    const ch = channels[e.channel] = channels[e.channel] || { sent:0, limit:0, held:0 };
+    ch[e.rules ? 'limit' : e.outcome==='Held for quiet hours' ? 'held' : 'sent']++;
+  }));
+  return channels;
+}
+// The record is a sample of accounts and the analytics page shows full
+// volumes, so the sample's share is applied to what the page says was sent.
+// Per day, so every date range is a sum of the same days. Held is a count as
+// of now, so it belongs to the last day.
+function cpStopsDaily(d, ch){
+  const c = cpChannelNeverLimited(d, ch) ? null : cpNudgeStops(d)[ch], total = mockAnalyticsChannelData(d.id, ch).values.Sent;
+  return mockChannelDailySeries(d.id, ch).map((x,i,all)=>({ date:x.date,
+    limit:c && c.sent ? Math.round(x.values.Sent*c.limit/c.sent) : 0,
+    held:c && c.sent && i===all.length-1 ? Math.round(total*c.held/c.sent) : 0 }));
+}
+function cpChannelNeverLimited(d, ch){
+  const t = cpNudgeTemplates(d).filter(x=>x.t.channelType===ch);
+  return t.length>0 && t.every(x=>cpIsNeverLimited(cpTemplateCategory(x.t).cat));
+}
+// The statuses a channel card adds to its existing ones.
+function cpChannelStatuses(d, ch, range){
+  if(cpChannelNeverLimited(d, ch)) return [];
+  const rows = cpStopsDaily(d, ch).filter(x=>!range || (x.date>=range.from && x.date<=range.to));
+  const sum = k=>rows.reduce((n,x)=>n+x[k],0);
+  return [['Limit reached',sum('limit')], ...(sum('held') ? [['Held for quiet hours',sum('held')]] : [])];
+}
+
+/* ---- estimator: Limit Filter ---- */
+// Accounts that would receive nothing on this channel if the nudge went now,
+// because every template it sends there is blocked. Returns null when the
+// step does not apply: nothing sent on the channel, or a never-limited one.
+function cpLimitFilter(d, channel, accounts){
+  const templates = cpNudgeTemplates(d).filter(x=>!x.fallback && x.t.channelType===channel).map(x=>cpTemplateCategory(x.t));
+  if(!templates.length || templates.some(r=>cpIsNeverLimited(r.cat))) return null;
+  const sample = cpMessageRecord()[d.issuer] || [];
+  const used = new Set(); let blocked = 0;
+  sample.forEach(({entries})=>{
+    const rules = templates.map(r=>cpBlockingRules(r.policy, r.cat, channel, entries, CP_NOW));
+    if(!rules.every(x=>x.length)) return;
+    blocked++;
+    rules.flat().forEach(r=>r.counted.forEach(m=>used.add(m)));
+  });
+  return { count: sample.length ? Math.round(accounts*blocked/sample.length) : 0, usedBy: cpUsedBy([...used]) };
+}
+// The estimate with limits applied, over only the channels this nudge uses.
+function cpEstimateWithLimits(d){
+  const channels = [...new Set(cpNudgeTemplates(d).filter(x=>!x.fallback).map(x=>x.t.channelType))].map(ch=>{
+    const before = d.estimateData.channels[ch].final, limit = cpLimitFilter(d, ch, before);
+    return { ch, limit, final: before-(limit?limit.count:0) };
+  });
+  return { channels, final:channels.reduce((s,c)=>s+c.final,0), limited:channels.reduce((s,c)=>s+(c.limit?c.limit.count:0),0) };
+}
+function cpEstimateSection(d){
+  return cpNudgeTemplates(d).length ? [{ title:'User Base Estimate', html:estimatePill(true) }] : [];
+}
+
+/* =========================================================================
+   CUSTOMERS → External Communications — Communication-Policy-PRD.md 6.8.
+   Customers, then one account, then every message attempt to that account.
+   ========================================================================= */
+const CUST_PAGE = 10;
+const CUST_OUTCOMES = { 'Delivered':'success', 'Failed':'error', 'Limit reached':'warning', 'Held for quiet hours':'info', 'Limit reached after quiet hours':'warning' };
+let custState = { search:'', issuer:'', page:1, account:null, days:30, tab:'', status:'', category:'', commsPage:1 };
+let custCache = null;
+function custAll(){
+  if(custCache) return custCache;
+  const first = ['Aarav','Diya','Kabir','Meera','Rohan','Sana','Vikram','Nisha','Arjun','Priya','Farhan','Leela','Dev','Ananya','Imran','Kavya','Nikhil','Tara','Yash'];
+  const last = ['Sharma','Iyer','Khan','Patel','Reddy','Das','Nair','Mehta','Singh','Bose','Kulkarni','Shetty','Gupta'];
+  custCache = ISSUERS.flatMap((issuer,ii)=>cpMessageRecord()[issuer.name].map((a,n)=>({ ...a, issuer:issuer.name,
+    name:`${first[(n*7+ii*3)%first.length]} ${last[(n*5+ii)%last.length]}`, customerId:`CUST-${(ii+1)*10000+n*3+21}` })));
+  return custCache;
+}
+function custFilter(k, v){ custState[k] = v; custState.page = 1; renderCustomersList(); if(k==='search'){ const el = document.getElementById('custSearch'); el.focus(); el.setSelectionRange(v.length, v.length); } }
+function custGoto(p){ custState.page = p; renderCustomersList(); }
+function renderCustomersList(){
+  const { search, issuer, page } = custState, q = search.trim().toLowerCase();
+  document.getElementById('custFilters').innerHTML = `
+    <select aria-label="Issuer" onchange="custFilter('issuer',this.value)"><option value="">Issuer</option>${ISSUERS.map(i=>`<option ${issuer===i.name?'selected':''}>${i.name}</option>`).join('')}</select>
+    <input type="text" id="custSearch" placeholder="Search by name, customer ID or account number" value="${escIncentiveText(search)}" oninput="custFilter('search',this.value)">`;
+  const list = custAll().filter(c=>(!issuer || c.issuer===issuer) && (!q || [c.name,c.customerId,c.account].some(x=>x.toLowerCase().includes(q))));
+  document.getElementById('custListBody').innerHTML = list.slice((page-1)*CUST_PAGE, page*CUST_PAGE).map(c=>`
+    <tr tabindex="0" onclick="openCustomer('${c.account}')" onkeydown="if(event.key==='Enter')openCustomer('${c.account}')"><td><b>${c.name}</b></td><td class="mono">${c.customerId}</td><td class="mono">${c.account}</td><td>${c.issuer}</td></tr>`).join('')
+    || `<tr><td colspan="4"><div class="placeholder">No records found</div></td></tr>`;
+  document.getElementById('custListPagination').innerHTML = paginationHtml(page, Math.ceil(list.length/CUST_PAGE), 'custGoto');
+}
+function openCustomer(account){
+  Object.assign(custState, { account, days:30 });
+  switchPage('customers-view'); renderCustomer();
+}
+function custCurrent(){ return custAll().find(c=>c.account===custState.account); }
+function custEntries(c){ return c.entries.filter(e=>e.due > CP_NOW - custState.days*CP_DAY); }
+function renderCustomer(){
+  const c = custCurrent(), entries = custEntries(c);
+  const channels = CP_CHANNELS.filter(ch=>entries.some(e=>e.channel===ch));
+  document.getElementById('custViewRoot').innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / ${c.name}</div>
+    <h1 class="page-title" style="margin-bottom:16px;">Account Details</h1>
+    <div class="card">${[['Customer Name',c.name],['Customer ID',c.customerId],['Account Number',c.account],['Issuer',c.issuer]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><p class="card-title" style="margin:0;">External Communications</p>
+        <select class="f-input" style="width:auto;" aria-label="Period" onchange="custState.days=+this.value;renderCustomer()">${[7,30].map(d=>`<option value="${d}" ${custState.days===d?'selected':''}>Last ${d} days</option>`).join('')}</select></div>
+      ${channels.length ? `<div class="kpi-grid">${channels.map(ch=>`<div class="kpi-card"><div class="kpi-label">${CP_CHANNEL_LABELS[ch]} Delivered</div><div class="kpi-value">${entries.filter(e=>e.channel===ch && e.outcome==='Delivered').length}</div></div>`).join('')}</div>
+        <button class="btn secondary" onclick="openCustomerComms()">View External Communications</button>` : `<div class="placeholder">No external communications in the last ${custState.days} days</div>`}
+    </div>`;
+}
+function openCustomerComms(){
+  const entries = custEntries(custCurrent());
+  Object.assign(custState, { tab:CHANNEL_TABS.find(t=>entries.some(e=>e.channel===t.v)).v, status:'', category:'', commsPage:1 });
+  switchPage('customers-comms'); renderCustomerComms();
+}
+function custCommsSet(k, v){ Object.assign(custState, { commsPage:1, [k]:v }); renderCustomerComms(); }
+function custCommsGoto(p){ custCommsSet('commsPage', p); }
+function custOutcomeNote(policy, e){
+  if(e.rules){ const rule = cpMainRule(e.rules); return `Limit: ${cpRuleText(policy, rule)}<br>${cpAvailableText(rule)}`; }
+  if(e.outcome==='Held for quiet hours') return `Quiet hours end on ${cpDate(e.at, true)}`;
+  return e.held && e.outcome==='Delivered' ? 'Sent after quiet hours' : '';
+}
+function renderCustomerComms(){
+  const c = custCurrent(), policy = cpPolicy(c.issuer), all = custEntries(c), { tab, status, category, commsPage:page } = custState;
+  const list = all.filter(e=>e.channel===tab && (!status || e.outcome===status) && (!category || e.catId===category)).sort((a,b)=>b.due-a.due);
+  const row = e=>{
+    const t = COMMS_TEMPLATES.find(x=>x.id===e.templateId), cat = policy.categories.find(x=>x.id===e.catId), note = custOutcomeNote(policy, e);
+    return `<tr><td>${cpNudgeLink(e.nudgeId, e.nudgeName)}</td><td class="mono">${e.nudgeId}</td><td>${escIncentiveText(t?t.name:e.templateId)}</td>
+      <td>${cat ? `<span class="badge ${cpIsNeverLimited(cat)?'success':'info'}">${escIncentiveText(cat.name)}</span>` : '<span class="badge warning">Not set</span>'}</td>
+      <td>${cpDate(e.due, true)}</td><td><span class="badge ${CUST_OUTCOMES[e.outcome]}">${e.outcome}</span>${note?`<div class="f-hint">${note}</div>`:''}</td></tr>`;
+  };
+  document.getElementById('custCommsRoot').innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / <span style="cursor:pointer;" onclick="switchPage('customers-view');renderCustomer()">${c.name}</span> / External Communications</div>
+    <h1 class="page-title" style="margin-bottom:4px;">External Communications</h1>
+    <p class="card-sub" style="margin:0 0 16px;">${c.name} · ${c.account} · Last ${custState.days} days</p>
+    <div class="nlist-tabs">${CHANNEL_TABS.filter(t=>all.some(e=>e.channel===t.v)).map(t=>`<div class="nlist-tab ${tab===t.v?'active':''}" onclick="custCommsSet('tab','${t.v}')">${t.l}</div>`).join('')}</div>
+    <div class="filters">
+      <select aria-label="Delivery Status" onchange="custCommsSet('status',this.value)"><option value="">Delivery Status</option>${Object.keys(CUST_OUTCOMES).map(o=>`<option ${status===o?'selected':''}>${o}</option>`).join('')}</select>
+      <select aria-label="Template Category" onchange="custCommsSet('category',this.value)"><option value="">Template Category</option>${policy.categories.map(x=>`<option value="${x.id}" ${category===x.id?'selected':''}>${escIncentiveText(x.name)}</option>`).join('')}</select>
+      ${status||category ? `<button class="btn secondary small" onclick="custState.status='';custCommsSet('category','')">Clear Filters</button>` : ''}
+    </div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="cp-comms"><thead><tr><th style="width:23%">Nudge Name</th><th>Nudge ID</th><th style="width:17%">Template</th><th>Template Category</th><th>Trigger Date & Time</th><th style="width:25%">Delivery Status</th></tr></thead>
+      <tbody>${list.slice((page-1)*CUST_PAGE, page*CUST_PAGE).map(row).join('') || `<tr><td colspan="6"><div class="placeholder">No records found</div></td></tr>`}</tbody></table></div>
+    <div class="pagination">${paginationHtml(page, Math.ceil(list.length/CUST_PAGE), 'custCommsGoto')}</div>`;
+}
+
+let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'', category:'' };
 function commsFilterChange(k,v){ commsState[k]=v; renderCommsList(); }
 function commsSwitchTab(v){ commsState.tab=v; renderCommsList(); }
 function renderCommsList(){
   document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${commsState.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
   const filtersDisabled = !!commsState.namePrefix;
-  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account);
+  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account||commsState.category);
   const issuers = [...new Set(COMMS_TEMPLATES.map(t=>t.partnerName))];
   const vendors = [...new Set(COMMS_TEMPLATES.map(t=>t.vendorName))];
   const accounts = [...new Set(COMMS_TEMPLATES.map(t=>t.accountName))];
+  // Categories belong to an issuer, so the filter lists that issuer's when one is picked.
+  const categories = [...new Set(ISSUERS.filter(i=>!commsState.issuer||i.name===commsState.issuer).flatMap(i=>cpPolicy(i.name).categories.map(c=>c.name)))];
   document.getElementById('commsFilters').innerHTML = `
-    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('issuer',this.value)"><option value="">Issuer</option>${issuers.map(i=>`<option ${commsState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
+    <select ${filtersDisabled?'disabled':''} onchange="commsState.category='';commsFilterChange('issuer',this.value)"><option value="">Issuer</option>${issuers.map(i=>`<option ${commsState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('vendor',this.value)"><option value="">Vendor</option>${vendors.map(v=>`<option ${commsState.vendor===v?'selected':''}>${v}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('account',this.value)"><option value="">Account Name</option>${accounts.map(a=>`<option ${commsState.account===a?'selected':''}>${a}</option>`).join('')}</select>
+    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${escIncentiveText(c)}" ${commsState.category===c?'selected':''}>${escIncentiveText(c)}</option>`).join('')}<option value="__unset" ${commsState.category==='__unset'?'selected':''}>Not set</option></select>
     <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${commsState.namePrefix}" oninput="commsFilterChange('namePrefix',this.value)">
-    ${(commsState.namePrefix||commsState.issuer||commsState.vendor||commsState.account) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:''};renderCommsList();">Clear Filters</button>` : ''}`;
+    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:'',category:''};renderCommsList();">Clear Filters</button>` : ''}`;
 
   const list = COMMS_TEMPLATES.filter(t=> t.channelType===commsState.tab
     && (!commsState.namePrefix || t.name.toLowerCase().includes(commsState.namePrefix.toLowerCase()))
     && (!commsState.issuer || t.partnerName===commsState.issuer)
     && (!commsState.vendor || t.vendorName===commsState.vendor)
-    && (!commsState.account || t.accountName===commsState.account));
+    && (!commsState.account || t.accountName===commsState.account)
+    && (!commsState.category || (commsState.category==='__unset' ? cpTemplateCategory(t).unset : !cpTemplateCategory(t).unset && cpTemplateCategory(t).cat.name===commsState.category)));
   document.getElementById('commsListCount').textContent = `${list.length} template${list.length===1?'':'s'}`;
   document.getElementById('commsListBody').innerHTML = list.map(t=>`
     <tr onclick="openCommsView('${t.id}')">
-      <td><b>${t.name}</b></td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
+      <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
           <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
@@ -9942,7 +10853,7 @@ function renderCommsList(){
           </div>
         </div>
       </td>
-    </tr>`).join('') || `<tr><td colspan="7"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="8"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
 }
 
 let cwiz = null;
@@ -9956,6 +10867,28 @@ function openCommsEdit(id){
   switchPage('comms-create'); renderCommsCreate();
 }
 function cField(k,v){ cwiz.draft[k]=v; }
+function commsMessageLimitsHtml(d){
+  const policy = cpPolicy(d.partnerName);
+  const cat = policy.categories.find(c=>c.id===d.messageCategory);
+  return `<div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--gray-200);">
+    <p class="card-title" style="margin-bottom:12px;">Message Limits</p>
+    <div class="f-group"><label class="f-label" for="commsCategory">Template Category</label>
+      <div class="f-hint" style="margin:0 0 6px;">Decides which message limits apply to this template. Categories and their limits are set in your issuer's Communication Policy.</div>
+      <select class="f-input" id="commsCategory" onchange="cField('messageCategory',this.value);renderCommsCreate()">
+        <option value="">Select category</option>${policy.categories.map(c=>`<option value="${c.id}" ${c===cat?'selected':''}>${escIncentiveText(c.name)}</option>`).join('')}
+      </select>
+      ${cat ? `<div class="cp-note">${cat.definition?`<div>${escIncentiveText(cat.definition)}</div>`:''}${cpLimitsSummary(policy, cat, [d.channelType])}</div>`
+        : policy.categories.some(c=>c.definition) ? `<div class="cp-note">${policy.categories.filter(c=>c.definition).map(c=>`<div><b>${escIncentiveText(c.name)}:</b> ${escIncentiveText(c.definition)}</div>`).join('')}</div>` : ''}
+      ${commsDltWarning(d, policy, cat)}
+    </div></div>`;
+}
+// A template registered as Promotional is held by operators at night. Warn
+// only when the category would otherwise let it go out then.
+function commsDltWarning(d, policy, cat){
+  if(!cat || d.channelType!=='SMS' || d.dltCategory!=='Promotional') return '';
+  if(!cpIsNeverLimited(cat) && policy.quiet.on) return '';
+  return `<div class="wiz-warn cp-warn" style="margin-top:8px;">Registered with DLT as Promotional. Operators will hold it at night whatever its category here.</div>`;
+}
 function renderCommsCreate(){
   const d = cwiz.draft;
   const ch = CHANNEL_CONFIG_LABELS[d.channelType];
@@ -9964,7 +10897,7 @@ function renderCommsCreate(){
     <h1 class="page-title" style="margin-bottom:20px;">${cwiz.isEdit?'Edit Template':'New Template'}</h1>
     <div style="max-width:640px;">
       <div class="f-group"><label class="f-label">Issuer</label><div class="f-hint" style="margin:0 0 6px;">Select the Issuer</div>
-        <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
+        <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('messageCategory','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
           <option value="">Select issuer</option>${Object.keys(PROGRAM_OPTIONS).map(i=>`<option ${d.partnerName===i?'selected':''}>${i}</option>`).join('')}
         </select>
       </div>
@@ -9974,16 +10907,17 @@ function renderCommsCreate(){
         </select>
         ${d.accountName?`<span class="badge gray" style="margin-top:8px;">Vendor: ${d.vendorName}</span>`:''}
       </div>` : ''}
-      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" placeholder="Enter Template Name"></div>` : ''}
+      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" onchange="renderCommsCreate()" placeholder="Enter Template Name"></div>` : ''}
       ${d.name ? `
         <div class="comm-tile" style="padding:16px;">
           <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${ch}</div><div class="f-hint" style="margin-top:2px;">Configure the ${ch} template to be sent</div></div></div>
           ${d.configured ? `<span class="badge success">Configured</span>` : `<button class="btn primary small" onclick="openCommsConfigModal()">Configure</button>`}
-        </div>` : ''}
+        </div>
+        ${commsMessageLimitsHtml(d)}` : ''}
     </div>
     <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;">
       <button class="btn secondary" onclick="switchPage('comms-list')">Back</button>
-      <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name)&&!cwiz.isEdit?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
+      <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name&&d.messageCategory)?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
     </div>`;
 }
 // Verified against addCommunicationModal.js: `className="flex justify-end"`,
@@ -10110,6 +11044,12 @@ function openCommsView(id){
         ${[['Account Name',d.accountName],['Vendor',d.vendorName],['Issuer',d.partnerName],['Vendor Config Id',d.vendorConfigId],['Channel Type',d.channelType],['Created On',d.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v||'—'}</div></div>`).join('')}
       </div>
     </div>
+    ${(()=>{ const r = cpTemplateCategory(d); return `<div class="card"><p class="card-title" style="margin-bottom:8px;">Message Limits</p>
+      <div class="rev-field-row"><div class="rev-field-key">Template Category</div><div class="rev-field-val">${cpCategoryBadge(d)}</div></div>
+      ${d.dltCategory?`<div class="rev-field-row"><div class="rev-field-key">DLT Registration</div><div class="rev-field-val">${d.dltCategory}</div></div>`:''}
+      <div class="cp-note">${cpLimitsSummary(r.policy, r.cat, [d.channelType])}</div>
+      ${r.unset?'':commsDltWarning(d, r.policy, r.cat)}
+      <div class="rev-edit-link" style="margin-top:10px;" onclick="openIssuerPolicyByName('${d.partnerName}')">View Communication Policy</div></div>`; })()}
     ${d.message ? `<div class="card"><p class="card-title">Message Body</p><div class="card" style="background:var(--gray-25);box-shadow:none;">${d.message}</div></div>` : ''}
     ${d.body ? `<div class="card"><p class="card-title">E-mail Body</p><div class="card mono" style="background:var(--gray-25);box-shadow:none;font-size:12px;">${escIncentiveText(d.body)}</div></div>` : ''}
     ${d.contentUrl ? `<div class="card"><p class="card-title">E-mail Body</p><div class="rev-field-row"><div class="rev-field-key">Content URL</div><div class="rev-field-val"><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">${d.contentUrl}</a></div></div></div>` : ''}
