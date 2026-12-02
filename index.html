@@ -832,6 +832,23 @@
   .cond-sentence:hover .cond-remove{opacity:1;}
   .rev-sentence b{font-weight:600;}
 
+  /* Communication Policy */
+  .cp-tabs{flex-wrap:wrap;}
+  .cp-grid tbody tr:hover{background:transparent;cursor:default;}
+  .cp-grid td{vertical-align:top;font-variant-numeric:tabular-nums;}
+  .cp-grid .cp-cat{min-width:190px;}
+  .cp-none{color:var(--gray-500);font-size:12.5px;}
+  .cp-combined td{background:var(--gray-25);border-bottom:none;}
+  .cp-cell-input{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11.5px;color:var(--gray-500);white-space:nowrap;}
+  .cp-cell-input input[type=checkbox]{margin:0;}
+  .cp-cell-input input[type=number]:disabled{background:var(--gray-50);color:var(--gray-400);}
+  .cp-cell-input input[type=number]{width:40px;padding:5px 6px;border:1px solid var(--gray-300);border-radius:6px;font-size:12.5px;}
+  .cp-limit-toggle{margin-bottom:8px;}
+  .cp-time{display:block;margin-top:6px;padding:4px 6px;border:1px solid var(--gray-300);border-radius:6px;font-size:12px;}
+  .cp-never{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;cursor:pointer;}
+  .cp-warn{margin-bottom:10px;}
+  .wiz-warn.cp-error{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text);}
+  .cp-note{margin-top:8px;padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;background:var(--gray-25);font-size:12.5px;line-height:1.6;color:var(--neutral-800);}
   .view-header-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:16px;}
   .view-status-row{display:flex;align-items:center;gap:10px;margin:6px 0 20px;}
   .maker-bar{
@@ -1543,6 +1560,16 @@
 </div>
 <div class="page-view" id="page-qt-create"><div class="page"><div id="qtCreateRoot"></div></div></div>
 <div class="page-view" id="page-qt-view"><div class="page"><div id="qtViewRoot"></div></div></div>
+<div class="page-view" id="page-issuers-list">
+  <div class="page">
+    <div class="page-header"><h1 class="page-title">Issuers</h1></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Issuer ID</th><th style="width:40%">Issuer Name</th><th>Created On</th><th>Last Modified On</th></tr></thead>
+      <tbody id="issuersListBody"></tbody>
+    </table></div>
+  </div>
+</div>
+<div class="page-view" id="page-issuers-view"><div class="page" id="issuerViewRoot" style="padding-bottom:60px;"></div></div>
 <div class="page-view" id="page-comms-list">
   <div class="page">
     <div class="page-header">
@@ -1555,7 +1582,7 @@
     <div class="filters" id="commsFilters"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:28%">Template Name</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
+        <thead><tr><th style="width:24%">Template Name</th><th>Category</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
         <tbody id="commsListBody"></tbody>
       </table>
     </div>
@@ -1679,7 +1706,7 @@ function chev(){ return `<svg class="ic" style="width:12px;height:12px" viewBox=
 /* ---------------- Sidebar structure ---------------- */
 const NAV = [
   {type:'item', icon:'home', label:'Home'},
-  {type:'item', icon:'building', label:'Issuers'},
+  {type:'item', icon:'building', label:'Issuers', page:'issuers-list'},
   {type:'item', icon:'users', label:'Clients'},
   {type:'heading', label:'Insights Center'},
   {type:'submenu', icon:'chart', label:'Analytics', open:true, children:[
@@ -1818,6 +1845,7 @@ function switchPage(name){
   if(name==='nudges-list') renderNudgesList();
   if(name==='jb-list') renderJbList();
   if(name==='ab-list') renderAbList();
+  if(name==='issuers-list') renderIssuersList();
   if(name==='comms-list') renderCommsList();
   if(name==='dnc') renderDnc();
   if(name==='qt-list') renderQtList();
@@ -4866,7 +4894,7 @@ const EVENT_CATEGORIES = {
 // stored state. The bulk-send machinery is still needed, for this one.
 const OFFER_WIDE_EVENTS = ['Offer extended or end date changed'];
 // PRD 2 §7.4 — the fourteen differ by orders of magnitude in how often they
-// fire. Surfaced on the step because the quiet-hours and frequency choices
+// fire. Surfaced on the step because the cooldown and quiet hours
 // downstream mean different things for a burst than for a trickle.
 const EVENT_VOLUME = {
   'Offer extended or end date changed':'rare',
@@ -4877,7 +4905,7 @@ const EVENT_VOLUME = {
 const EVENT_VOLUME_TEXT = {
   rare: 'Fires rarely — once per offer, not once per customer.',
   steady: 'Fires steadily through the day, roughly in proportion to enrolment.',
-  bursty: 'Arrives in large batches when upstream processing runs — a settlement file can push a whole day of these through in minutes. Check the quiet-hours choice on the Timing step.',
+  bursty: 'Arrives in large batches when upstream processing runs — a settlement file can push a whole day of these through in minutes. Messages due in quiet hours wait until they end.',
   txnrate: 'Fires as often as redemptions happen — continuous, all day.',
 };
 function eventIsOfferWide(ev){ return OFFER_WIDE_EVENTS.includes(ev); }
@@ -4980,6 +5008,10 @@ const NUDGES = [
     scopeType:'Issuer', scopeName:'IndusInd Bank (IBL) (All Programs)', issuer:'IndusInd Bank (IBL)', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Offer'],
     createdBy:'Product', createdOn:'16 Nov 2026', variant:null, channels:['WHATSAPP'],
+    commBlocks:[{name:'Expiry reminder', sendDate:'', sendTime:'10:00', configured:{
+      WHATSAPP:{account:'IBL-Karix-Txns', templateId:'CT-3311', templateName:'Auth-to-EMI Reminder WhatsApp', tracking:false, utmParams:[],
+        retry:{channel:'SMS', account:'IBL-Karix-Txns', templateId:'CT-3322', templateName:'Offer Expiry Reminder SMS', statuses:['FAILED']}},
+    }}],
     offerId:'OF-6', conditions:[
       {entity:'Offer', attribute:'Offer end date', operator:'Is in exactly', value:'7'},
     ] },
@@ -5262,7 +5294,7 @@ const EVENT_STEPS = [
   {id:'ELIGIBILITY', group:null, label:'User Base'},
   {id:'EVENT_TIMING', group:null, label:'Timing'},
   {id:'MESSAGE_CONTENT', group:null, label:'Message Content'},
-  {id:'FREQUENCY_LIMITS', group:null, label:'Frequency Limits'},
+  {id:'FREQUENCY_LIMITS', group:null, label:'Cooldown'},
   {id:'EVENT_REVIEW', group:null, label:'Review'},
 ];
 
@@ -5275,7 +5307,7 @@ function openNudgeCreate(){
       startDate:'', endDate:'', journey:'', batch:'', isMilestone:false, offerType:'', offer:'', offerId:'', offerScopeType:'',
       variant:null, location:'topShelf', displayOrder:null, dismissible:true, heading:'Activate your Card', subtext:'To start shopping and collect rewards', channels:[],
       eventCategory:'Journey Events', eventType:'', eventJourney:'', delayType:'Immediate', delay:'', delayUnit:'minutes', cancellationEnabled:false,
-      cooldown:'', cooldownUnit:'hours', quietHours:'Queue to next slot', displayEnabled:false, conditions:[{entity:'',attribute:'',operator:'',value:''}],
+      cooldown:'', cooldownUnit:'hours', displayEnabled:false, conditions:[{entity:'',attribute:'',operator:'',value:''}],
       // Same shape the real app stores on the nudge:
       // communicationQueryTemplateConfig {queryTemplateId, queryTemplateName,
       // query, variables}. The old one-line picker wrote nowhere at all.
@@ -7422,7 +7454,7 @@ function renderWizStep(stepId){
   }
   else if(stepId==='FREQUENCY_LIMITS'){
     html = `
-      <h1 class="wiz-heading">Set Interaction Limits</h1>
+      <h1 class="wiz-heading">Set Cooldown</h1>
       <p class="wiz-sub">Prevent this event-based nudge from over-firing on the same customer.</p>
       <div class="f-group"><label class="f-label">Don't re-send within</label>
         <div style="display:flex;gap:8px;">
@@ -7432,12 +7464,7 @@ function renderWizStep(stepId){
           </select>
         </div>
       </div>
-      <div class="f-group"><label class="f-label">Quiet Hours Handling</label>
-        <div class="binary-pick">
-          <div class="pick-card ${d.quietHours==='Queue to next slot'?'sel':''}" onclick="fieldUpdate('quietHours','Queue to next slot');renderWizStep('FREQUENCY_LIMITS')"><div class="pick-card-title">Queue to next slot</div></div>
-          <div class="pick-card ${d.quietHours==='Drop the nudge'?'sel':''}" onclick="fieldUpdate('quietHours','Drop the nudge');renderWizStep('FREQUENCY_LIMITS')"><div class="pick-card-title">Drop the nudge</div></div>
-        </div>
-      </div>
+      <div class="f-hint">The cooldown is for this nudge only. Message limits and quiet hours come from the issuer's Communication Policy, based on each template's category.</div>
       ${wizFooter()}`;
   }
   else if(stepId==='REVIEW' || stepId==='EVENT_REVIEW'){
@@ -7463,11 +7490,17 @@ function openNudgeCommConfigModal(blockIdx, channel){
     retry: existing.retry ? {...newRetryConfig(), ...existing.retry, statuses:[...(existing.retry.statuses||[])]} : null };
   renderNudgeCommConfigModal();
 }
+// Template categories belong to an issuer, so a nudge is offered only its own
+// issuer's templates.
+function nudgeTemplatePool(channel){
+  return COMMS_TEMPLATES.filter(t=>t.channelType===channel && (!wiz.draft.issuer || t.partnerName===wiz.draft.issuer));
+}
 function renderNudgeCommConfigModal(){
   const s = nudgeCommModalState;
   const ch = CHANNEL_CONFIG_LABELS[s.channel];
-  const accounts = [...new Set(COMMS_TEMPLATES.filter(t=>t.channelType===s.channel).map(t=>t.accountName))];
-  const templates = COMMS_TEMPLATES.filter(t=>t.channelType===s.channel && (!s.account || t.accountName===s.account));
+  const pool = nudgeTemplatePool(s.channel);
+  const accounts = [...new Set(pool.map(t=>t.accountName))];
+  const templates = pool.filter(t=>!s.account || t.accountName===s.account);
   const selectedTemplate = templates.find(t=>t.id===s.templateId);
   const linkPreview = selectedTemplate ? `${selectedTemplate.name.toLowerCase().replace(/\s+/g,'-')}.hyperface.co/l?utm_trigger_id=...${s.utmParams.filter(p=>p.key).map(p=>`&${p.key}=${encodeURIComponent(p.value||'')}`).join('')}` : '';
   openSideDrawer(`
@@ -7483,8 +7516,9 @@ function renderNudgeCommConfigModal(){
       </div>
       <div class="f-group"><label class="f-label">Template</label>
         <select class="f-input" onchange="nudgeCommModalState.templateId=this.value;renderNudgeCommConfigModal()">
-          <option value="">Select template</option>${templates.map(t=>`<option value="${t.id}" ${s.templateId===t.id?'selected':''}>${t.name}</option>`).join('')}
+          <option value="">Select template</option>${templates.map(t=>`<option value="${t.id}" ${s.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
+        ${selectedTemplate ? cpPickedTemplateHint(selectedTemplate) : ''}
         ${!templates.length ? `<div class="f-hint">No ${ch} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
       </div>
       ${s.showPreview && selectedTemplate ? `<div class="card" style="background:var(--gray-25);box-shadow:none;margin-bottom:16px;">${selectedTemplate.message||selectedTemplate.body||''}</div>` : ''}
@@ -7611,8 +7645,8 @@ function renderRetrySection(s){
   if(r){
     const statusOptions = deliveryStatusOptionsFor(s.channel);
     const statusSelectHtml = multiSelectDropdownHtml('retry-status', 'Trigger on any of', statusOptions, r.statuses, (o)=>`toggleRetryStatus('${o}')`);
-    const accounts = r.channel ? [...new Set(COMMS_TEMPLATES.filter(t=>t.channelType===r.channel).map(t=>t.accountName))] : [];
-    const templates = r.channel ? COMMS_TEMPLATES.filter(t=>t.channelType===r.channel && (!r.account||t.accountName===r.account)) : [];
+    const accounts = r.channel ? [...new Set(nudgeTemplatePool(r.channel).map(t=>t.accountName))] : [];
+    const templates = r.channel ? nudgeTemplatePool(r.channel).filter(t=>!r.account||t.accountName===r.account) : [];
     // Backend validation rule (Delivery-Retry-PRD.md Section 6.6): the
     // retry's template must carry the exact same variable set as the
     // primary template — a mismatch means the retry send would either
@@ -7638,8 +7672,9 @@ function renderRetrySection(s){
           <option value="">${r.channel?'Select account':'Pick a channel first'}</option>${accounts.map(a=>`<option ${r.account===a?'selected':''}>${a}</option>`).join('')}
         </select></div>
         <div class="f-group"><label class="f-label">Template</label><select class="f-input" ${!r.account?'disabled':''} onchange="nudgeCommModalState.retry.templateId=this.value;renderNudgeCommConfigModal()">
-          <option value="">${r.account?'Select template':'Pick an account first'}</option>${templates.map(t=>`<option value="${t.id}" ${r.templateId===t.id?'selected':''}>${t.name}</option>`).join('')}
+          <option value="">${r.account?'Select template':'Pick an account first'}</option>${templates.map(t=>`<option value="${t.id}" ${r.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
+        ${retryTemplate ? cpPickedTemplateHint(retryTemplate) : ''}
         ${r.channel && r.account && !templates.length ? `<div class="f-hint">No ${CHANNEL_LABELS[r.channel]} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
         </div>
         ${varsMismatch ? `<div class="f-hint" style="background:var(--error-bg);border:1px solid var(--error-border);border-radius:8px;padding:10px 14px;color:var(--error-text);">⚠ Variable mismatch — primary template uses {${primaryVars.join(', ')||'none'}}, fallback template uses {${retryVars.join(', ')||'none'}}. Both templates must use the exact same variables before this can be saved.</div>` : ''}
@@ -7761,7 +7796,7 @@ function eventTriggerSentence(d){
     ? ` Only when ${conds.map(condPhrase).join(' <i>and</i> ')}.`
     : ` No conditions on the event itself.`;
   const vol = EVENT_VOLUME[d.eventType];
-  if(vol==='bursty') out += ` This event arrives in bursts — check the quiet-hours choice below.`;
+  if(vol==='bursty') out += ` This event arrives in bursts. Messages due in quiet hours wait until they end.`;
   return out;
 }
 // The batch twin of eventUserBaseSentence. Same job: say who this reaches in
@@ -7800,11 +7835,7 @@ function eventUserBaseSentence(d){
   return out;
 }
 function frequencySentence(d){
-  const cd = d.cooldown ? `At most one of these per customer every <b>${d.cooldown} ${d.cooldownUnit||''}</b>.` : `No cooldown — every qualifying event sends.`;
-  const qh = d.quietHours
-    ? ` In quiet hours: <b>${d.quietHours.toLowerCase()}</b>.${/queue/i.test(d.quietHours) ? ' A large burst arriving overnight will all land together in the next allowed slot.' : (/drop|skip/i.test(d.quietHours) ? ' A burst arriving overnight is discarded, not delayed.' : '')}`
-    : '';
-  return cd + qh;
+  return d.cooldown ? `At most one of these per customer every <b>${d.cooldown} ${d.cooldownUnit||''}</b>.` : `No cooldown — every qualifying event sends.`;
 }
 
 function renderWizPreview(){
@@ -7918,7 +7949,7 @@ function cadenceNoticeHtml(d){
   const list = (c.sticky||[]).map(x=>`<i>${x}</i>`).join(', ');
   const tail = cd
     ? ` Your cooldown of ${cd} limits this to one message per customer per ${d.cooldown} ${d.cooldownUnit||''}.`
-    : ` <b>Set a cooldown on the Frequency step, or give a send date</b>, or the same customer is messaged every day.`;
+    : ` <b>Set a cooldown on the Cooldown step, or give a send date</b>, or the same customer is messaged every day.`;
   return `<div class="wiz-warn cadence-warn"><b>${c.kind==='mixed'?'Some conditions stay true':'These conditions stay true'} after they first match</b> — ${list}.${tail}</div>`;
 }
 function condSummary(c){
@@ -8063,6 +8094,7 @@ function reviewSections(){
         ...retryReviewRows(d.commBlocks),
         ...dncRows(),
       ]});
+      sections.push(...cpNudgeReviewSection(d, 'COMMUNICATION'));
     } else {
       sections.push({title:'Communication', stepId:'ELIGIBILITY', rows: dncRows()});
     }
@@ -8071,7 +8103,8 @@ function reviewSections(){
       ['Communication Templates', (d.commBlocks||[]).flatMap(b=>Object.keys(b.configured||{}).filter(k=>b.configured[k])).join(', ')||'—'],
       ...retryReviewRows(d.commBlocks),
     ]});
-    sections.push({title:'Frequency Limits', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
+    sections.push(...cpNudgeReviewSection(d, 'MESSAGE_CONTENT'));
+    sections.push({title:'Cooldown', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
   }
   return sections;
 }
@@ -9860,6 +9893,319 @@ function renderAbViewPage(){
 }
 
 /* =========================================================================
+   ISSUERS → COMMUNICATION POLICY — Communication-Policy-PRD.md.
+
+   One policy per issuer. Template categories down the side, message limits
+   across the top. A template points at a category by id, so renaming one
+   never detaches its templates.
+
+   No category is special by name. Any number can be never limited, and the
+   issuer picks which one is the default: the category a template with none is
+   treated as. There is always one default, so it has to be moved before that
+   category can be deleted.
+   ========================================================================= */
+const CP_CHANNELS = ['SMS','WHATSAPP','EMAIL','RCS'];
+const CP_COLUMNS = ['ALL', ...CP_CHANNELS];
+const CP_CHANNEL_LABELS = { ALL:'All channels', SMS:'SMS', WHATSAPP:'WhatsApp', EMAIL:'Email', RCS:'RCS' };
+const CP_PERIODS = [['day','a day','daily'],['week','a week','weekly'],['month','a month','monthly']];
+
+const ISSUERS = [
+  { id:'ISS-1001', name:'IndusInd Bank (IBL)', createdOn:'12 Mar 2024, 11:20', modifiedOn:'01 Dec 2026, 16:05', country:'India', currency:'INR', language:'English' },
+  { id:'ISS-1002', name:'Yes Bank', createdOn:'03 Jun 2024, 10:02', modifiedOn:'18 Nov 2026, 12:41', country:'India', currency:'INR', language:'English' },
+];
+// `on` switches the whole limit and `use` each period. Both are separate from
+// the numbers, so switching something off keeps what was typed.
+function cpLimit(day, week, month){
+  return { on:!!(day||week||month), use:{ day:!!day, week:!!week, month:!!month }, day:day||'', week:week||'', month:month||'' };
+}
+// The number in force for a period, or '' when it does not apply.
+function cpInForce(l, p){ return l.on && l.use[p] ? l[p] : ''; }
+function cpBlankLimits(){ return Object.fromEntries(CP_COLUMNS.map(c=>[c, cpLimit()])); }
+// What every new issuer starts with, so no issuer begins unlimited.
+function cpDefaultPolicy(){
+  const quiet = on => ({ on, start:'21:00', end:'09:00' });
+  return {
+    categories: [
+      { id:'SERVICE', name:'Service', neverLimited:true, limits:cpBlankLimits(), quiet:quiet(false) },
+      { id:'ENGAGEMENT', name:'Engagement', quiet:quiet(true), limits:{ ALL:cpLimit(2,4), SMS:cpLimit(1,2), WHATSAPP:cpLimit(1,3), EMAIL:cpLimit(1,3), RCS:cpLimit(1,2) } },
+      { id:'PROMOTIONAL', name:'Promotional', quiet:quiet(true), limits:{ ALL:cpLimit(1,3), SMS:cpLimit('',1), WHATSAPP:cpLimit('',1), EMAIL:cpLimit(1,2), RCS:cpLimit('',1) } },
+    ],
+    defaultCategoryId: 'PROMOTIONAL',
+    combined: cpLimit(3,6),
+    history: [],
+  };
+}
+const COMM_POLICIES = Object.fromEntries(ISSUERS.map(i=>[i.name, cpDefaultPolicy()]));
+COMM_POLICIES['IndusInd Bank (IBL)'].categories.push({ id:'COLLECTIONS', name:'Collections', quiet:{on:true,start:'19:00',end:'08:00'},
+  limits:{ ALL:cpLimit(1,4), SMS:cpLimit(1,3), WHATSAPP:cpLimit(1,2), EMAIL:cpLimit(1,3), RCS:cpLimit() } });
+COMM_POLICIES['IndusInd Bank (IBL)'].history = [
+  { by:'Ananya Iyer', on:'01 Dec 2026, 16:05', changes:['Added the Collections category','All categories combined: 8 a week → 3 a day, 6 a week'] },
+  { by:'Rohan Mehta', on:'20 Nov 2026, 11:30', changes:['Promotional · SMS: 2 a week → 1 a week'] },
+];
+
+/* ---- reading the policy (used by templates, the wizards and Review) ---- */
+function cpPolicy(issuer){ return COMM_POLICIES[issuer]; }
+function cpIsNeverLimited(cat){ return !!cat && !!cat.neverLimited; }
+function cpDefaultCategory(policy){ return policy.categories.find(c=>c.id===policy.defaultCategoryId); }
+// {policy, cat, unset} for a template. `unset` means it carries no category
+// and is being read as the issuer's default.
+function cpTemplateCategory(t){
+  const policy = t && cpPolicy(t.partnerName);
+  if(!policy) return null;
+  const own = policy.categories.find(c=>c.id===t.messageCategory);
+  return { policy, cat: own || cpDefaultCategory(policy), unset: !own };
+}
+function cpTemplateCategoryName(t){ const r = cpTemplateCategory(t); return r ? escIncentiveText(r.cat.name) : '—'; }
+function cpLimitText(l){ return CP_PERIODS.filter(([p])=>cpInForce(l,p)).map(([p,words])=>`${l[p]} ${words}`).join(', '); }
+function cpTime(t){
+  const [h,m] = t.split(':').map(Number);
+  return `${h%12||12}${m?':'+String(m).padStart(2,'0'):''}${h<12?'am':'pm'}`;
+}
+function cpQuietText(q){ return q.on ? `${cpTime(q.start)} – ${cpTime(q.end)}` : 'Off'; }
+// "1 a day, 3 a week · SMS: 1 a week · Quiet hours: 9pm – 9am". Only the
+// channels asked for, so a WhatsApp nudge is not read an SMS limit.
+function cpLimitsSummary(policy, cat, channels){
+  if(cpIsNeverLimited(cat)) return 'Never limited, and never held for quiet hours';
+  const parts = [cpLimitText(cat.limits.ALL) || 'No overall limit'];
+  (channels||CP_CHANNELS).forEach(ch=>{ const t = cpLimitText(cat.limits[ch]); if(t) parts.push(`${CP_CHANNEL_LABELS[ch]}: ${t}`); });
+  parts.push(`Quiet hours: ${cpQuietText(cat.quiet)}`);
+  return parts.join(' · ');
+}
+function cpCategoryBadge(t){
+  const r = cpTemplateCategory(t);
+  if(!r) return '—';
+  return r.unset ? `<span class="badge warning" title="No category set, so it is treated as ${escIncentiveText(r.cat.name)}">Not set</span>`
+    : `<span class="badge ${cpIsNeverLimited(r.cat)?'success':'info'}">${escIncentiveText(r.cat.name)}</span>`;
+}
+// Shown under a template picker. The category belongs to the template, so
+// there is nothing here to change.
+function cpPickedTemplateHint(t){
+  const r = cpTemplateCategory(t);
+  if(!r) return '';
+  return `<div class="cp-note"><b>${escIncentiveText(r.cat.name)}</b>${r.unset?' (no category set on this template)':''} · ${cpIsNeverLimited(r.cat)?'never limited':'subject to message limits'}
+    <div>${cpLimitsSummary(r.policy, r.cat, [t.channelType])}</div></div>`;
+}
+
+/* ---- a nudge's own limits, for Review and the nudge's view page ---- */
+// Some sample nudges name their template without an id.
+function cpFindTemplate(cfg){ return COMMS_TEMPLATES.find(t=>t.id===cfg.templateId) || COMMS_TEMPLATES.find(t=>t.name===cfg.templateName); }
+function cpNudgeTemplates(d){
+  const out = [];
+  (d.commBlocks||[]).forEach(b=>Object.values(b.configured||{}).filter(Boolean).forEach(cfg=>{
+    const t = cpFindTemplate(cfg);
+    if(t) out.push({ t, fallback:false });
+    const f = cfg.retry && cpFindTemplate(cfg.retry);
+    if(f) out.push({ t:f, fallback:true });
+  }));
+  return out;
+}
+function cpNudgeReviewSection(d, stepId){
+  const used = cpNudgeTemplates(d);
+  if(!used.length) return [];
+  const byCat = new Map();
+  used.forEach(({t})=>{
+    const r = cpTemplateCategory(t);
+    if(!byCat.has(r.cat)) byCat.set(r.cat, { policy:r.policy, channels:new Set() });
+    byCat.get(r.cat).channels.add(t.channelType);
+  });
+  const lines = [...byCat].map(([cat,g])=>`<div><b>${escIncentiveText(cat.name)}:</b> ${cpLimitsSummary(g.policy, cat, [...g.channels])}</div>`);
+  const policy = [...byCat.values()][0].policy;
+  const combined = cpLimitText(policy.combined);
+  if(combined && [...byCat.keys()].some(c=>!cpIsNeverLimited(c))) lines.push(`<div><b>All categories combined:</b> ${combined}</div>`);
+  return [{ title:'Message Limits', stepId,
+    sentence: lines.join('') + `<div class="f-hint">Set in the issuer's Communication Policy.</div>`,
+    rows: used.map(({t,fallback})=>[`${CP_CHANNEL_LABELS[t.channelType]}${fallback?' (fallback)':''} · ${escIncentiveText(t.name)}`, cpCategoryBadge(t)]) }];
+}
+
+/* ---- issuer list and issuer page ---- */
+const ISSUER_TABS = ['Home','User Management','Card Management','Authorization Expiry Config','API Authentication','Smart Tag Effects',
+  'Communication Policy','Currency Rounding','Theme','Outstanding EMI Eligibility','Reward Point and Cashback','Reward Experience'];
+const ISSUER_TABS_BUILT = ['Home','Communication Policy'];
+let issuerState = { id:null, tab:'Home', edit:null, error:'' };
+function renderIssuersList(){
+  document.getElementById('issuersListBody').innerHTML = ISSUERS.map(i=>`
+    <tr onclick="openIssuerView('${i.id}')"><td class="mono">${i.id}</td><td><b>${i.name}</b></td><td>${i.createdOn}</td><td>${i.modifiedOn}</td></tr>`).join('');
+}
+function openIssuerView(id, tab){
+  issuerState = { id, tab:tab||'Home', edit:null, error:'' };
+  switchPage('issuers-view');
+  renderIssuerView();
+}
+function openIssuerPolicyByName(name){ openIssuerView(ISSUERS.find(i=>i.name===name).id, 'Communication Policy'); }
+function renderIssuerView(){
+  const i = ISSUERS.find(x=>x.id===issuerState.id);
+  if(!i) return;
+  document.getElementById('issuerViewRoot').innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('issuers-list')">Issuers</span> / ${i.name}</div>
+    <h1 class="page-title" style="margin-bottom:16px;">${i.name}</h1>
+    <div class="tabs cp-tabs">${ISSUER_TABS.map(t=>ISSUER_TABS_BUILT.includes(t)
+      ? `<div class="tab ${issuerState.tab===t?'active':''}" onclick="issuerState.tab='${t}';issuerState.edit=null;renderIssuerView()">${t}${t==='Communication Policy'?' <span class="sb-new-tag">NEW</span>':''}</div>`
+      : `<div class="tab" style="opacity:.45;cursor:default;" title="Not part of this prototype">${t}</div>`).join('')}</div>
+    ${issuerState.tab==='Home' ? `<div class="card" style="max-width:640px;"><p class="card-title" style="margin-bottom:10px;">Issuer Details</p>
+      ${[['Issuer ID',i.id],['Issuer Name',i.name],['Country',i.country],['Currency',i.currency],['Preferred Language',i.language],['Created On',i.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>`
+      : renderCommPolicyTab(i)}`;
+}
+
+/* ---- Communication Policy tab ---- */
+function cpTemplatesUsing(issuer, catId){ return COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.messageCategory===catId).length; }
+// Settings that probably are not meant. Shown, never blocking.
+function cpWarnings(policy){
+  const out = [];
+  const within = (where, l) => CP_PERIODS.forEach(([p,,name],pi)=>{
+    const longer = CP_PERIODS.slice(pi+1).find(([q])=>cpInForce(l,p) && cpInForce(l,q) && +l[p] >= +l[q]);
+    if(longer) out.push(`<b>${where}:</b> The ${longer[2]} limit will be reached first, so this ${name} limit has no effect.`);
+  });
+  policy.categories.filter(c=>!cpIsNeverLimited(c)).forEach(c=>{
+    const name = escIncentiveText(c.name)||'Unnamed category';
+    CP_COLUMNS.forEach(ch=>{
+      within(`${name} · ${CP_CHANNEL_LABELS[ch]}`, c.limits[ch]);
+      if(ch!=='ALL') CP_PERIODS.forEach(([p,,pName])=>{
+        if(cpInForce(c.limits[ch],p) && cpInForce(c.limits.ALL,p) && +c.limits[ch][p] > +c.limits.ALL[p])
+          out.push(`<b>${name} · ${CP_CHANNEL_LABELS[ch]}:</b> The overall ${pName} limit will be reached first, so this channel limit has no effect.`);
+      });
+    });
+  });
+  within('All categories combined', policy.combined);
+  const def = cpDefaultCategory(policy);
+  if(def.neverLimited) out.push(`<b>${escIncentiveText(def.name)||'Unnamed category'}:</b> This is the default category and it is never limited, so templates with no category will always be sent.`);
+  return out;
+}
+function cpWarningsHtml(policy){ return cpWarnings(policy).map(w=>`<div class="wiz-warn cp-warn">${w}</div>`).join(''); }
+function cpCellView(l){
+  const set = CP_PERIODS.filter(([p])=>cpInForce(l,p));
+  return set.length ? set.map(([p,words])=>`<div>${l[p]} ${words}</div>`).join('') : `<span class="cp-none">No limit</span>`;
+}
+// Inputs write to the edit copy without re-rendering, so tabbing between
+// cells keeps focus; only the warnings are redrawn.
+function cpCellEdit(path, l, label){
+  return `<div class="toggle cp-limit-toggle ${l.on?'on':''}" role="switch" aria-checked="${l.on}" aria-label="${label} limit" title="${l.on?'Turn this limit off':'Turn this limit on'}" onclick="cpToggleLimit('${path}')"></div>`
+    + (!l.on ? `<span class="cp-none">No limit</span>` : CP_PERIODS.map(([p,words])=>`<div class="cp-cell-input">
+      <input type="checkbox" aria-label="${label}, use ${words}" ${l.use[p]?'checked':''} onchange="cpTogglePeriod('${path}','${p}')">
+      <input type="number" min="1" step="1" id="cp-${path.replace('.','-')}-${p}" aria-label="${label}, ${words}" value="${l[p]}" placeholder="–" ${l.use[p]?'':'disabled'} oninput="cpSetLimit('${path}','${p}',this.value)"><span>${words}</span></div>`).join(''));
+}
+function cpSetLimit(path, period, v){
+  cpEditLimit(path)[period] = v.trim();
+  document.getElementById('cpWarnings').innerHTML = cpWarningsHtml(issuerState.edit);
+}
+function cpEditLimit(path){
+  const e = issuerState.edit;
+  const [ci,ch] = path.split('.');
+  return path==='combined' ? e.combined : e.categories[+ci].limits[ch];
+}
+function cpTogglePeriod(path, p){
+  const l = cpEditLimit(path); l.use[p] = !l.use[p];
+  renderIssuerView();
+  if(l.use[p]) document.getElementById(`cp-${path.replace('.','-')}-${p}`).focus();
+}
+function cpToggleLimit(path){ const l = cpEditLimit(path); l.on = !l.on; renderIssuerView(); }
+function cpStartEdit(issuer){ issuerState.edit = JSON.parse(JSON.stringify(cpPolicy(issuer))); issuerState.error=''; renderIssuerView(); }
+function cpCancelEdit(){ issuerState.edit=null; issuerState.error=''; renderIssuerView(); }
+function cpAddCategory(){
+  issuerState.edit.categories.push({ id:'CAT-'+Date.now(), name:'', limits:cpBlankLimits(), quiet:{on:true,start:'21:00',end:'09:00'} });
+  renderIssuerView();
+  const names = document.querySelectorAll('.cp-name-input');
+  names[names.length-1].focus();
+}
+function cpRemoveCategory(ci){ issuerState.edit.categories.splice(ci,1); renderIssuerView(); }
+function cpToggleNeverLimited(ci){ const c = issuerState.edit.categories[ci]; c.neverLimited = !c.neverLimited; renderIssuerView(); }
+function cpSetDefault(id){ issuerState.edit.defaultCategoryId = id; renderIssuerView(); }
+function cpToggleQuiet(ci){ const q = issuerState.edit.categories[ci].quiet; q.on = !q.on; renderIssuerView(); }
+function cpDeleteBlockedReason(policy, issuer, c){
+  if(c.id===policy.defaultCategoryId) return 'This is the default category. Make another category the default first';
+  const n = cpTemplatesUsing(issuer, c.id);
+  return n ? `${n} template${n===1?' uses':'s use'} this category. Move ${n===1?'it':'them'} to another category first` : '';
+}
+function cpValidate(p){
+  const names = p.categories.map(c=>c.name.trim());
+  if(names.some(n=>!n)) return 'Every category needs a name.';
+  if(new Set(names.map(n=>n.toLowerCase())).size !== names.length) return 'Two categories have the same name.';
+  // Only limits that are in force. A switched-off one may hold anything.
+  const live = [['All categories combined', p.combined], ...p.categories.filter(c=>!c.neverLimited).flatMap(c=>CP_COLUMNS.map(ch=>[`${c.name} · ${CP_CHANNEL_LABELS[ch]}`, c.limits[ch]]))].filter(([,l])=>l.on);
+  for(const [where,l] of live){
+    const used = CP_PERIODS.filter(([k])=>l.use[k]);
+    if(!used.length) return `${where}: turn on a day, week or month limit, or turn the whole limit off.`;
+    const blank = used.find(([k])=>String(l[k])==='');
+    if(blank) return `${where}: enter the ${blank[2]} limit, or turn it off.`;
+    if(used.some(([k])=>!/^[1-9]\d*$/.test(String(l[k])))) return `${where}: limits must be whole numbers of 1 or more.`;
+  }
+  const badQuiet = p.categories.find(c=>!c.neverLimited && c.quiet.on && (!c.quiet.start || !c.quiet.end || c.quiet.start===c.quiet.end));
+  if(badQuiet) return `${badQuiet.name}: quiet hours need a start and a different end time.`;
+  return '';
+}
+function cpDiff(a, b){
+  const out = [];
+  const say = l => cpLimitText(l) || 'No limit';
+  b.categories.forEach(c=>{
+    const was = a.categories.find(x=>x.id===c.id);
+    if(!was){ out.push(`Added the ${c.name} category${c.neverLimited?', never limited':''}`); return; }
+    if(!!was.neverLimited!==!!c.neverLimited) out.push(`${c.name}: ${c.neverLimited?'now never limited':'no longer never limited'}`);
+    if(was.name!==c.name) out.push(`Renamed ${was.name} to ${c.name}`);
+    CP_COLUMNS.forEach(ch=>{ if(say(was.limits[ch])!==say(c.limits[ch])) out.push(`${c.name} · ${CP_CHANNEL_LABELS[ch]}: ${say(was.limits[ch])} → ${say(c.limits[ch])}`); });
+    if(cpQuietText(was.quiet)!==cpQuietText(c.quiet)) out.push(`${c.name} · Quiet hours: ${cpQuietText(was.quiet)} → ${cpQuietText(c.quiet)}`);
+  });
+  a.categories.filter(x=>!b.categories.some(c=>c.id===x.id)).forEach(x=>out.push(`Deleted the ${x.name} category`));
+  if(a.defaultCategoryId!==b.defaultCategoryId) out.push(`Default category: ${cpDefaultCategory(a).name} → ${cpDefaultCategory(b).name}`);
+  if(say(a.combined)!==say(b.combined)) out.push(`All categories combined: ${say(a.combined)} → ${say(b.combined)}`);
+  return out;
+}
+function cpSave(){
+  const i = ISSUERS.find(x=>x.id===issuerState.id), e = issuerState.edit;
+  issuerState.error = cpValidate(e);
+  if(issuerState.error){ renderIssuerView(); return; }
+  e.categories.forEach(c=>{ c.name = c.name.trim(); });
+  const changes = cpDiff(cpPolicy(i.name), e);
+  if(changes.length){ e.history.unshift({ by:'Ananya Iyer', on:'Just now', changes }); i.modifiedOn = 'Just now'; }
+  COMM_POLICIES[i.name] = e;
+  issuerState.edit = null;
+  renderIssuerView();
+  showToast(changes.length ? 'Communication Policy saved. It applies from the next message.' : 'Nothing changed.');
+}
+function renderCommPolicyTab(i){
+  const editing = !!issuerState.edit;
+  const p = issuerState.edit || cpPolicy(i.name);
+  const row = (c,ci)=>{
+    const never = cpIsNeverLimited(c), isDefault = c.id===p.defaultCategoryId, name = escIncentiveText(c.name);
+    const used = cpTemplatesUsing(i.name, c.id), blocked = cpDeleteBlockedReason(p, i.name, c);
+    return `<tr>
+      <td class="cp-cat">${editing ? `
+          <div style="display:flex;gap:4px;align-items:center;"><input type="text" class="f-input cp-name-input" aria-label="Category name" placeholder="Category name" value="${name}" oninput="issuerState.edit.categories[${ci}].name=this.value">
+            ${blocked ? `<div class="cond-remove" style="opacity:.35;cursor:not-allowed;" title="${blocked}">✕</div>` : `<div class="cond-remove" title="Delete category" onclick="cpRemoveCategory(${ci})">✕</div>`}</div>
+          <label class="cp-never"><input type="checkbox" ${never?'checked':''} onchange="cpToggleNeverLimited(${ci})"> Never limited</label>
+          <label class="cp-never" title="Templates with no category are treated as this one"><input type="radio" name="cpDefault" ${isDefault?'checked':''} onchange="cpSetDefault('${c.id}')"> Default category</label>`
+        : `<b>${name}</b>${never?' <span class="badge success">Never limited</span>':''}${isDefault?' <span class="badge gray" title="Templates with no category are treated as this one">Default</span>':''}`}
+        <div class="f-hint">${used} template${used===1?'':'s'}${isDefault?', plus any with no category':''}</div></td>
+      ${never ? `<td colspan="${CP_COLUMNS.length+1}" class="cp-none">Always sent, at any hour. Still counts towards all categories combined.</td>` : `
+        ${CP_COLUMNS.map(ch=>`<td>${editing ? cpCellEdit(`${ci}.${ch}`, c.limits[ch], `${name} ${CP_CHANNEL_LABELS[ch]}`) : cpCellView(c.limits[ch])}</td>`).join('')}
+        <td>${editing ? `<div class="toggle ${c.quiet.on?'on':''}" title="Quiet hours" onclick="cpToggleQuiet(${ci})"></div>
+          ${c.quiet.on ? `<input class="cp-time" type="time" aria-label="${name} quiet hours start" value="${c.quiet.start}" onchange="issuerState.edit.categories[${ci}].quiet.start=this.value"><input class="cp-time" type="time" aria-label="${name} quiet hours end" value="${c.quiet.end}" onchange="issuerState.edit.categories[${ci}].quiet.end=this.value">`:''}`
+          : (c.quiet.on ? cpQuietText(c.quiet) : `<span class="cp-none">Off</span>`)}</td>`}
+    </tr>`;
+  };
+  return `
+    <div class="page-header" style="margin-bottom:14px;">
+      <div><p class="card-title">Communication Policy</p>
+        <p class="card-sub" style="margin:0;max-width:760px;">How many messages a customer can receive from batch and event-based nudges. A message is sent only if it is within every limit that applies. Changes apply from the next message, including for live nudges.</p></div>
+      ${editing ? `<div style="display:flex;gap:8px;"><button class="btn secondary" onclick="cpCancelEdit()">Cancel</button><button class="btn primary" onclick="cpSave()">Save Changes</button></div>`
+        : `<button class="btn secondary" onclick="cpStartEdit('${i.name}')">Edit</button>`}
+    </div>
+    ${issuerState.error ? `<div class="wiz-warn cp-warn cp-error" role="alert">${escIncentiveText(issuerState.error)}</div>` : ''}
+    <div id="cpWarnings">${cpWarningsHtml(p)}</div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="cp-grid ${editing?'editing':''}">
+      <thead><tr><th>Template Category</th>${CP_COLUMNS.map(c=>`<th>${CP_CHANNEL_LABELS[c]}</th>`).join('')}<th>Quiet Hours</th></tr></thead>
+      <tbody>${p.categories.map(row).join('')}
+        <tr class="cp-combined"><td class="cp-cat"><b>All categories combined</b></td>
+          <td>${editing ? cpCellEdit('combined', p.combined, 'All categories combined') : cpCellView(p.combined)}</td>
+          <td colspan="${CP_CHANNELS.length+1}" class="cp-none">Every message counts here, whatever its category or channel.</td></tr>
+      </tbody></table></div>
+    ${editing ? `<div class="add-link" style="margin-top:12px;" onclick="cpAddCategory()">+ Add category</div>` : ''}
+    <p class="f-hint" style="margin:12px 0 24px;">Daily limits count the calendar day. Weekly and monthly limits count the last 7 and 30 days, up to the moment of sending. Only delivered messages count. Templates with no category follow the default category.</p>
+    ${editing ? '' : `<div class="card"><p class="card-title" style="margin-bottom:8px;">Change History</p>
+      ${p.history.map(h=>`<div class="approve-row"><div class="approve-avatar">${h.by.split(' ').map(w=>w[0]).join('')}</div>
+        <div><b style="font-size:12.5px;">${h.by}</b> <span style="font-size:11.5px;color:var(--gray-500);">${h.on}</span>${h.changes.map(c=>`<div style="font-size:12.5px;color:var(--neutral-800);margin-top:2px;">${escIncentiveText(c)}</div>`).join('')}</div></div>`).join('')
+        || '<p class="card-sub" style="margin:0;">No changes yet. This issuer is on the default policy.</p>'}</div>`}`;
+}
+
+/* =========================================================================
    COMMS. TEMPLATES — verified against communication-template's real
    list/create/view (channel tabs, Issuer→Account→Name progressive reveal,
    per-channel Configure modal, default variable list).
@@ -9892,47 +10238,58 @@ const WHATSAPP_MEDIA_CONFIG = {
 };
 
 const COMMS_TEMPLATES = [
-  { id:'CT-3301', name:'EMI Conversion SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'22 Jul 2026, 10:12', message:'Hi ${customerFirstName}, convert your recent purchase to EMI in just 2 taps: ${shortUrl}' },
-  { id:'CT-3288', name:'Festive Offer Email', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'18 Jul 2026, 15:40', body:'<h2>Hi ${customerFirstName}</h2><p>Your festive EMI offer is here.</p>' },
-  { id:'CT-3270', name:'Activation Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Onb', createdOn:'10 Jul 2026, 09:05', message:'Hi ${customerFirstName}, activate your card now: ${shortUrl}' },
+  { id:'CT-3301', messageCategory:'PROMOTIONAL', dltCategory:'Promotional', name:'EMI Conversion SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'22 Jul 2026, 10:12', message:'Hi ${customerFirstName}, convert your recent purchase to EMI in just 2 taps: ${shortUrl}' },
+  { id:'CT-3288', messageCategory:'PROMOTIONAL', name:'Festive Offer Email', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'18 Jul 2026, 15:40', body:'<h2>Hi ${customerFirstName}</h2><p>Your festive EMI offer is here.</p>' },
+  { id:'CT-3270', messageCategory:'ENGAGEMENT', name:'Activation Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Onb', createdOn:'10 Jul 2026, 09:05', message:'Hi ${customerFirstName}, activate your card now: ${shortUrl}' },
+  // No category on purpose: shows how an older template is read.
   { id:'CT-3255', name:'OS-to-EMI RCS Push', channelType:'RCS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'02 Jul 2026, 12:00', message:'Convert your outstanding balance to easy EMIs, ${customerFirstName}.' },
   // Added while stress-testing the Drip builder as a real campaign
   // manager (2026-09-16) — IBL had zero WhatsApp templates, which
   // blocked building the Auth-Txn-to-EMI campaign the way the actual
   // Master PRD describes it (WhatsApp-first, per the IndusInd PWA
   // screens). A real data-completeness gap, not a builder bug.
-  { id:'CT-3310', name:'Auth-to-EMI Consent WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:00', message:'Hi ${customerFirstName}, you have an eligible transaction — convert to EMI in 2 taps: ${shortUrl}' },
-  { id:'CT-3311', name:'Auth-to-EMI Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:05', message:'Still deciding? Your EMI conversion offer is open for a limited time: ${shortUrl}' },
-  { id:'CT-3312', name:'EMI Outcome Notification WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:10', message:'Update on your EMI request: ${emiStatus}. Check Manage EMIs for details.' },
-  { id:'CT-3313', name:'Card Activation WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:15', message:'Hi ${customerFirstName}, activate your new card and set your PIN: ${shortUrl}' },
-  { id:'CT-3314', name:'PIN Setup Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:20', message:'You\'re almost there — finish setting your PIN to start using your card: ${shortUrl}' },
+  { id:'CT-3310', messageCategory:'PROMOTIONAL', name:'Auth-to-EMI Consent WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:00', message:'Hi ${customerFirstName}, you have an eligible transaction — convert to EMI in 2 taps: ${shortUrl}' },
+  { id:'CT-3311', messageCategory:'PROMOTIONAL', name:'Auth-to-EMI Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:05', message:'Still deciding? Your EMI conversion offer is open for a limited time: ${shortUrl}' },
+  { id:'CT-3312', messageCategory:'SERVICE', name:'EMI Outcome Notification WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'10 Sep 2026, 09:10', message:'Update on your EMI request: ${emiStatus}. Check Manage EMIs for details.' },
+  { id:'CT-3313', messageCategory:'ENGAGEMENT', name:'Card Activation WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:15', message:'Hi ${customerFirstName}, activate your new card and set your PIN: ${shortUrl}' },
+  { id:'CT-3320', messageCategory:'SERVICE', dltCategory:'Service', name:'Bill Due SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:00', message:'Hi ${customerFirstName}, your card bill is due on ${cardStatementDueDate}.' },
+  { id:'CT-3321', messageCategory:'SERVICE', dltCategory:'Promotional', name:'Limit Increase SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:10', message:'Hi ${customerFirstName}, you are eligible for a higher limit: ${shortUrl}' },
+  { id:'CT-3322', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'Offer Expiry Reminder SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'14 Nov 2026, 10:20', message:'Still deciding? Your offer ends soon: ${shortUrl}' },
+  { id:'CT-3330', messageCategory:'ENGAGEMENT', dltCategory:'Service', name:'AU — reward credited (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', message:'Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption.' },
+  { id:'CT-3331', messageCategory:'ENGAGEMENT', name:'AU — reward credited (Email)', channelType:'EMAIL', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:00', body:'<p>Dear ${firstName}, ${outcomeValue} Reward Points for ${offerName} are credited and available for redemption.</p>' },
+  { id:'CT-3332', messageCategory:'SERVICE', dltCategory:'Service', name:'AU — TWID redemption (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:10', message:'You have redeemed ${pointsRedeemed} Reward Points on ${merchantName}.' },
+  { id:'CT-3314', messageCategory:'ENGAGEMENT', name:'PIN Setup Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:20', message:'You\'re almost there — finish setting your PIN to start using your card: ${shortUrl}' },
 ];
-let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'' };
+let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'', category:'' };
 function commsFilterChange(k,v){ commsState[k]=v; renderCommsList(); }
 function commsSwitchTab(v){ commsState.tab=v; renderCommsList(); }
 function renderCommsList(){
   document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${commsState.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
   const filtersDisabled = !!commsState.namePrefix;
-  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account);
+  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account||commsState.category);
   const issuers = [...new Set(COMMS_TEMPLATES.map(t=>t.partnerName))];
   const vendors = [...new Set(COMMS_TEMPLATES.map(t=>t.vendorName))];
   const accounts = [...new Set(COMMS_TEMPLATES.map(t=>t.accountName))];
+  // Categories belong to an issuer, so the filter lists that issuer's when one is picked.
+  const categories = [...new Set(ISSUERS.filter(i=>!commsState.issuer||i.name===commsState.issuer).flatMap(i=>cpPolicy(i.name).categories.map(c=>escIncentiveText(c.name))))];
   document.getElementById('commsFilters').innerHTML = `
-    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('issuer',this.value)"><option value="">Issuer</option>${issuers.map(i=>`<option ${commsState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
+    <select ${filtersDisabled?'disabled':''} onchange="commsState.category='';commsFilterChange('issuer',this.value)"><option value="">Issuer</option>${issuers.map(i=>`<option ${commsState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('vendor',this.value)"><option value="">Vendor</option>${vendors.map(v=>`<option ${commsState.vendor===v?'selected':''}>${v}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('account',this.value)"><option value="">Account Name</option>${accounts.map(a=>`<option ${commsState.account===a?'selected':''}>${a}</option>`).join('')}</select>
+    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${c}" ${commsState.category===c?'selected':''}>${c}</option>`).join('')}<option value="__unset" ${commsState.category==='__unset'?'selected':''}>Not set</option></select>
     <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${commsState.namePrefix}" oninput="commsFilterChange('namePrefix',this.value)">
-    ${(commsState.namePrefix||commsState.issuer||commsState.vendor||commsState.account) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:''};renderCommsList();">Clear Filters</button>` : ''}`;
+    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:'',category:''};renderCommsList();">Clear Filters</button>` : ''}`;
 
   const list = COMMS_TEMPLATES.filter(t=> t.channelType===commsState.tab
     && (!commsState.namePrefix || t.name.toLowerCase().includes(commsState.namePrefix.toLowerCase()))
     && (!commsState.issuer || t.partnerName===commsState.issuer)
     && (!commsState.vendor || t.vendorName===commsState.vendor)
-    && (!commsState.account || t.accountName===commsState.account));
+    && (!commsState.account || t.accountName===commsState.account)
+    && (!commsState.category || (commsState.category==='__unset' ? cpTemplateCategory(t).unset : !cpTemplateCategory(t).unset && cpTemplateCategory(t).cat.name===commsState.category)));
   document.getElementById('commsListCount').textContent = `${list.length} template${list.length===1?'':'s'}`;
   document.getElementById('commsListBody').innerHTML = list.map(t=>`
     <tr onclick="openCommsView('${t.id}')">
-      <td><b>${t.name}</b></td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
+      <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
           <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
@@ -9942,7 +10299,7 @@ function renderCommsList(){
           </div>
         </div>
       </td>
-    </tr>`).join('') || `<tr><td colspan="7"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="8"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
 }
 
 let cwiz = null;
@@ -9956,6 +10313,27 @@ function openCommsEdit(id){
   switchPage('comms-create'); renderCommsCreate();
 }
 function cField(k,v){ cwiz.draft[k]=v; }
+function commsMessageLimitsHtml(d){
+  const policy = cpPolicy(d.partnerName);
+  const cat = policy.categories.find(c=>c.id===d.messageCategory);
+  return `<div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--gray-200);">
+    <p class="card-title" style="margin-bottom:12px;">Message Limits</p>
+    <div class="f-group"><label class="f-label" for="commsCategory">Template Category</label>
+      <div class="f-hint" style="margin:0 0 6px;">Decides which message limits apply to this template. Categories and their limits are set in your issuer's Communication Policy.</div>
+      <select class="f-input" id="commsCategory" onchange="cField('messageCategory',this.value);renderCommsCreate()">
+        <option value="">Select category</option>${policy.categories.map(c=>`<option value="${c.id}" ${c===cat?'selected':''}>${escIncentiveText(c.name)}</option>`).join('')}
+      </select>
+      ${cat ? `<div class="cp-note">${cpLimitsSummary(policy, cat, [d.channelType])}</div>` : ''}
+      ${commsDltWarning(d, policy, cat)}
+    </div></div>`;
+}
+// A template registered as Promotional is held by operators at night. Warn
+// only when the category would otherwise let it go out then.
+function commsDltWarning(d, policy, cat){
+  if(!cat || d.channelType!=='SMS' || d.dltCategory!=='Promotional') return '';
+  if(!cpIsNeverLimited(cat) && cat.quiet.on) return '';
+  return `<div class="wiz-warn cp-warn" style="margin-top:8px;">Registered with DLT as Promotional. Operators will hold it at night whatever its category here.</div>`;
+}
 function renderCommsCreate(){
   const d = cwiz.draft;
   const ch = CHANNEL_CONFIG_LABELS[d.channelType];
@@ -9964,7 +10342,7 @@ function renderCommsCreate(){
     <h1 class="page-title" style="margin-bottom:20px;">${cwiz.isEdit?'Edit Template':'New Template'}</h1>
     <div style="max-width:640px;">
       <div class="f-group"><label class="f-label">Issuer</label><div class="f-hint" style="margin:0 0 6px;">Select the Issuer</div>
-        <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
+        <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('messageCategory','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
           <option value="">Select issuer</option>${Object.keys(PROGRAM_OPTIONS).map(i=>`<option ${d.partnerName===i?'selected':''}>${i}</option>`).join('')}
         </select>
       </div>
@@ -9974,16 +10352,17 @@ function renderCommsCreate(){
         </select>
         ${d.accountName?`<span class="badge gray" style="margin-top:8px;">Vendor: ${d.vendorName}</span>`:''}
       </div>` : ''}
-      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" placeholder="Enter Template Name"></div>` : ''}
+      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" onchange="renderCommsCreate()" placeholder="Enter Template Name"></div>` : ''}
       ${d.name ? `
         <div class="comm-tile" style="padding:16px;">
           <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${ch}</div><div class="f-hint" style="margin-top:2px;">Configure the ${ch} template to be sent</div></div></div>
           ${d.configured ? `<span class="badge success">Configured</span>` : `<button class="btn primary small" onclick="openCommsConfigModal()">Configure</button>`}
-        </div>` : ''}
+        </div>
+        ${commsMessageLimitsHtml(d)}` : ''}
     </div>
     <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;">
       <button class="btn secondary" onclick="switchPage('comms-list')">Back</button>
-      <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name)&&!cwiz.isEdit?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
+      <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name&&d.messageCategory)?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
     </div>`;
 }
 // Verified against addCommunicationModal.js: `className="flex justify-end"`,
@@ -10110,6 +10489,13 @@ function openCommsView(id){
         ${[['Account Name',d.accountName],['Vendor',d.vendorName],['Issuer',d.partnerName],['Vendor Config Id',d.vendorConfigId],['Channel Type',d.channelType],['Created On',d.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v||'—'}</div></div>`).join('')}
       </div>
     </div>
+    ${(()=>{ const r = cpTemplateCategory(d); return `<div class="card"><p class="card-title" style="margin-bottom:8px;">Message Limits</p>
+      <div class="rev-field-row"><div class="rev-field-key">Template Category</div><div class="rev-field-val">${cpCategoryBadge(d)}</div></div>
+      ${d.dltCategory?`<div class="rev-field-row"><div class="rev-field-key">DLT Registration</div><div class="rev-field-val">${d.dltCategory}</div></div>`:''}
+      ${r.unset?`<p class="f-hint">No category set, so this template is treated as ${escIncentiveText(r.cat.name)}.</p>`:''}
+      <div class="cp-note">${cpLimitsSummary(r.policy, r.cat, [d.channelType])}</div>
+      ${commsDltWarning(d, r.policy, r.cat)}
+      <div class="rev-edit-link" style="margin-top:10px;" onclick="openIssuerPolicyByName('${d.partnerName}')">View Communication Policy</div></div>`; })()}
     ${d.message ? `<div class="card"><p class="card-title">Message Body</p><div class="card" style="background:var(--gray-25);box-shadow:none;">${d.message}</div></div>` : ''}
     ${d.body ? `<div class="card"><p class="card-title">E-mail Body</p><div class="card mono" style="background:var(--gray-25);box-shadow:none;font-size:12px;">${escIncentiveText(d.body)}</div></div>` : ''}
     ${d.contentUrl ? `<div class="card"><p class="card-title">E-mail Body</p><div class="rev-field-row"><div class="rev-field-key">Content URL</div><div class="rev-field-val"><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">${d.contentUrl}</a></div></div></div>` : ''}
