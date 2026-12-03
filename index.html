@@ -8282,19 +8282,20 @@ function reviewSections(){
     if(!(HIDDEN_STEPS_BY_NUDGE_TYPE[d.nudgeType]||[]).includes('COMMUNICATION')){
       sections.push({title:'Communication', stepId:'COMMUNICATION', rows: [
         ...(d.commBlocks||[]).map((b,i)=>[`Trigger ${i+1}`, `${b.name||'Untitled'} · ${Object.keys(b.configured||{}).filter(k=>b.configured[k]).join(', ')||'no channels configured'}`]),
+        ...cpTemplateRows(d),
         ...retryReviewRows(d.commBlocks),
         ...dncRows(),
       ]});
-      sections.push(...cpNudgeReviewSection(d, 'COMMUNICATION'), ...cpEstimateSection(d));
+      sections.push(...cpEstimateSection(d));
     } else {
       sections.push({title:'Communication', stepId:'ELIGIBILITY', rows: dncRows()});
     }
   } else {
     sections.push({title:'Message Content', stepId:'MESSAGE_CONTENT', rows:[
       ['Communication Templates', (d.commBlocks||[]).flatMap(b=>Object.keys(b.configured||{}).filter(k=>b.configured[k])).join(', ')||'—'],
+      ...cpTemplateRows(d),
       ...retryReviewRows(d.commBlocks),
     ]});
-    sections.push(...cpNudgeReviewSection(d, 'MESSAGE_CONTENT'));
     sections.push({title:'Cooldown', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
   }
   return sections;
@@ -10198,25 +10199,10 @@ function cpNudgeTemplates(d){
   }));
   return out;
 }
-function cpNudgeReviewSection(d, stepId){
-  const used = cpNudgeTemplates(d);
-  if(!used.length) return [];
-  const byCat = new Map();
-  used.forEach(({t})=>{
-    const r = cpTemplateCategory(t);
-    if(!byCat.has(r.cat)) byCat.set(r.cat, { policy:r.policy, channels:new Set() });
-    byCat.get(r.cat).channels.add(t.channelType);
-  });
-  const lines = [...byCat].map(([cat,g])=>`<div><b>${escIncentiveText(cat.name)}:</b> ${cpCategoryLimitsText(cat, [...g.channels])}</div>`);
-  const policy = [...byCat.values()][0].policy;
-  const combined = cpLimitText(policy.combined);
-  if([...byCat.keys()].some(c=>!cpIsNeverLimited(c))){
-    if(combined) lines.push(`<div><b>Combined limit:</b> ${combined}</div>`);
-    lines.push(`<div><b>Quiet hours:</b> ${cpQuietText(policy.quiet)}</div>`);
-  }
-  return [{ title:'Message Limits', stepId,
-    sentence: lines.join('') + `<div class="f-hint">Set in the issuer's Communication Policy.</div>`,
-    rows: used.map(({t,fallback})=>[`${CP_CHANNEL_LABELS[t.channelType]}${fallback?' (fallback)':''} · ${escIncentiveText(t.name)}`, cpCategoryBadge(t)]) }];
+// One row per template with its category. The limits themselves are in the
+// Communication Policy, so they are not repeated on every nudge.
+function cpTemplateRows(d){
+  return cpNudgeTemplates(d).map(({t,fallback})=>[`${CP_CHANNEL_LABELS[t.channelType]}${fallback?' (fallback)':''} · ${escIncentiveText(t.name)}`, cpCategoryBadge(t)]);
 }
 
 /* ---- issuer list and issuer page ---- */
