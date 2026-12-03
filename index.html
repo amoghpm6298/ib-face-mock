@@ -840,6 +840,20 @@
   .cond-sentence:hover .cond-remove{opacity:1;}
   .rev-sentence b{font-weight:600;}
 
+  /* Incentive control group */
+  .cg-table td,.cg-table th{white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .cg-table th.num,.cg-table td.num{text-align:right;}
+  .cg-table.cg-static tbody tr:hover{background:none;cursor:default;}
+  .cg-table tbody tr:focus-visible{outline:2px solid var(--blue-cta);outline-offset:-2px;}
+  .cg-scroll{overflow-x:auto;}
+  .cg-table thead tr:first-child th[colspan]{text-align:center;padding-bottom:2px;border-bottom:none;}
+  .cg-table thead tr+tr th{padding-top:2px;border-radius:0;}
+  .cg-table .cg-group{border-left:1px solid var(--gray-200);}
+  .cg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;}
+  .cg-head .card-title{margin:0;}
+  .cg-head .card-sub{margin:2px 0 0;}
+  .cg-back{color:var(--blue-cta);cursor:pointer;background:none;border:none;padding:0;font:inherit;}
+
   /* Communication Policy */
   .cp-tabs{flex-wrap:wrap;}
   .cp-comms td{vertical-align:top;white-space:normal;}
@@ -3635,6 +3649,18 @@ function renderRecon(){
 
 /* ---------------- Drawer (Case Detail) ---------------- */
 let currentDrawerCaseId = null;
+// The incentives a customer got, and any they qualified for but were held
+// back from, so support can see why a rate was not applied.
+const CASE_INCENTIVES = {
+  'TEMI-30170': [{batchId:'BATCH-5620', id:'INC-922', group:'test'}],
+  'TEMI-30142': [{batchId:'BATCH-5620', id:'INC-923', group:'control'}],
+};
+function caseIncentivesHtml(c){
+  return (CASE_INCENTIVES[c.id]||[]).map(x=>{
+    const inc = JOURNEY_BATCHES.find(b=>b.id===x.batchId).incentives.find(i=>i.id===x.id);
+    return `<div class="nudge-row"><button class="cg-back" onclick="openIncentiveFromCase('${x.batchId}','${x.id}')">${escIncentiveText(inc.name)}</button>${x.group==='control'?'<span class="badge gray">Control – not applied</span>':'<span class="badge success">Applied</span>'}</div>`;
+  }).join('') || '<div class="nudge-row"><span>No incentives</span></div>';
+}
 function openDrawer(id){
   const c = CASES.find(x=>x.id===id);
   if(!c) return;
@@ -3768,6 +3794,9 @@ function openDrawer(id){
       <div class="stepper">${stepsHtml}</div>
 
       ${txnHtml}
+
+      <p class="section-title">Incentives</p>
+      <div class="nudge-block" id="caseIncentives">${caseIncentivesHtml(c)}</div>
 
       <p class="section-title">Nudge Correlation</p>
       <div class="nudge-block">
@@ -9151,7 +9180,38 @@ const BATCH_STATUS_META = {
   COMPLETED:{label:'Completed', badge:'gray'}, TERMINATED:{label:'Terminated', badge:'error'}, DRAFT:{label:'Draft', badge:'gray'},
 };
 
+// Incentive-Control-Group-PRD.md. Sample results for one incentive: test and
+// control customers are split 10/30/50/10 across the four propensity groups in
+// each decile, and the arrays are the customers who completed in each group.
+const CG_PROPENSITY = ['1–3','4–6','7–10','Missing'];
+function cgSample(deciles, size, testDone, controlDone, o){
+  const share = [.1,.3,.5,.1];
+  const side = (n, done, land, select, ticket)=>share.map((x,i)=>({ customers:Math.round(n*x), landing:Math.round(n*x*land), selection:Math.round(n*x*select), completed:done[i], amount:done[i]*ticket }));
+  return deciles.flatMap(decile=>{
+    const t = side(size*.8, testDone, ...o.test), c = side(size*.2, controlDone, ...o.control);
+    return CG_PROPENSITY.map((propensity,i)=>({ decile, propensity, test:t[i], control:c[i] }));
+  });
+}
+function cgRoiIncentive(id, name, roi, rule, results){
+  return { id, name, status:'ACTIVE', outcomeType:'ROI_EMI', outcome:`Offer ROI = ${roi}%`, controlPct:20,
+    startDate:'01 Aug 2026', endDate:'30 Sep 2026', eligibility:[{field:'decile', value:null, values:[], selectedStatuses:[], ...rule}], results };
+}
 const JOURNEY_BATCHES = [
+  { id:'BATCH-5620', name:'T2E Price Test', journeyTitle:'Txn-to-EMI', journeyType:'TXN_EMI', journeyVariant:'Standard Txn-to-EMI', issuer:'IndusInd Bank (IBL)',
+    status:'ACTIVE', mode:'LIVE', startDate:'01 Aug 2026', endDate:'30 Sep 2026', createdBy:'Ananya Iyer', createdOn:'31 Jul 2026',
+    description:'A different interest rate for each decile, compared with the usual rate.', expectedConversion:'6', userBaseFile:'t2e_price_test.csv — 68,000 rows',
+    notifyEmail:'ops-alerts@hyperface.co', notifyTime:'09:00', incentives:[
+      cgRoiIncentive('INC-921','Decile 0 to 1, 12%',12,{operator:'RANGE',values:['0','1']}, cgSample([0,1],3000,[17,79,156,22],[3,15,31,5],{test:[.34,.20,20500],control:[.33,.16,20800]})),
+      cgRoiIncentive('INC-922','Decile 2, 13%',13,{operator:'EQ',value:'2'}, cgSample([2],8000,[35,154,346,47],[7,29,66,10],{test:[.31,.17,20014],control:[.30,.14,20000]})),
+      cgRoiIncentive('INC-923','Decile 3, 14%',14,{operator:'EQ',value:'3'}, cgSample([3],10000,[40,168,380,52],[8,30,72,10],{test:[.30,.15,20000],control:[.28,.12,21000]})),
+      cgRoiIncentive('INC-924','Decile 4, 16%',16,{operator:'EQ',value:'4'}, cgSample([4],10000,[22,110,245,43],[5,25,60,10],{test:[.26,.11,21200],control:[.26,.11,21100]})),
+      cgRoiIncentive('INC-925','Decile 5, 17%',17,{operator:'EQ',value:'5'}, cgSample([5],9000,[17,82,180,31],[4,22,49,8],{test:[.25,.10,21800],control:[.25,.10,21600]})),
+      cgRoiIncentive('INC-926','Decile 6, 18%',18,{operator:'EQ',value:'6'}, cgSample([6],8000,[12,58,130,24],[5,21,51,9],{test:[.24,.09,22400],control:[.24,.11,21900]})),
+      cgRoiIncentive('INC-927','Decile 7 to 9, 21%',21,{operator:'RANGE',values:['7','9']}, cgSample([7,8,9],5000,[7,31,72,10],[2,9,20,3],{test:[.22,.08,23000],control:[.22,.08,22000]})),
+      cgRoiIncentive('INC-928','No decile, 16%',16,{operator:'MISSING'}, cgSample(['Missing'],2000,[5,24,52,9],[1,6,12,2],{test:[.26,.12,21000],control:[.26,.12,21000]})),
+      {id:'INC-929', name:'High Propensity PF Waiver', status:'ACTIVE', outcomeType:'PROCESSING_FEE_EMI', outcome:'Offer PF = 0', eligibleCustomers:'34,000',
+       startDate:'01 Aug 2026', endDate:'30 Sep 2026', eligibility:[{field:'propensity', operator:'RANGE', value:null, values:['7','10'], selectedStatuses:[]}] },
+    ] },
   { id:'BATCH-5511', name:'Aug Festive Batch', journeyTitle:'Txn-to-EMI', journeyType:'TXN_EMI', journeyVariant:'Standard Txn-to-EMI', issuer:'IndusInd Bank (IBL)',
     status:'ACTIVE', mode:'LIVE', startDate:'01 Aug 2026', endDate:'30 Sep 2026', createdBy:'Ananya Iyer', createdOn:'22 Jul 2026',
     description:'Festive-season push converting recent authorizations to EMI.', expectedConversion:'12', userBaseFile:'aug_festive_userbase.csv — 41,200 rows',
@@ -9467,20 +9527,117 @@ function renderAddRecordsDrawer(){
     </div>
   `, 480);
 }
-function openIncentiveDetailDrawer(incId){
-  const b = bwiz.draft;
-  const i = (b.incentives||[]).find(x=>x.id===incId);
-  openSideDrawer(`
-    <div class="sd-head"><div class="sd-title">${i.name}</div><div class="sd-icon-btn" onclick="closeSideDrawer()">✕</div></div>
-    <div class="sd-body">
-      <span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span>
-      <div class="card" style="margin-top:14px;">
-        ${[['Incentive Title',i.name],['Eligible Customers',i.eligibleCustomers||'—'],['Outcome',i.outcome||'—'],['Start Date',i.startDate||'—'],['End Date',i.endDate||'—']]
-          .map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}
-      </div>
+
+/* ---------------- Incentive control group: results ---------------- */
+const CG_MEASURES = ['customers','landing','selection','completed','amount'];
+function cgSum(cells, side){ return Object.fromEntries(CG_MEASURES.map(m=>[m, cells.reduce((n,c)=>n+c[side][m],0)])); }
+function cgCompare(cells){
+  const test = cgSum(cells,'test'), control = cgSum(cells,'control');
+  const rate = x=>x.customers ? x.completed/x.customers : null;
+  const t = rate(test), c = rate(control);
+  let result = 'Not clear yet';
+  if(t!==null && c!==null){
+    // Two-sided test of two proportions at 95% confidence.
+    const all = (test.completed+control.completed)/(test.customers+control.customers);
+    const se = Math.sqrt(all*(1-all)*(1/test.customers+1/control.customers));
+    if(se && Math.abs(t-c)/se>=1.96) result = t>c ? 'Test is higher' : 'Control is higher';
+  }
+  return { test, control, testRate:t, controlRate:c, diff:t===null||c===null ? null : t-c, result };
+}
+const cgNum = n=>n.toLocaleString('en-IN');
+const cgPct = x=>x===null ? '—' : (x*100).toFixed(1)+'%';
+const cgPerCustomer = x=>x.customers ? '₹'+cgNum(Math.round(x.amount/x.customers)) : '—';
+// From the rounded rates, so the difference always matches the two on screen.
+function cgDiff(r){
+  if(r.diff===null) return '—';
+  const d = Math.round((Number((r.testRate*100).toFixed(1))-Number((r.controlRate*100).toFixed(1)))*10)/10;
+  return `${d>0?'+':d<0?'−':''}${Math.abs(d).toFixed(1)} points`;
+}
+const cgResultBadge = r=>`<span class="badge ${r==='Test is higher'?'success':r==='Control is higher'?'warning':'gray'}">${r}</span>`;
+function cgValues(r){ return [cgNum(r.test.customers), cgNum(r.control.customers), cgPct(r.testRate), cgPct(r.controlRate), cgPerCustomer(r.test), cgPerCustomer(r.control), cgDiff(r)]; }
+// Test and Control sit under each measure, so the table fits without scrolling.
+function cgHeadHtml(first){
+  const groups = ['Customers','Conversion','EMI per Customer'];
+  return `<thead><tr>${first.map(h=>`<th rowspan="2" scope="col">${h}</th>`).join('')}${groups.map(g=>`<th colspan="2" scope="colgroup" class="cg-group">${g}</th>`).join('')}<th rowspan="2" scope="col" class="num cg-group">Conversion Difference</th><th rowspan="2" scope="col">Result</th></tr>
+    <tr>${groups.map(()=>'<th scope="col" class="num cg-group">Test</th><th scope="col" class="num">Control</th>').join('')}</tr></thead>`;
+}
+const cgRowHtml = r=>cgValues(r).map(v=>`<td class="num">${v}</td>`).join('')+`<td>${cgResultBadge(r.result)}</td>`;
+const cgHasControl = i=>!!i.controlPct;
+const cgControlText = i=>cgHasControl(i) ? `${i.controlPct}%` : '—';
+function incentiveEligibleCount(i){
+  return i.results ? cgNum(cgSum(i.results,'test').customers+cgSum(i.results,'control').customers) : (i.eligibleCustomers||'—');
+}
+const CG_UPDATED = 'Updated today at 09:00';
+function cgBatchSection(d){
+  const list = (d.incentives||[]).filter(cgHasControl);
+  if(!list.length) return '';
+  return `<div class="card" id="cgBatch" style="margin-top:20px;">
+    <div class="cg-head"><div><p class="card-title">Test vs Control <span class="sb-new-tag">NEW</span></p>
+      <p class="card-sub">Customers who got each incentive, compared with customers who qualified but did not get it. ${CG_UPDATED}.</p></div>
+      <button class="btn secondary small" onclick="cgDownload()">Download</button></div>
+    <div class="table-wrap cg-scroll"><table class="cg-table">${cgHeadHtml(['Incentive'])}
+    <tbody>${list.map(i=>`<tr tabindex="0" onclick="openIncentiveView('${i.id}')" onkeydown="if(event.key==='Enter')openIncentiveView('${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td>${cgRowHtml(cgCompare(i.results||[]))}</tr>`).join('')}</tbody></table></div>
+    <div class="f-hint" style="margin-top:10px;">A result is shown once the difference in conversion is unlikely to be chance. Until then it is not clear yet.</div>
+  </div>`;
+}
+function cgCsv(d){
+  const q = v=>`"${String(v).replace(/"/g,'""')}"`;
+  const head = ['Incentive ID','Incentive','Outcome','Control Group %','Decile','Propensity',
+    ...['Test','Control'].flatMap(x=>['Customers','Landing','Selection','Completed','Conversion %','EMI Amount Booked'].map(m=>`${x} ${m}`)),'Difference (points)','Result'];
+  const side = (x,rate)=>[x.customers,x.landing,x.selection,x.completed,rate===null?'':(rate*100).toFixed(1),x.amount];
+  const rows = (d.incentives||[]).filter(cgHasControl).flatMap(i=>{
+    const line = (decile,propensity,cells)=>{ const r = cgCompare(cells);
+      return [i.id,i.name,i.outcome,i.controlPct,decile,propensity,...side(r.test,r.testRate),...side(r.control,r.controlRate),cgDiff(r).replace(' points','').replace('−','-').replace('—',''),r.result]; };
+    const all = i.results||[];
+    return [line('All','All',all), ...all.map(c=>line(c.decile,c.propensity.replace('–',' to '),[c]))];
+  });
+  return [[d.name, CG_UPDATED], head, ...rows].map(x=>x.map(q).join(',')).join('\r\n');
+}
+function cgDownload(){
+  const d = bwiz.draft, a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿'+cgCsv(d)], {type:'text/csv;charset=utf-8'}));
+  a.download = `${d.name.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase()}-test-vs-control.csv`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function openIncentiveView(incId){ jbvState = { tab:'incentives', incentiveId:incId }; renderBatchView(); window.scrollTo(0,0); }
+function openIncentiveFromCase(batchId, incId){ closeDrawer(); openBatchView(batchId); openIncentiveView(incId); }
+function closeIncentiveView(){ jbvState = { tab:'incentives' }; renderBatchView(); }
+function incentiveAnalyticsHtml(i){
+  if(!cgHasControl(i)) return `<div class="card"><p class="card-title">Analytics</p>
+    <div class="kpi-grid" style="margin:12px 0 0;"><div class="kpi-card"><div class="kpi-label">Eligible Customers</div><div class="kpi-value">${incentiveEligibleCount(i)}</div></div></div></div>`;
+  if(!i.results) return `<div class="card"><p class="card-title">Test vs Control</p><div class="placeholder">Results will show here once customers have been split.</div></div>`;
+  const r = cgCompare(i.results);
+  const funnel = (name,x,rate)=>`<tr><td><b>${name}</b></td>${[cgNum(x.customers),cgNum(x.landing),cgNum(x.selection),cgNum(x.completed),cgPct(rate),cgPerCustomer(x)].map(v=>`<td class="num">${v}</td>`).join('')}</tr>`;
+  const summary = r.result==='Not clear yet' ? 'It is not clear yet whether this incentive changes conversion.' : `${r.result} by ${cgDiff(r).replace(/^[+−]/,'')}.`;
+  return `<div class="card" id="cgFunnel" style="margin-bottom:20px;">
+      <div class="cg-head"><div><p class="card-title">Test vs Control <span class="sb-new-tag">NEW</span></p><p class="card-sub">Each customer is counted once at each step. ${CG_UPDATED}.</p></div></div>
+      <div class="table-wrap cg-scroll"><table class="cg-table cg-static"><thead><tr><th></th>${['Customers','Landing','Selection','Completed','Conversion Rate','EMI per Customer'].map(h=>`<th class="num">${h}</th>`).join('')}</tr></thead>
+      <tbody>${funnel('Test',r.test,r.testRate)}${funnel('Control',r.control,r.controlRate)}</tbody></table></div>
+      <p style="margin:12px 0 0;font-size:13px;font-weight:600;">${summary}</p>
     </div>
-    <div class="sd-foot"><button class="btn primary" onclick="closeSideDrawer()">Close</button></div>
-  `, 480);
+    <div class="card" id="cgCells">
+      <div class="cg-head"><div><p class="card-title">By Decile and Propensity</p><p class="card-sub">Small groups take longer to show a clear result.</p></div></div>
+      <div class="table-wrap cg-scroll"><table class="cg-table cg-static">${cgHeadHtml(['Decile','Propensity'])}
+      <tbody>${i.results.map(c=>`<tr><td>${c.decile}</td><td>${c.propensity}</td>${cgRowHtml(cgCompare([c]))}</tr>`).join('')}</tbody></table></div>
+    </div>`;
+}
+function renderIncentiveView(d, i){
+  const sm = BATCH_STATUS_META[i.status]||{badge:'gray',label:i.status};
+  const row = ([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
+  const elig = (i.eligibility||[]).map(formatEligibilityCriteria).filter(Boolean).map(x=>x.replace(/ [<>=]+ (?=[A-Z])/,' ').replace(/(Equals|Greater|Lesser)/,w=>w.toLowerCase()));
+  document.getElementById('jbViewRoot').innerHTML = `
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Journeys / <button class="cg-back" onclick="closeIncentiveView()">${escIncentiveText(d.name)}</button> / Incentives / <b style="color:var(--neutral-800);">${escIncentiveText(i.name)}</b></div>
+    <h1 class="page-title">${escIncentiveText(i.name)}</h1>
+    ${i.description?`<p class="page-sub">${escIncentiveText(i.description)}</p>`:''}
+    <div class="view-status-row"><span class="badge ${sm.badge}">${sm.label}</span><span class="mono" style="font-size:12px;">${i.id}</span></div>
+    <div class="row-flex" style="margin-bottom:20px;">
+      <div class="card"><p class="card-title">Basic Details</p>
+        ${[['Eligible Customers',incentiveEligibleCount(i)],['Control Group',cgHasControl(i)?`${i.controlPct}% of eligible customers`:'No control group'],['Start Date',i.startDate||'—'],['End Date',i.endDate||'—']].map(row).join('')}</div>
+      <div class="card"><p class="card-title">Eligibility and Outcome</p>
+        ${row(['Eligibility Criteria', elig.map(escIncentiveText).join('<br>AND ')||'—'])}
+        ${row(['Outcome', escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)])}</div>
+    </div>
+    ${incentiveAnalyticsHtml(i)}`;
 }
 
 /* ---------------- Batch Creation: view/detail ---------------- */
@@ -9488,6 +9645,8 @@ let jbvState = { tab:'overview' };
 function openBatchView(id){ bwiz = { stepIdx:0, isEdit:true, draft: JSON.parse(JSON.stringify(JOURNEY_BATCHES.find(b=>b.id===id))) }; jbvState={tab:'overview'}; switchPage('jb-view'); renderBatchView(); }
 function renderBatchView(){
   const d = bwiz.draft;
+  const viewing = jbvState.incentiveId && (d.incentives||[]).find(x=>x.id===jbvState.incentiveId);
+  if(viewing){ renderIncentiveView(d, viewing); return; }
   const sm = BATCH_STATUS_META[d.status];
   const showComms = ['ACTIVE','COMPLETED'].includes(d.status);
   document.getElementById('jbViewRoot').innerHTML = `
@@ -9545,10 +9704,11 @@ function renderBatchView(){
           <button class="btn primary small" onclick="openIncentiveCreate('${d.id}')">+ Create Incentive</button>
         </div>
         <p class="card-sub">ROI / Processing-Fee discount incentives layered on top of this batch.</p>
-        <div class="table-wrap"><table><thead><tr><th>Incentive Title</th><th>Eligible Customers</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
-        <tbody>${(d.incentives||[]).map(i=>`<tr onclick="openIncentiveDetailDrawer('${i.id}')"><td><b>${i.name}</b></td><td>${i.eligibleCustomers||'—'}</td><td>${i.outcome||`${i.type}, ${i.mode}, ${i.value}`}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('') || `<tr><td colspan="6"><div class="placeholder">No incentives on this batch yet.</div></td></tr>`}</tbody>
+        <div class="table-wrap"><table><thead><tr><th>Incentive Title</th><th>Eligible Customers</th><th>Control Group</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
+        <tbody>${(d.incentives||[]).map(i=>`<tr onclick="openIncentiveView('${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${i.outcome||`${i.type}, ${i.mode}, ${i.value}`}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('') || `<tr><td colspan="7"><div class="placeholder">No incentives on this batch yet.</div></td></tr>`}</tbody>
         </table></div>
       </div>
+      ${cgBatchSection(d)}
     ` : `
       <div class="card">
         <p class="card-title">Communication Strategy</p>
@@ -9573,6 +9733,7 @@ const ELIGIBILITY_FILTERS = [
 ];
 const CONDITION_OPTIONS = [{label:'> Greater than',value:'GT'},{label:'>= Greater than or equal to',value:'GTE'},{label:'< Lesser than',value:'LT'},{label:'<= Lesser than or equal to',value:'LTE'},{label:'= Equals',value:'EQ'}];
 const PROPENSITY_CONDITION_OPTIONS = [{label:'Range',value:'RANGE'}, ...CONDITION_OPTIONS];
+const DECILE_CONDITION_OPTIONS = [...PROPENSITY_CONDITION_OPTIONS, {label:'Is missing',value:'MISSING'}];
 const JOURNEY_STATUSES = ['NOT_STARTED','IN_PROGRESS'];
 const OUTCOME_TYPES = [{label:'ROI (EMI)',value:'ROI_EMI'},{label:'Processing Fee (EMI)',value:'PROCESSING_FEE_EMI'}];
 const OUTCOME_SUBTYPES = [{label:'Relative',value:'RELATIVE'},{label:'Flat',value:'FLAT'}];
@@ -9581,11 +9742,24 @@ let iwiz = null;
 function openIncentiveCreate(batchId){
   iwiz = { stepIdx:0, batchId, draft:{ title:'', description:'', durationStart:'', durationEnd:'',
     eligibility:[{field:'',operator:'',value:null,values:[],selectedStatuses:[]}],
-    outcomeType:'', outcomeSubtype:'', outcomeValue:'', hasMinCap:false, minCapSubtype:'', minCapValue:'' } };
+    outcomeType:'', outcomeSubtype:'', outcomeValue:'', hasMinCap:false, minCapSubtype:'', minCapValue:'', controlPct:'' } };
   switchPage('incentive-create'); renderIncentiveWizard();
 }
 function iwizGoStep(i){ if(i<=iwiz.stepIdx){ iwiz.stepIdx=i; renderIncentiveWizard(); } }
-function iwizNext(){ if(iwiz.stepIdx<INCENTIVE_STEPS.length-1){ iwiz.stepIdx++; renderIncentiveWizard(); } }
+// Blank means no control group. Otherwise a whole number from 1 to 50.
+function controlPctValid(v){ return v==='' || (/^\d+$/.test(v) && Number(v)>=1 && Number(v)<=50); }
+function controlPctInput(v){
+  iwiz.draft.controlPct = v.trim();
+  const ok = controlPctValid(iwiz.draft.controlPct);
+  document.getElementById('cgNote').style.display = iwiz.draft.controlPct && ok ? '' : 'none';
+  if(ok) document.getElementById('cgError').style.display = 'none';
+}
+function iwizNext(){
+  if(INCENTIVE_STEPS[iwiz.stepIdx].id==='ELIGIBILITY_CRITERIA' && !controlPctValid(iwiz.draft.controlPct)){
+    document.getElementById('cgError').style.display = ''; document.getElementById('cgPct').focus(); return;
+  }
+  if(iwiz.stepIdx<INCENTIVE_STEPS.length-1){ iwiz.stepIdx++; renderIncentiveWizard(); }
+}
 function iwizBack(){ if(iwiz.stepIdx>0){ iwiz.stepIdx--; renderIncentiveWizard(); } else { switchPage('jb-view'); } }
 function iField(k,v){ iwiz.draft[k]=v; }
 function iwizFooter(opts){
@@ -9617,6 +9791,7 @@ function ieligToggleTag(idx, tag){ const c=iwiz.draft.eligibility[idx]; const cu
 function ieligOperatorChange(idx, op){
   const c = iwiz.draft.eligibility[idx];
   if(op==='RANGE'){ c.operator='RANGE'; c.values=[c.values?.[0]||'', c.values?.[1]||'']; c.value=null; }
+  else if(op==='MISSING'){ c.operator=op; c.value=null; c.values=[]; }
   else { c.operator=op; c.value=c.value ?? c.values?.[0] ?? ''; c.values=[]; }
   renderIncentiveStep('ELIGIBILITY_CRITERIA');
 }
@@ -9641,14 +9816,14 @@ function ieligCardBody(idx, c){
   }
   if(c.field==='propensity' || c.field==='decile'){
     const isRange = c.operator==='RANGE';
-    const opts = PROPENSITY_CONDITION_OPTIONS;
+    const opts = c.field==='decile' ? DECILE_CONDITION_OPTIONS : PROPENSITY_CONDITION_OPTIONS;
     return `<div style="background:#fff;padding:8px;margin:8px 0;border-top:1px solid var(--gray-200);border-radius:10px;display:flex;gap:8px;align-items:flex-start;">
       <select style="width:45%;" onchange="ieligOperatorChange(${idx},this.value)"><option value="">Operator</option>${opts.map(o=>`<option value="${o.value}" ${c.operator===o.value?'selected':''}>${o.label}</option>`).join('')}</select>
       ${isRange ? `
         <input class="f-input" type="text" style="max-width:90px;" value="${c.values?.[0]||''}" placeholder="Value" oninput="iwiz.draft.eligibility[${idx}].values[0]=this.value">
         <span style="margin-top:8px;">and</span>
         <input class="f-input" type="text" style="max-width:90px;" value="${c.values?.[1]||''}" placeholder="Value" oninput="iwiz.draft.eligibility[${idx}].values[1]=this.value">
-      ` : `<input class="f-input" type="text" style="max-width:120px;" value="${c.value??c.values?.[0]??''}" placeholder="Value" oninput="iwiz.draft.eligibility[${idx}].value=this.value">`}
+      ` : c.operator==='MISSING' ? '' : `<input class="f-input" type="text" style="max-width:120px;" value="${c.value??c.values?.[0]??''}" placeholder="Value" oninput="iwiz.draft.eligibility[${idx}].value=this.value">`}
     </div>`;
   }
   if(c.field==='rateOfInterest'){
@@ -9674,6 +9849,7 @@ function formatEligibilityCriteria(c){
   const fieldLabel = ELIGIBILITY_FILTERS.find(f=>f.value===c.field)?.label ?? c.field;
   if(c.field==='journey_status') return `${fieldLabel}: ${(c.selectedStatuses||[]).join(', ')||'—'}`;
   if(c.field==='smartTagName') return `${fieldLabel}: ${(c.values||[]).join(', ')||'—'}`;
+  if(c.operator==='MISSING') return `${fieldLabel} is missing`;
   if(c.operator==='RANGE') return `${fieldLabel} between ${c.values?.[0]??'—'} and ${c.values?.[1]??'—'}`;
   const opLabel = (c.operator==='RANGE' ? 'Range' : (CONDITION_OPTIONS.find(o=>o.value===c.operator)?.label ?? c.operator));
   return `${fieldLabel} ${opLabel} ${c.value??'—'}`;
@@ -9752,6 +9928,8 @@ function fieldOverlap(field, a, b){
     if(!shared.length) return { overlap:false };
     return { overlap:true, detail:`Journey Status ${shared.join(', ')}` };
   }
+  // No decile never matches a decile number.
+  if(a.operator==='MISSING' || b.operator==='MISSING') return a.operator===b.operator ? { overlap:true, detail:`no ${label.toLowerCase()}` } : { overlap:false };
   const ia = numericInterval(a), ib = numericInterval(b);
   if(!ia || !ib) return { overlap:true, detail:label };
   const both = intersectIntervals(ia, ib);
@@ -9836,6 +10014,12 @@ function renderIncentiveStep(stepId){
           </div>`).join('')}
         ${used.length < ELIGIBILITY_FILTERS.length ? `<div class="add-link" onclick="ieligAdd()">${ic('workflow')} Add filter</div>` : ''}
       </div>
+      <div class="f-group"><label class="f-label" for="cgPct">Control Group % <span class="sb-new-tag">NEW</span></label>
+        <div class="f-hint" style="margin:0 0 6px;">This share of eligible customers will not get the incentive, so you can compare results. Leave blank to give it to everyone.</div>
+        <input class="f-input" id="cgPct" type="text" inputmode="numeric" style="max-width:120px;" placeholder="e.g. 20" value="${escIncentiveText(d.controlPct)}" oninput="controlPctInput(this.value)">
+        <div class="f-hint" id="cgError" role="alert" style="display:none;color:var(--error-text);font-weight:600;">Enter a whole number from 1 to 50, or leave it blank.</div>
+        <div class="wiz-warn" id="cgNote" style="margin-top:10px;${d.controlPct && controlPctValid(d.controlPct)?'':'display:none;'}">Nudges also reach the control group. Do not mention this offer's rate or fee in them.</div>
+      </div>
       ${iwizFooter()}`;
   } else if(stepId==='OUTCOME_DEFINITION'){
     const key = `${d.outcomeType}|${d.outcomeSubtype}`;
@@ -9890,6 +10074,7 @@ function renderIncentiveStep(stepId){
       </div>
       <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Eligibility Criteria</div><div class="rev-edit-link" onclick="iwizGoStep(1)">Edit</div></div>
         ${elig.length ? elig.map((c,i)=>`<div class="rev-field-row">${i>0?'<div class="rev-field-key">AND</div>':'<div class="rev-field-key"></div>'}<div class="rev-field-val">${formatEligibilityCriteria(c)}</div></div>`).join('') : `<div class="rev-field-row"><div class="rev-field-val" style="color:var(--gray-500);">No eligibility criteria defined</div></div>`}
+        <div class="rev-field-row"><div class="rev-field-key">Control Group</div><div class="rev-field-val">${d.controlPct ? `${100-Number(d.controlPct)}% test, ${Number(d.controlPct)}% control` : 'No control group'}</div></div>
       </div>
       <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Outcome Definition</div><div class="rev-edit-link" onclick="iwizGoStep(2)">Edit</div></div>
         <div class="rev-field-row"><div class="rev-field-val">${outcomeTypeLabel}, ${outcomeSubtypeLabel}, ${d.outcomeValue||'—'}</div></div>
@@ -9906,6 +10091,7 @@ function submitIncentive(){
   const prefix = OUTCOME_PREFIX[`${d.outcomeType}|${d.outcomeSubtype}`] || '';
   (b.incentives = b.incentives||[]).unshift({ id:'INC-'+(900+Math.floor(Math.random()*90)), name:d.title||'Untitled Incentive',
     outcome:`${prefix} ${d.outcomeValue||'—'}${d.outcomeSubtype==='RELATIVE'?'%':''}`, eligibleCustomers:'—',
+    description:d.description, controlPct:Number(d.controlPct)||null,
     outcomeType:d.outcomeType, eligibility:JSON.parse(JSON.stringify(d.eligibility||[])),
     startDate:d.durationStart||'—', endDate:d.durationEnd||'—', status:'ACTIVE' });
   bwiz = { stepIdx:0, isEdit:true, draft: JSON.parse(JSON.stringify(b)) };
