@@ -1896,7 +1896,7 @@ const NAV = [
   {type:'submenu', icon:'chart', label:'Analytics', children:[
     {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', page:'reports-emi', emi:true}]},
   {type:'submenu', icon:'sliders', label:'Setup', children:[
-    {label:'Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
+    {label:'EMI Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
   {type:'submenu', icon:'workflow', label:'Campaigns', children:[
     {label:'Cohorts', page:'jb-list', emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
     {label:'Nudges', page:'enudges-list', pages:['enudges-list','nudges-create','nudges-view','comms-view'], emi:true}]},
@@ -10488,7 +10488,7 @@ function renderPlans(){
   const list = PLAN_MASTER.filter(p=>(p.issuer||'IBL')===emiIssuer).filter(p=>(!planState.program || p.allPrograms || p.programs.includes(planState.program)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
   const pg = listPage('plans', list, renderPlans);
   document.getElementById('plansRoot').innerHTML = `
-    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">Plans</h1><p class="page-sub">The EMI plans the bank can book, and the programs each one applies to.</p></div>
+    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Plans</h1><p class="page-sub">The EMI plans the bank can book, and the programs each one applies to.</p></div>
       <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<div class="dl-create">
         <button class="btn primary" id="planCreateBtn" aria-expanded="${!!planState.menu}" onclick="planState.menu=!planState.menu;renderPlans()">+ Create Plan</button>
         ${planState.menu ? `<div class="dl-create-backdrop" onclick="planState.menu=false;renderPlans()"></div>
@@ -10547,7 +10547,7 @@ function renderPlanCreate(){
   if(!planDraft) planDraft = { mode:'one', uploadTab:'upload', file:'', code:'', product:'Txn-to-EMI', programs:[], tenures:'', roi:'', feePct:'', feeMin:'', min:'', max:'', error:'' };
   const d = planDraft, progs = issuerProgs();
   const root = document.getElementById('planCreateRoot');
-  const crumb = last=>`<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="switchPage('plans-list')">Plans</button> / <b style="color:var(--neutral-800);">${last}</b></div>`;
+  const crumb = last=>`<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="switchPage('plans-list')">EMI Plans</button> / <b style="color:var(--neutral-800);">${last}</b></div>`;
   if(d.mode==='upload'){
     const tab = (id,label)=>`<div class="tab ${d.uploadTab===id?'active':''}" onclick="planDraft.uploadTab='${id}';renderPlanCreate()">${label}</div>`;
     root.innerHTML = `${crumb('Upload Plan Master')}
