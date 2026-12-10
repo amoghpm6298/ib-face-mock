@@ -1056,8 +1056,8 @@
           </select>
         </div>
         <div class="viewing-as">
-          <label>Viewing as</label>
-          <select id="viewingAs" onchange="onViewingAsChange()">
+          <label for="viewingAs">Issuer</label>
+          <select id="viewingAs" onchange="setEmiIssuer(this.value)">
             <option value="IBL">IndusInd Bank (IBL)</option>
             <option value="YES">Yes Bank</option>
           </select>
@@ -1280,8 +1280,8 @@
           </select>
         </div>
         <div class="viewing-as">
-          <label>Viewing as</label>
-          <select id="viewingAsAnalytics" onchange="onAnalyticsViewingAsChange()">
+          <label for="viewingAsAnalytics">Issuer</label>
+          <select id="viewingAsAnalytics" onchange="setEmiIssuer(this.value)">
             <option value="IBL">IndusInd Bank (IBL)</option>
             <option value="YES">Yes Bank</option>
           </select>
@@ -1599,7 +1599,7 @@
         <h1 class="page-title" id="jbTitle">Journeys</h1>
         <p class="page-sub" id="jbSub">Every journey batch — active, scheduled, or completed — across issuers.</p>
       </div>
-      <button class="btn primary" id="jbAddBtn" onclick="openBatchCreate()">+ Add Batch</button>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;"><span id="jbIssuer"></span><button class="btn primary" id="jbAddBtn" onclick="openBatchCreate()">+ Add Batch</button></div>
     </div>
     <div class="kpi-grid" id="jbKpiGrid" style="grid-template-columns:repeat(4,1fr);"></div>
     <div class="filters" id="jbFilters"></div>
@@ -1893,13 +1893,13 @@ const NAV = [
   // EMI Management: existing EMI screens regrouped under their own section,
   // below Portfolio-growth. Journeys keeps every other journey.
   {type:'heading', label:'EMI Management'},
+  {type:'submenu', icon:'chart', label:'Analytics', children:[
+    {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', page:'reports-emi', emi:true}]},
   {type:'submenu', icon:'sliders', label:'Setup', children:[
     {label:'Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
   {type:'submenu', icon:'workflow', label:'Campaigns', children:[
     {label:'Cohorts', page:'jb-list', emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
     {label:'Nudges', page:'enudges-list', pages:['enudges-list','nudges-create','nudges-view','comms-view'], emi:true}]},
-  {type:'submenu', icon:'chart', label:'Analytics', children:[
-    {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', page:'reports-emi', emi:true}]},
   {type:'submenu', icon:'ops', label:'Operations', children:[
     {label:'EMI Bookings', page:'emi', pages:['emi'], emi:true}, {label:'Exceptions', page:'emi-exceptions', emi:true}, {label:'Reconciliation', page:'emi-recon', emi:true}]},
   {type:'heading', label:'Operations'},
@@ -2029,7 +2029,7 @@ function initDeepLink(){
     if(known.has(target) && (target!==currentPage || SHARED_PAGES.includes(target))) switchPage(target);
   } catch(e){}
 }
-document.addEventListener('DOMContentLoaded', ()=>{ initDeepLink(); if(OPS_PAGES[currentPage]) showOpsPage(currentPage); });
+document.addEventListener('DOMContentLoaded', ()=>{ ['viewingAs','viewingAsAnalytics'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value = viewingAs; }); initDeepLink(); if(OPS_PAGES[currentPage]) showOpsPage(currentPage); });
 
 // Keeps the address bar in sync with the current page — the app itself
 // still has no real router (no popstate handling, no back/forward
@@ -2098,6 +2098,8 @@ function showOpsPage(name){
   root.querySelector('.page-title').textContent = o.title;
   root.querySelector('.page-sub').textContent = o.sub;
   root.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+o.panel));
+  const sel = document.getElementById('viewingAs'); if(sel) sel.value = viewingAs;
+  if(o.panel==='requests'){ populateStateFilter(); renderRequests(); }
   if(o.panel==='exceptions') renderExceptions();
   if(o.panel==='recon') renderRecon();
 }
@@ -3007,7 +3009,7 @@ CASES.push(...generateSettledDirectIBLCases(700));
 })();
 
 /* ---------------- State ---------------- */
-let viewingAs = 'IBL';
+let viewingAs = (()=>{ try{ return localStorage.getItem('emiIssuer')==='YES' ? 'YES' : 'IBL'; }catch(e){ return 'IBL'; } })();
 
 function onViewingAsChange(){
   viewingAs = document.getElementById('viewingAs').value;
@@ -4249,7 +4251,7 @@ function renderBatches(){
 function onBatchesFilterChange(){ batchesPage = 1; renderBatches(); }
 
 /* ---------------- EMI Analytics (Insights Center) ---------------- */
-let viewingAsAnalytics = 'IBL';
+let viewingAsAnalytics = viewingAs;
 
 function onAnalyticsViewingAsChange(){
   viewingAsAnalytics = document.getElementById('viewingAsAnalytics').value;
@@ -9533,8 +9535,8 @@ const EMI_JOURNEY_TYPES = ['TXN_EMI','MULTI_TXN_EMI','OS_EMI'];
 const isEmiBatch = b=>EMI_JOURNEY_TYPES.includes(b.journeyType);
 function inEmi(){ return navSection==='emi'; }
 // Cohorts are the EMI batches. Batch Creation in Journeys keeps the rest.
-function jbScoped(){ return JOURNEY_BATCHES.filter(b=>isEmiBatch(b)===inEmi()); }
-function emiCohorts(){ return JOURNEY_BATCHES.filter(isEmiBatch); }
+function jbScoped(){ return inEmi() ? emiCohorts() : JOURNEY_BATCHES.filter(b=>!isEmiBatch(b)); }
+function emiCohorts(){ return JOURNEY_BATCHES.filter(b=>isEmiBatch(b) && b.issuer===issuerName()); }
 function cohortName(id){ const b = JOURNEY_BATCHES.find(x=>x.id===id); return b ? b.name : '—'; }
 // The cohort screens are Batch Creation's own screens with the word changed.
 // Only text is touched, never attributes, so handlers keep working.
@@ -9565,6 +9567,7 @@ function renderJbList(){
   document.getElementById('jbTitle').textContent = emi ? 'Cohorts' : 'Journeys';
   document.getElementById('jbSub').textContent = emi ? 'Groups of customers who can convert to EMI.' : 'Every journey batch — active, scheduled, or completed — across issuers.';
   document.getElementById('jbAddBtn').textContent = emi ? '+ Create Cohort' : '+ Add Batch';
+  document.getElementById('jbIssuer').innerHTML = emi ? issuerPick() : '';
   const active = jbScoped().filter(b=>b.status==='ACTIVE');
   const endingThisWeek = active.filter(b=>b.endDate!=='—');
   document.getElementById('jbKpiGrid').innerHTML = [
@@ -9582,7 +9585,7 @@ function renderJbList(){
     <select onchange="jbFilterChange('status',this.value)"><option value="">All statuses</option>${Object.entries(BATCH_STATUS_META).map(([k,v])=>`<option value="${k}" ${jbState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
     <select onchange="jbFilterChange('journeyType',this.value)"><option value="">Journey Type: All</option>${JOURNEY_TYPE_OPTIONS.filter(t=>EMI_JOURNEY_TYPES.includes(t.id)===inEmi()).map(t=>`<option value="${t.id}" ${jbState.journeyType===t.id?'selected':''}>${t.label}</option>`).join('')}</select>
     <select onchange="jbFilterChange('journeyVariant',this.value)"><option value="">Journey Variant: All</option>${variants.map(v=>`<option ${jbState.journeyVariant===v?'selected':''}>${v}</option>`).join('')}</select>
-    <select onchange="jbFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option ${jbState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
+    ${emi ? '' : `<select onchange="jbFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option ${jbState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>`}
     <select onchange="jbFilterChange('createdBy',this.value)"><option value="">Created By: All</option>${creators.map(c=>`<option ${jbState.createdBy===c?'selected':''}>${c}</option>`).join('')}</select>
     <input type="date" class="f-input" style="width:150px;" title="Batch Start Date" onchange="jbFilterChange('start',this.value)">
     <input type="date" class="f-input" style="width:150px;" title="Batch End Date" onchange="jbFilterChange('end',this.value)">`;
@@ -10132,7 +10135,7 @@ function renderIncentivesPage(){
   const picked = incState.cohort && JOURNEY_BATCHES.find(b=>b.id===incState.cohort);
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Incentives</h1><p class="page-sub">Better interest rates or processing fees for customers in a cohort.</p></div>
-      <button class="btn primary" onclick="openIncentiveCreate(incState.cohort,'incentives')">+ Create Incentive</button></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="openIncentiveCreate(incState.cohort,'incentives')">+ Create Incentive</button></div></div>
     <div class="filters">${searchBox('incSearch', incState.search, 'Search incentives', "incState.search=this.value;listReset('inc');renderIncentivesPage()")}
       <select id="incCohortFilter" aria-label="Cohort" onchange="incState.cohort=this.value;listReset('inc');renderIncentivesPage()"><option value="">All cohorts</option>${emiCohorts().map(b=>`<option value="${b.id}" ${incState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
       <select id="incStatusFilter" aria-label="Status" onchange="incState.status=this.value;listReset('inc');renderIncentivesPage()"><option value="">All statuses</option>${['ACTIVE','SCHEDULED','COMPLETED','DISABLED','DRAFT'].map(k=>`<option value="${k}" ${incState.status===k?'selected':''}>${BATCH_STATUS_META[k]?.label||'Disabled'}</option>`).join('')}</select></div>
@@ -10171,7 +10174,8 @@ let REPORTS = [
     columns:[['bank_unique_id','Account Number'],['mobile_number','Mobile'],['interest_rate','ROI'],['status','Status'],['consent','Consent'],['consent_otp_validated_datetime','Consent Given On'],['ip_address','IP Address'],['device_info','Device']],
     mode:'SFTP', emails:'', sftp:{ host:'sftp.bank-reports.in', port:'22', path:'/emi/price-test', auth:'Password', secret:'••••••' }, every:1, time:'18:00', updated:'31 Jul 2026', by:'Ananya Iyer' },
 ];
-let repUi = { id:'', form:null, search:'', ask:false };
+let repUi = { id:'', form:null, search:'', ask:false, tab:'details', logStatus:'' };
+
 const repEsc = v=>escIncentiveText(String(v==null?'':v));
 const repSchedule = x=>`Every ${x.every===1?'day':`${x.every} days`} at ${x.time}`;
 const repCohortText = x=>x.cohorts.length===1 ? cohortName(x.cohorts[0]) : `${cohortName(x.cohorts[0])} +${x.cohorts.length-1} more`;
@@ -10184,13 +10188,13 @@ function renderReports(){
   if(rep) return renderReportView(root, rep);
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Reports</h1><p class="page-sub">CSV log reports, sent on a schedule while their cohorts are active.</p></div>
-      <button class="btn primary" onclick="repOpenForm()">+ Create Report</button></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="repOpenForm()">+ Create Report</button></div></div>
     <div class="filters">${searchBox('repSearch', repUi.search, 'Search reports or cohorts', "repUi.search=this.value;listReset('rep');renderReports()")}</div>
     <div class="table-wrap"><table><thead><tr><th>Report</th><th>Cohorts</th><th>Delivery</th><th>Schedule</th><th>Last Updated</th></tr></thead><tbody id="repBody"></tbody></table></div><div id="repFoot"></div>`;
   const q = (repUi.search||'').trim().toLowerCase();
-  const list = REPORTS.filter(x=>!q || x.name.toLowerCase().includes(q) || x.cohorts.some(c=>cohortName(c).toLowerCase().includes(q)));
+  const list = REPORTS.filter(x=>(x.issuer||'IBL')===emiIssuer).filter(x=>!q || x.name.toLowerCase().includes(q) || x.cohorts.some(c=>cohortName(c).toLowerCase().includes(q)));
   const pg = listPage('rep', list, renderReports);
-  document.getElementById('repBody').innerHTML = pg.rows.map(x=>`<tr tabindex="0" onclick="repUi.id='${x.id}';renderReports()" onkeydown="if(event.key==='Enter'){repUi.id='${x.id}';renderReports()}">
+  document.getElementById('repBody').innerHTML = pg.rows.map(x=>`<tr tabindex="0" onclick="repUi.id='${x.id}';repUi.tab='details';repUi.logStatus='';renderReports()" onkeydown="if(event.key==='Enter'){repUi.id='${x.id}';repUi.tab='details';renderReports()}">
       <td><b>${repEsc(x.name)}</b>${x.description?`<div class="f-hint" style="margin:2px 0 0;">${repEsc(x.description)}</div>`:''}</td>
       <td>${repEsc(repCohortText(x))}</td><td>${x.mode}</td><td>${repSchedule(x)}</td><td>${x.updated}</td></tr>`).join('')
     || `<tr><td colspan="5"><div class="placeholder">${q ? 'No report matches.' : 'No reports yet.'}</div></td></tr>`;
@@ -10204,6 +10208,8 @@ function renderReportView(root, x){
       <div style="display:flex;gap:8px;flex-shrink:0;"><button class="btn secondary" onclick="repOpenForm('${x.id}')">Edit</button><button class="btn secondary" onclick="repUi.ask=true;renderReports()">Delete</button></div></div>
     ${repUi.ask ? `<div class="wiz-warn" role="alert" style="margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;"><div><b>Delete ${repEsc(x.name)}?</b> No more files will be sent.</div>
       <div style="display:flex;gap:8px;flex-shrink:0;"><button class="btn secondary small" onclick="repUi.ask=false;renderReports()">Cancel</button><button class="btn primary small" onclick="repDelete('${x.id}')">Delete</button></div></div>` : ''}
+    <div class="tabs">${[['details','Details'],['log','Delivery Log']].map(([t,l])=>`<div class="tab ${(repUi.tab||'details')===t?'active':''}" role="tab" tabindex="0" onclick="repUi.tab='${t}';renderReports()" onkeydown="if(event.key==='Enter'){repUi.tab='${t}';renderReports()}">${l}</div>`).join('')}</div>
+    ${repUi.tab==='log' ? repLogHtml(x) : `
     <div class="row-flex" style="margin-bottom:20px;">
       <div class="card"><p class="card-title">Cohorts</p>
         ${row('Cohorts', x.cohorts.map(c=>`<button class="cg-back" onclick="openBatchView('${c}')">${repEsc(cohortName(c))}</button>`).join('<br>'))}
@@ -10217,7 +10223,57 @@ function renderReportView(root, x){
     <div class="card"><p class="card-title">Columns</p><p class="card-sub">In the order they appear in the file.</p>
       <div class="table-wrap"><table class="cg-static"><thead><tr><th>#</th><th>Field</th><th>Format</th><th>Column Header</th></tr></thead>
       <tbody>${x.columns.map(([f,h],k)=>`<tr style="cursor:default;"><td>${k+1}</td><td class="mono" style="font-size:12.5px;">${f}</td><td style="color:var(--gray-500);">${repEsc(repField(f)[2])}</td><td>${repEsc(h)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card" style="margin-top:20px;"><p class="card-title">Audit Log</p>${row('Last Updated By', repEsc(x.by))}${row('Last Updated On', x.updated)}</div>`;
+    <div class="card" style="margin-top:20px;"><p class="card-title">Audit Log</p>${row('Last Updated By', repEsc(x.by))}${row('Last Updated On', x.updated)}</div>`}`;
+}
+/* Delivery log: one file per cohort at each scheduled time, while the cohort is
+   active (or within the report's dates). Demo runs end on 30 Sep 2026. */
+const REP_LOG_END = new Date(2026,8,30);
+const REP_FAIL = { SFTP:['Could not connect to the SFTP server','Sign-in to the SFTP server failed','Folder not found on the SFTP server'], Email:['Email bounced for one address','Email service did not respond'] };
+function repLog(x){
+  const runs = [], day = 864e5, parse = v=>v && v!=='—' ? new Date(v) : null;
+  const from = x.window==='dates' ? parse(x.start) : null, to = x.window==='dates' ? parse(x.end) : null;
+  x.cohorts.forEach(cid=>{
+    const b = JOURNEY_BATCHES.find(c=>c.id===cid); if(!b) return;
+    let start = parse(b.startDate), end = parse(b.endDate);
+    if(!start || !end) return;
+    if(from && from > start) start = from;
+    if(to && to < end) end = to;
+    if(end > REP_LOG_END) end = REP_LOG_END;
+    for(let t = start.getTime(), k = 0; t <= end.getTime(); t += day*Number(x.every), k++){
+      const d = new Date(t), h = Math.abs(intHash(hashCode(`${x.id}|${cid}|${k}`)));
+      const failed = h % 31 === 0, base = 1500 + Math.abs(intHash(hashCode(cid))) % 6000, dd = String(d.getDate()).padStart(2,'0'), mm = String(d.getMonth()+1).padStart(2,'0');
+      runs.push({ at:d, cohort:cid, rows: failed ? 0 : Math.round(base * (0.92 + (h % 160)/1000)), status: failed ? 'Failed' : 'Delivered', reason: failed ? REP_FAIL[x.mode][h % REP_FAIL[x.mode].length] : '',
+        file:`${b.name.replace(/[^A-Za-z0-9]+/g,'_')}_${dd}${mm}${d.getFullYear()}_${(Math.abs(intHash(h+7)).toString(36)+h.toString(36)).slice(-7)}.csv` });
+    }
+  });
+  return runs.sort((a,b)=>b.at-a.at || a.file.localeCompare(b.file));
+}
+function repLogHtml(x){
+  const all = repLog(x), st = repUi.logStatus || '';
+  const list = all.filter(r=>!st || r.status===st);
+  const pg = listPage('replog-'+x.id, list, renderReports, 10);
+  const failed = all.filter(r=>r.status==='Failed').length;
+  const when = d=>`${String(d.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getFullYear()}, ${x.time}`;
+  const to = x.mode==='Email' ? `${x.emails.split(',').length} email address${x.emails.split(',').length===1?'':'es'}` : `${repEsc(x.sftp.host)}${repEsc(x.sftp.path)}`;
+  return `<div class="card">
+    <div class="cg-head"><div><p class="card-title" style="margin:0;">Delivery Log</p><p class="card-sub">Every file sent for this report, newest first.${failed ? ` ${failed} failed.` : ''}</p></div>
+      <select id="repLogStatus" aria-label="Status" onchange="repUi.logStatus=this.value;listReset('replog-${x.id}');renderReports()"><option value="">All statuses</option>${['Delivered','Failed'].map(v=>`<option ${st===v?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="table-wrap"><table class="cg-static"><thead><tr><th>Sent</th><th>Cohort</th><th>File</th><th class="num">Rows</th><th>Sent To</th><th>Status</th><th></th></tr></thead>
+    <tbody>${pg.rows.map((r,k)=>`<tr style="cursor:default;"><td style="white-space:nowrap;">${when(r.at)}</td><td>${repEsc(cohortName(r.cohort))}</td>
+      <td class="mono" style="font-size:12px;">${repEsc(r.file)}</td><td class="num">${r.rows ? r.rows.toLocaleString('en-IN') : '—'}</td><td>${x.mode}<div class="f-hint" style="margin:2px 0 0;">${to}</div></td>
+      <td><span class="badge ${r.status==='Delivered'?'success':'error'}">${r.status}</span>${r.reason?`<div class="f-hint" style="margin:4px 0 0;color:var(--error-text);">${repEsc(r.reason)}</div>`:''}</td>
+      <td>${r.status==='Delivered' ? `<button class="cg-back" onclick="repDownload('${x.id}','${repEsc(r.file)}',${r.rows})">Download</button>` : ''}</td></tr>`).join('')
+      || `<tr><td colspan="7"><div class="placeholder">${all.length ? 'No file matches.' : 'No files sent yet. The first goes out on the cohort’s start date.'}</div></td></tr>`}</tbody></table></div>
+    ${pg.foot}</div>`;
+}
+// The file as it was sent: the report's headers, with example values.
+function repDownload(id, file, rows){
+  const x = REPORTS.find(r=>r.id===id), q = v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines = [x.columns.map(c=>q(c[1])).join(',')];
+  for(let k=0;k<Math.min(rows,5);k++) lines.push(x.columns.map(c=>q(repField(c[0])[1])).join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8'}));
+  a.download = file; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
 function repDelete(id){ REPORTS = REPORTS.filter(x=>x.id!==id); repUi = { id:'', form:null, search:'', ask:false }; renderReports(); showToast('Report deleted.'); }
 function repOpenForm(id){
@@ -10284,7 +10340,7 @@ function renderReportForm(root){
 function repSave(){
   const f = repUi.form, emails = f.emails.split(',').map(x=>x.trim()).filter(Boolean), every = Number(f.every);
   f.error = !f.name.trim() ? 'Enter a report name.'
-    : REPORTS.some(x=>x.id!==f.editId && x.name.toLowerCase()===f.name.trim().toLowerCase()) ? 'Another report already has this name.'
+    : REPORTS.some(x=>(x.issuer||'IBL')===emiIssuer && x.id!==f.editId && x.name.toLowerCase()===f.name.trim().toLowerCase()) ? 'Another report already has this name.'
     : !f.cohorts.length ? 'Choose at least one cohort.'
     : f.window==='dates' && (!f.start || !f.end) ? 'Choose a start and end date.'
     : f.window==='dates' && f.end < f.start ? 'The end date must be on or after the start date.'
@@ -10300,7 +10356,7 @@ function repSave(){
     : !/^\d\d:\d\d$/.test(f.time) ? 'Choose a time of day.' : '';
   if(f.error){ renderReports(); window.scrollTo(0,0); return; }
   const x = { id: f.editId || `RPT-${REPORT_SEQ++}`, name:f.name.trim(), description:f.description.trim(), cohorts:f.cohorts, window:f.window, start:f.start, end:f.end,
-    columns:f.columns.map(([p,h])=>[p,h.trim()]), mode:f.mode, emails:emails.join(', '), sftp:f.sftp, every, time:f.time, updated:'Today', by:'Ananya Iyer' };
+    issuer:emiIssuer, columns:f.columns.map(([p,h])=>[p,h.trim()]), mode:f.mode, emails:emails.join(', '), sftp:f.sftp, every, time:f.time, updated:'Today', by:'Ananya Iyer' };
   if(f.editId) REPORTS = REPORTS.map(r=>r.id===x.id ? x : r); else REPORTS.unshift(x);
   repUi = { id:x.id, form:null, search:'', ask:false }; renderReports(); showToast(f.editId ? 'Report saved.' : 'Report created.');
 }
@@ -10312,13 +10368,13 @@ function openEmiNudgesFor(batchId){ navSection = 'emi'; enState = { tab:'nudges'
 function renderEmiNudges(){
   const root = document.getElementById('enRoot');
   const q = (enState.search||'').trim().toLowerCase();
-  const list = NUDGES.filter(n=>n.emi && (!enState.cohort || (enState.cohort==='ALL' ? (!n.startFrom||n.startFrom==='ALL') : n.startFrom===enState.cohort))
+  const list = NUDGES.filter(n=>n.emi && n.issuer===issuerName() && (!enState.cohort || (enState.cohort==='ALL' ? (!n.startFrom||n.startFrom==='ALL') : n.startFrom===enState.cohort))
     && (!enState.status || n.status===enState.status) && (!enState.sends || n.triggerType===enState.sends) && (!q || n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)));
-  const pg = listPage('en', list, renderEmiNudges), tpg = listPage('entpl', COMMS_TEMPLATES, renderEmiNudges);
+  const pg = listPage('en', list, renderEmiNudges), tpg = listPage('entpl', COMMS_TEMPLATES.filter(t=>t.partnerName===issuerName()), renderEmiNudges);
   const tab = (id,label)=>`<div class="tab ${enState.tab===id?'active':''}" onclick="enState.tab='${id}';renderEmiNudges()">${label}</div>`;
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Nudges</h1><p class="page-sub">Messages that ask customers to convert to EMI, or tell them what happened to their request.</p></div>
-      ${enState.tab==='nudges' ? `<button class="btn primary" onclick="openEmiNudgeCreate(enState.cohort && enState.cohort!=='ALL' ? enState.cohort : '')">+ Create Nudge</button>` : `<button class="btn primary" onclick="openCommsCreate()">+ Create Template</button>`}</div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}${enState.tab==='nudges' ? `<button class="btn primary" onclick="openEmiNudgeCreate(enState.cohort && enState.cohort!=='ALL' ? enState.cohort : '')">+ Create Nudge</button>` : `<button class="btn primary" onclick="openCommsCreate()">+ Create Template</button>`}</div></div>
     <div class="tabs">${tab('nudges','Nudges')}${tab('templates','Templates')}</div>
     ${enState.tab==='nudges' ? `
       <div class="filters">${searchBox('enSearch', enState.search, 'Search nudges', "enState.search=this.value;listReset('en');renderEmiNudges()")}<select id="enCohortFilter" aria-label="Start from" onchange="enState.cohort=this.value;listReset('en');renderEmiNudges()"><option value="">All nudges</option><option value="ALL" ${enState.cohort==='ALL'?'selected':''}>Entire base</option>${emiCohorts().map(b=>`<option value="${b.id}" ${enState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
@@ -10340,7 +10396,7 @@ function openEmiNudgeCreate(batchId, fromCohort){
   openNudgeCreate();
   const b = batchId && JOURNEY_BATCHES.find(x=>x.id===batchId);
   wiz.emi = true;
-  Object.assign(wiz.draft, { emi:true, nudgeType:'SYSTEM', startFrom: b ? b.id : 'ALL', issuer: b ? b.issuer : '' });
+  Object.assign(wiz.draft, { emi:true, nudgeType:'SYSTEM', startFrom: b ? b.id : 'ALL', issuer: b ? b.issuer : issuerName() });
   emiSyncEventBase();
   cohortCtx = fromCohort && b ? b.id : null;
   wiz.cohortCtx = cohortCtx;
@@ -10403,6 +10459,23 @@ function emiUserBaseHtml(){
 // Sample plan master for the T2E Price Test. Rates match its incentives.
 // Each plan applies to one or more of the issuer's programs.
 const PLAN_ISSUER = 'IndusInd Bank (IBL)';
+// One issuer for every EMI Management page, chosen in any page's header and remembered.
+const ISSUER_NAMES = { IBL:'IndusInd Bank (IBL)', YES:'Yes Bank' };
+let emiIssuer = (()=>{ try{ return localStorage.getItem('emiIssuer')==='YES' ? 'YES' : 'IBL'; }catch(e){ return 'IBL'; } })();
+const issuerName = ()=>ISSUER_NAMES[emiIssuer];
+const issuerProgs = ()=>PROGRAM_OPTIONS[issuerName()] || [];
+const issuerPick = ()=>`<div class="viewing-as"><label for="issuerPick-${currentPage}">Issuer</label><select id="issuerPick-${currentPage}" onchange="setEmiIssuer(this.value)">${Object.entries(ISSUER_NAMES).map(([k,v])=>`<option value="${k}" ${emiIssuer===k?'selected':''}>${v}</option>`).join('')}</select></div>`;
+function setEmiIssuer(v){
+  emiIssuer = v; viewingAs = v; viewingAsAnalytics = v;
+  try{ localStorage.setItem('emiIssuer', v); }catch(e){}
+  ['viewingAs','viewingAsAnalytics'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value = v; });
+  Object.keys(listPages).forEach(k=>listPages[k] = 1);
+  incState.cohort = ''; enState.cohort = '';
+  const back = { 'jb-view':'jb-list', 'incentive-create':'incentives-list', 'nudges-create':'enudges-list', 'nudges-view':'enudges-list', 'plan-create':'plans-list' }[currentPage];
+  if(OPS_PAGES[currentPage]){ populateStateFilter(); renderRequests(); renderExceptions(); renderRecon(); return; }
+  if(currentPage==='analytics'){ renderAnalytics(); return; }
+  navGo(back || currentPage, true);
+}
 // id is Hyperface's own identifier. The plan code is the bank's, and can be edited.
 let PLAN_SEQ = 101;
 const PLAN_MASTER = [12,13,14,16,17,18,21].map((roi,i)=>({ id:`PLN-${PLAN_SEQ++}`, code:`IBLT2E${String(i+1).padStart(2,'0')}`, product:'Txn-to-EMI', allPrograms:true, programs:[], tenures:'3, 6, 9, 12', roi, fee:'1% (min ₹199)', min:2000, max:500000 }))
@@ -10410,20 +10483,20 @@ const PLAN_MASTER = [12,13,14,16,17,18,21].map((roi,i)=>({ id:`PLN-${PLAN_SEQ++}
 let planState = { program:'', menu:false, search:'' };
 let PLAN_UPLOADS = [{ file:'ibl_plan_master_aug.csv', by:'Ananya Iyer', on:'31 Jul 2026, 18:20', plans:8 }];
 function renderPlans(){
-  const progs = PROGRAM_OPTIONS[PLAN_ISSUER];
+  const progs = issuerProgs();
   const q = (planState.search||'').trim().toLowerCase();
-  const list = PLAN_MASTER.filter(p=>(!planState.program || p.allPrograms || p.programs.includes(planState.program)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
+  const list = PLAN_MASTER.filter(p=>(p.issuer||'IBL')===emiIssuer).filter(p=>(!planState.program || p.allPrograms || p.programs.includes(planState.program)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
   const pg = listPage('plans', list, renderPlans);
   document.getElementById('plansRoot').innerHTML = `
     <div class="page-header"><div style="min-width:0;"><h1 class="page-title">Plans</h1><p class="page-sub">The EMI plans the bank can book, and the programs each one applies to.</p></div>
-      <div class="dl-create" style="flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<div class="dl-create">
         <button class="btn primary" id="planCreateBtn" aria-expanded="${!!planState.menu}" onclick="planState.menu=!planState.menu;renderPlans()">+ Create Plan</button>
         ${planState.menu ? `<div class="dl-create-backdrop" onclick="planState.menu=false;renderPlans()"></div>
           <div class="dl-create-menu">
             <button type="button" onclick="openPlanCreate('one')"><strong>Create from scratch</strong><span>Add one plan and choose its programs.</span></button>
             <button type="button" onclick="openPlanCreate('upload')"><strong>Upload plan master</strong><span>Upload the bank’s full plan master as a CSV file.</span></button>
           </div>` : ''}
-      </div></div>
+      </div></div></div>
     <div class="filters">${searchBox('planSearch', planState.search, 'Search plan code or ID', "planState.search=this.value;listReset('plans');renderPlans()")}<select id="planProgramFilter" aria-label="Program" onchange="planState.program=this.value;listReset('plans');renderPlans()"><option value="">All programs</option>${progs.map(x=>`<option ${planState.program===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="table-wrap"><table><thead><tr><th>Plan Code</th><th>Plan ID</th><th>Product</th><th>Programs</th><th>Tenures (months)</th><th>Interest Rate</th><th>Processing Fee</th><th>Minimum Amount</th><th>Maximum Amount</th><th style="width:48px;"></th></tr></thead>
     <tbody>${pg.rows.map(p=>`<tr style="cursor:default;"><td class="mono">${escIncentiveText(p.code)}</td><td class="mono" style="color:var(--gray-500);font-size:12px;white-space:nowrap;">${p.id}</td><td>${p.product}</td><td>${p.allPrograms?'All programs':p.programs.length>1?`${escIncentiveText(p.programs[0])} +${p.programs.length-1} more`:escIncentiveText(p.programs[0]||'—')}</td><td>${escIncentiveText(p.tenures)}</td><td>${p.roi}%</td><td>${escIncentiveText(p.fee)}</td><td>₹${p.min.toLocaleString('en-IN')}</td><td>₹${p.max.toLocaleString('en-IN')}</td><td style="padding:6px 8px;"><button type="button" class="cp-act" aria-label="Edit ${escIncentiveText(p.code)}" onclick="openPlanEdit('${p.id}')">${ic('pencil')}<span class="cp-tip">Edit</span></button></td></tr>`).join('')
@@ -10448,12 +10521,12 @@ function planProgItems(d, shown){
   return shown.map(x=>`<label><input type="checkbox" ${d.programs.includes(x)?'checked':''} onchange="planProgToggle(this.checked, ${JSON.stringify(x).replace(/"/g,'&quot;')})"> ${escIncentiveText(x)}</label>`).join('') || '<div class="f-hint" style="margin:6px 0;">No programs match.</div>';
 }
 function planProgList(){
-  const progs = PROGRAM_OPTIONS[PLAN_ISSUER], q = (planDraft.programSearch||'').toLowerCase();
+  const progs = issuerProgs(), q = (planDraft.programSearch||'').toLowerCase();
   document.getElementById('planProgList').innerHTML = planProgItems(planDraft, progs.filter(x=>x.toLowerCase().includes(q)));
 }
 function planProgToggle(on, x){
   planDraft.programs = on ? [...planDraft.programs, x] : planDraft.programs.filter(p=>p!==x);
-  document.getElementById('planProgCount').textContent = `${planDraft.programs.length} of ${PROGRAM_OPTIONS[PLAN_ISSUER].length} selected`;
+  document.getElementById('planProgCount').textContent = `${planDraft.programs.length} of ${issuerProgs().length} selected`;
 }
 function planProgMode(v){ planDraft.programsMode = v; planDraft.allPrograms = v==='all'; renderPlanCreate(); }
 /* Create Plan: one plan at a time, for one or more programs. Edit reuses the form. */
@@ -10472,7 +10545,7 @@ function openPlanCreate(mode){
 }
 function renderPlanCreate(){
   if(!planDraft) planDraft = { mode:'one', uploadTab:'upload', file:'', code:'', product:'Txn-to-EMI', programs:[], tenures:'', roi:'', feePct:'', feeMin:'', min:'', max:'', error:'' };
-  const d = planDraft, progs = PROGRAM_OPTIONS[PLAN_ISSUER];
+  const d = planDraft, progs = issuerProgs();
   const root = document.getElementById('planCreateRoot');
   const crumb = last=>`<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="switchPage('plans-list')">Plans</button> / <b style="color:var(--neutral-800);">${last}</b></div>`;
   if(d.mode==='upload'){
@@ -10512,7 +10585,7 @@ function savePlan(){
   const d = planDraft, num = v=>v!=='' && !isNaN(Number(v)) && Number(v)>=0;
   const tenures = d.tenures.split(',').map(x=>x.trim()).filter(Boolean);
   d.error = !d.code.trim() ? 'Enter a plan code.'
-    : PLAN_MASTER.some(p=>p.id!==d.editing && p.code.toLowerCase()===d.code.trim().toLowerCase()) ? 'Another plan already has this code.'
+    : PLAN_MASTER.some(p=>(p.issuer||'IBL')===emiIssuer && p.id!==d.editing && p.code.toLowerCase()===d.code.trim().toLowerCase()) ? 'Another plan already has this code.'
     : !d.allPrograms && !d.programs.length ? 'Choose at least one program, or All programs.'
     : !tenures.length || tenures.some(t=>!/^\d+$/.test(t)) ? 'Enter tenures as whole months, separated by commas.'
     : !num(d.roi) ? 'Enter the interest rate.'
@@ -10520,7 +10593,7 @@ function savePlan(){
     : Number(d.min) >= Number(d.max) ? 'The maximum amount must be more than the minimum.' : '';
   if(d.error){ renderPlanCreate(); return; }
   const fee = d.feePct ? `${Number(d.feePct)}%${d.feeMin?` (min ₹${Number(d.feeMin).toLocaleString('en-IN')})`:''}` : 'None';
-  const plan = { id: d.editing || `PLN-${PLAN_SEQ++}`, code:d.code.trim(), product:d.product, allPrograms:!!d.allPrograms, programs: d.allPrograms ? [] : d.programs, tenures:tenures.join(', '), roi:Number(d.roi), fee, min:Number(d.min), max:Number(d.max) };
+  const plan = { id: d.editing || `PLN-${PLAN_SEQ++}`, issuer:emiIssuer, code:d.code.trim(), product:d.product, allPrograms:!!d.allPrograms, programs: d.allPrograms ? [] : d.programs, tenures:tenures.join(', '), roi:Number(d.roi), fee, min:Number(d.min), max:Number(d.max) };
   if(d.editing){ PLAN_MASTER[PLAN_MASTER.findIndex(p=>p.id===d.editing)] = plan; switchPage('plans-list'); showToast('Plan saved.'); return; }
   PLAN_MASTER.unshift(plan);
   switchPage('plans-list'); showToast('Plan created.');
@@ -10625,8 +10698,60 @@ let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, sear
     ['EMI booked','Transaction amount','Greater than or equal to','2000',null],['EMI request failed','Transaction amount','Greater than or equal to','2000',null],['OTP not completed — continue your EMI','Transaction amount','Greater than or equal to','2000',null]];
   for(let j=0;j<60;j++){ const t = ev[j%ev.length]; nudge(null, [j<ev.length?t[0]:`${t[0]} (${['SMS','WhatsApp','Email','RCS','SMS, Hindi','WhatsApp, Hindi','Email, Hindi','SMS, Tamil','WhatsApp, Tamil','SMS, Marathi'][Math.floor(j/ev.length)%10]})`, ...t.slice(1)], j%2===0); }
 })();
+/* ---- A second issuer, Yes Bank, with its own EMI setup ---- */
+(function seedYesEmi(){
+  const Y = 'Yes Bank', progs = PROGRAM_OPTIONS[Y];
+  ['Marquee','Reserv','Elite+','Select','Ace','Prosperity Edge','Prosperity Rewards Plus','Wellness Plus','Kiwi RuPay','Business Card','Pop-Club','Paisabazaar PaisaSave'].forEach(p=>{ if(!progs.includes(p)) progs.push(p); });
+  const plan = (code, product, programs, roi, tenures, fee, min, max)=>PLAN_MASTER.push({ id:`PLN-${PLAN_SEQ++}`, issuer:'YES', code, product, allPrograms:!programs, programs:programs||[], tenures, roi, fee, min, max });
+  [13,15,17,19].forEach((roi,i)=>plan(`YBT2E0${i+1}`,'Txn-to-EMI', null, roi, '3, 6, 9, 12, 18', '1.5% (min ₹249)', 2500, 500000));
+  [14,16].forEach((roi,i)=>plan(`YBPRM0${i+1}`,'Txn-to-EMI', ['Marquee','Reserv','Elite+'], roi, '3, 6, 9, 12', '₹0', 5000, 1500000));
+  [15,18].forEach((roi,i)=>plan(`YBOS0${i+1}`,'OS-to-EMI', null, roi, '6, 12, 18, 24', '2% (min ₹299)', 3000, 800000));
+  plan('YBMT01','Multi-Txn-to-EMI', null, 16, '3, 6, 9, 12', '1% (min ₹199)', 5000, 400000);
+  EMI_RULE_SETS.push({ id:'RS-Y1', issuer:'YES', name:'Default', isDefault:true, programs:[], rules:{ ...rulesBase(), txnMin:'2500', ageDays:'45' }, updated:'05 Aug 2026' },
+    { id:'RS-Y2', issuer:'YES', name:'Premium cards', programs:['Marquee','Reserv','Elite+'], rules:{ ...rulesBase(), txnMin:'10000', mccs:['5541','6011'] }, updated:'18 Aug 2026' },
+    { id:'RS-Y3', issuer:'YES', name:'Business cards', programs:['Business Card'], rules:{ ...rulesBase(), txnMin:'15000', txnMax:'2000000', osMin:'15000' }, updated:'26 Aug 2026' });
+  const cohorts = [['Festive Big Purchases','TXN_EMI','01 Sep 2026','31 Oct 2026','ACTIVE',52000],['Marquee Travel Season','TXN_EMI','15 Aug 2026','30 Sep 2026','ACTIVE',9000],['Statement Split Sep','OS_EMI','01 Sep 2026','30 Sep 2026','ACTIVE',31000],
+    ['Electronics Upgrade','TXN_EMI','01 Jul 2026','31 Jul 2026','COMPLETED',27000],['Month-End Bundles','MULTI_TXN_EMI','01 Oct 2026','31 Oct 2026','SCHEDULED',14000],['High Balance Revolvers','OS_EMI','15 Sep 2026','15 Nov 2026','ACTIVE',22000],
+    ['Kiwi RuPay Spenders','TXN_EMI','01 Aug 2026','31 Aug 2026','COMPLETED',18000],['Wedding Season','TXN_EMI','01 Oct 2026','30 Nov 2026','SCHEDULED',40000]];
+  const meta = { TXN_EMI:['Txn-to-EMI','Standard Txn-to-EMI'], OS_EMI:['OS-to-EMI','Standard OS-to-EMI'], MULTI_TXN_EMI:['Multi-Txn-to-EMI','Standard Multi-Txn Bundle'] };
+  const people = ['Simran Kaur','Devendra Rao','Meera Pillai'];
+  let n = 0;
+  cohorts.forEach(([name,jt,start,end,status,rows],k)=>{
+    const st = status==='COMPLETED' ? 'COMPLETED' : status==='SCHEDULED' ? 'SCHEDULED' : 'ACTIVE', by = people[k%3];
+    const b = { id:`BATCH-${5800+k}`, name, journeyTitle:meta[jt][0], journeyType:jt, journeyVariant:meta[jt][1], issuer:Y, status, mode:'LIVE', startDate:start, endDate:end, createdBy:by, createdOn:start,
+      description:'', expectedConversion:String(6+k%6), userBaseFile:`${name.toLowerCase().replace(/[^a-z0-9]+/g,'_')}.csv — ${rows.toLocaleString('en-IN')} rows`, notifyEmail:'ops-alerts@hyperface.co', notifyTime:'09:00', incentives:[] };
+    [[0,2,13],[3,5,15],[6,9,18]].slice(0, 2+k%2).forEach(([a,c,roi],j)=>{
+      const inc = cgRoiIncentive(`INC-${1600+k*10+j}`, `Decile ${a} to ${c}, ${roi}%`, roi, {operator:'RANGE',values:[String(a),String(c)]},
+        st==='SCHEDULED' ? null : cgSample([a,c], Math.round(rows/10), [8+j*3,30+k,90+k*4,12], [2,7+j,20+k,3], {test:[.3,.15,19000+k*300],control:[.29,.13,19000+k*250]}));
+      Object.assign(inc, { status:st, startDate:start, endDate:end, createdBy:by, createdOn:start });
+      if(st==='SCHEDULED') inc.eligibleCustomers = cgNum(Math.round(rows/5));
+      b.incentives.push(inc);
+    });
+    b.incentives.push({ id:`INC-${1600+k*10+5}`, name:'Processing fee waiver', status:st, outcomeType:'PROCESSING_FEE_EMI', outcome:'Offer PF = 0', eligibleCustomers:cgNum(Math.round(rows*.25)),
+      startDate:start, endDate:end, createdBy:by, createdOn:start, eligibility:[{field:'propensity', operator:'RANGE', value:null, values:['7','10'], selectedStatuses:[]}] });
+    JOURNEY_BATCHES.push(b);
+    const os = jt==='OS_EMI';
+    (os ? [['Split your statement','Outstanding amount','10000'],['Before your due date','Outstanding amount','5000'],['High balance this month','Outstanding amount','50000']]
+        : [['Convert your recent purchase','Transaction amount','5000'],['Weekend reminder','Transaction amount','2500'],['Big purchase this week','Transaction amount','25000'],['Your EMI offer ends soon','Transaction amount','2500']])
+    .forEach(([title,attr,val],j)=>NUDGES.push({ id:`ND-${97000+n++}`, triggerType:'standard', nudgeType:'SYSTEM', emi:true, startFrom:b.id, name:title, description:'',
+      scopeType:'Issuer', scopeName:`${Y} (All Programs)`, issuer:Y, programs:[], startDate:start, endDate:end, status: st==='COMPLETED' ? 'EXPIRED' : st==='SCHEDULED' ? 'SCHEDULED' : (j===3 ? 'PENDING_REVIEW' : 'ACTIVE'),
+      labels:['EMI'], createdBy:by, createdOn:start, variant:null, channels:[['SMS','WHATSAPP','EMAIL','RCS'][(k+j)%4]],
+      commBlocks:[{name:'Send', sendDate:'2026-09-01', sendTime:'11:00', configured:{}}],
+      conditions:[{entity: os ? 'Outstanding to EMI' : 'Transaction to EMI', attribute:attr, operator:'Greater than or equal to', value:val, ...(os?{}:{window:'7'})}] }));
+  });
+  [['Eligible purchase — convert to EMI','Transaction to EMI'],['Statement generated — split your bill','Outstanding to EMI'],['EMI booked','Transaction to EMI'],['EMI request failed','Transaction to EMI'],['OTP not completed — continue your EMI','Transaction to EMI']]
+    .forEach(([title,prod],j)=>NUDGES.push({ id:`EV-${97500+j}`, triggerType:'event-based', nudgeType:'SYSTEM', emi:true, startFrom:'ALL', name:title, description:'',
+      scopeType:'Issuer', scopeName:`${Y} (All Programs)`, issuer:Y, programs:[], startDate:'01 Aug 2026', endDate:'Ongoing', status:'ACTIVE', labels:['EMI'], createdBy:'Simran Kaur', createdOn:'28 Jul 2026',
+      channels:[['SMS','WHATSAPP'][j%2]], userBaseMode:'All Customers', eventCategory:'Transaction Events', eventType:'Transaction', delayType:'Immediate', delay:'0', delayUnit:'minutes', emiProduct:prod,
+      conditions:[{entity:prod, attribute: prod==='Outstanding to EMI' ? 'Outstanding amount' : 'Transaction amount', operator:'Greater than or equal to', value:'2500'}] }));
+  REPORTS.push({ id:'RPT-Y1', issuer:'YES', name:'Daily bookings file', description:'Every EMI booked the day before.', cohorts:['BATCH-5800','BATCH-5802'], window:'active', start:'', end:'',
+    columns:[['hf_loan_reference_number','Loan Reference'],['bank_unique_id','Account Number'],['plan_code','Plan Code'],['loan_amount','Loan Amount'],['tenure','Tenure'],['emi','EMI'],['emi_booking_confirmation_date','Confirmed On']],
+    mode:'SFTP', emails:'', sftp:{ host:'sftp.yb-reports.in', port:'22', path:'/emi/daily', auth:'Private key', secret:'••••••' }, every:1, time:'07:00', updated:'01 Sep 2026', by:'Simran Kaur' });
+})();
 const ruleSet = id=>EMI_RULE_SETS.find(x=>x.id===id);
-const ruleSetOf = prog=>EMI_RULE_SETS.find(x=>!x.isDefault && x.programs.includes(prog)) || EMI_RULE_SETS[0];
+const rsAll = ()=>EMI_RULE_SETS.filter(x=>(x.issuer||'IBL')===emiIssuer);
+const rsDefault = ()=>rsAll().find(x=>x.isDefault);
+const ruleSetOf = prog=>rsAll().find(x=>!x.isDefault && x.programs.includes(prog)) || rsDefault();
 const rMoney = x=>`₹${Number(x).toLocaleString('en-IN')}`;
 function rulesRange(min,max,thing){
   if(min && max) return `${thing} from ${rMoney(min)} to ${rMoney(max)}.`;
@@ -10683,7 +10808,7 @@ function rulesShort(v, product){
   return [amt(v.txnMin,v.txnMax), v.mccs.length?`${v.mccs.length} merchant categor${v.mccs.length===1?'y':'ies'} left out`:'', v.ageDays?`Last ${v.ageDays} days`:''].filter(Boolean).join(' · ');
 }
 function rulesAppliesTo(set){
-  if(set.isDefault){ const others = EMI_RULE_SETS.filter(x=>!x.isDefault).reduce((n,x)=>n+x.programs.length,0); return others ? 'All other programs' : 'All programs'; }
+  if(set.isDefault){ const others = rsAll().filter(x=>!x.isDefault).reduce((n,x)=>n+x.programs.length,0); return others ? 'All other programs' : 'All programs'; }
   return set.programs.length>2 ? `${escIncentiveText(set.programs[0])} +${set.programs.length-1} more` : set.programs.map(escIncentiveText).join(', ');
 }
 function renderEmiRules(){
@@ -10693,7 +10818,7 @@ function renderEmiRules(){
   if(set) return renderRuleSet(root, set);
   root.innerHTML = `
     <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Rules</h1><p class="page-sub">Which transactions and outstanding amounts customers can convert to EMI. Each program follows one rule set.</p></div>
-      <button class="btn primary" style="flex-shrink:0;" onclick="rulesUi.create={name:'',programs:[],search:'',error:''};renderEmiRules()">+ Create Rule Set</button></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="rulesUi.create={name:'',programs:[],search:'',error:''};renderEmiRules()">+ Create Rule Set</button></div></div>
     <div class="filters"><input class="f-input" id="rulesSearch" type="search" placeholder="Search rule sets or programs" aria-label="Search rule sets or programs" style="max-width:360px;" value="${escIncentiveText(rulesUi.search||'')}" oninput="rulesUi.search=this.value;listReset('rulesets');rulesListBody()"></div>
     <div class="table-wrap"><table><thead><tr><th>Rule Set</th><th>Programs</th><th>Last Updated</th></tr></thead><tbody id="rulesListBody"></tbody></table></div><div id="rulesListFoot"></div>
 `;
@@ -10703,9 +10828,9 @@ function renderEmiRules(){
 // matches Default, so searching a program always shows the rules it follows.
 function rulesListBody(){
   const q = (rulesUi.search||'').trim().toLowerCase();
-  const inSet = p=>EMI_RULE_SETS.some(x=>!x.isDefault && x.programs.includes(p));
-  const loose = PROGRAM_OPTIONS[PLAN_ISSUER].filter(p=>!inSet(p));
-  const hits = EMI_RULE_SETS.map(x=>{
+  const inSet = p=>rsAll().some(x=>!x.isDefault && x.programs.includes(p));
+  const loose = issuerProgs().filter(p=>!inSet(p));
+  const hits = rsAll().map(x=>{
     const progs = x.isDefault ? loose : x.programs;
     const byProg = q ? progs.filter(p=>p.toLowerCase().includes(q)) : [];
     return { x, progs, byProg, show: !q || x.name.toLowerCase().includes(q) || byProg.length };
@@ -10735,8 +10860,8 @@ function renderRuleSet(root, set){
 }
 // Programs already in another set are shown but can't be picked, with the set they're in.
 function rulesProgramPicker(c, selfId){
-  const q = (c.search||'').toLowerCase(), progs = PROGRAM_OPTIONS[PLAN_ISSUER].filter(x=>x.toLowerCase().includes(q));
-  return progs.map(x=>{ const other = EMI_RULE_SETS.find(s=>!s.isDefault && s.id!==selfId && s.programs.includes(x));
+  const q = (c.search||'').toLowerCase(), progs = issuerProgs().filter(x=>x.toLowerCase().includes(q));
+  return progs.map(x=>{ const other = rsAll().find(s=>!s.isDefault && s.id!==selfId && s.programs.includes(x));
     return `<label ${other?'style="color:var(--gray-400);"':''}><input type="checkbox" ${c.programs.includes(x)?'checked':''} ${other?'disabled':''} onchange="rulesUi.create.programs=this.checked?[...rulesUi.create.programs,${JSON.stringify(x).replace(/"/g,'&quot;')}]:rulesUi.create.programs.filter(p=>p!==${JSON.stringify(x).replace(/"/g,'&quot;')});document.getElementById('rsCount').textContent=rulesUi.create.programs.length+' selected'"> ${escIncentiveText(x)}${other?` <span class="f-hint" style="margin:0;">(in ${escIncentiveText(other.name)})</span>`:''}</label>`; }).join('') || '<div class="f-hint">No programs match.</div>';
 }
 function renderRuleSetCreate(root){
@@ -10758,11 +10883,11 @@ function rulesEditPrograms(id){ const s = ruleSet(id); rulesUi.create = { editId
 function rulesSaveSet(){
   const c = rulesUi.create;
   c.error = !c.editId && !c.name.trim() ? 'Enter a name.'
-    : !c.editId && EMI_RULE_SETS.some(x=>x.name.toLowerCase()===c.name.trim().toLowerCase()) ? 'Another rule set already has this name.'
+    : !c.editId && rsAll().some(x=>x.name.toLowerCase()===c.name.trim().toLowerCase()) ? 'Another rule set already has this name.'
     : !c.programs.length ? 'Choose at least one program.' : '';
   if(c.error){ renderEmiRules(); return; }
   if(c.editId){ const s = ruleSet(c.editId); s.programs = c.programs; s.updated = 'Today'; rulesUi.create = null; rulesUi.setId = s.id; renderEmiRules(); showToast('Programs saved.'); return; }
-  const s = { id:`RS-${Math.max(++RULE_SET_SEQ, ...EMI_RULE_SETS.map(x=>+x.id.split('-')[1]+1))}`, name:c.name.trim(), programs:c.programs, rules: JSON.parse(JSON.stringify(EMI_RULE_SETS[0].rules)), updated:'Today' };
+  const s = { id:`RS-${Math.max(++RULE_SET_SEQ, ...EMI_RULE_SETS.map(x=>+x.id.split('-')[1]+1))}`, issuer:emiIssuer, name:c.name.trim(), programs:c.programs, rules: JSON.parse(JSON.stringify(rsDefault().rules)), updated:'Today' };
   EMI_RULE_SETS.push(s); rulesUi.create = null; rulesUi.setId = s.id; rulesUi.tab = 'txn'; renderEmiRules(); showToast('Rule set created.');
 }
 // Deleting moves its programs back to Default, so it asks first.
@@ -11870,6 +11995,7 @@ const COMMS_TEMPLATES = [
     ['Continue your EMI request','ENGAGEMENT','Hi ${customerFirstName}, finish converting to EMI: ${shortUrl}'],
     ['Before your due date','PROMOTIONAL','Hi ${customerFirstName}, convert your outstanding to EMI before your due date: ${shortUrl}']];
   const chans = [['SMS','Karix','IBL-Karix-Txns'],['WHATSAPP','Gupshup','IBL-Gupshup-EMI'],['EMAIL','Karix','IBL-Karix-Mktg'],['RCS','Route Mobile','IBL-RM-RCS']];
+  kinds.forEach(([name,cat,msg],k)=>[['SMS','Gupshup','YES-Gupshup-Txns'],['WHATSAPP','Gupshup','YES-Gupshup-EMI']].forEach(([ch,vendor,acct],j)=>COMMS_TEMPLATES.push({ id:`CT-${4500+k*2+j}`, messageCategory:cat, name:`${name} — ${ch==='WHATSAPP'?'WhatsApp':ch}`, channelType:ch, partnerName:'Yes Bank', vendorName:vendor, accountName:acct, createdOn:`${String(3+k).padStart(2,'0')} Aug 2026, 10:00`, message:msg })));
   const langs = ['', ' (Hindi)', ' (Tamil)'];
   let n = 4000, d = 1;
   langs.forEach(l=>kinds.forEach(([name,cat,msg])=>chans.forEach(([ch,vendor,acct])=>{
