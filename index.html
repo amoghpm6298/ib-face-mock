@@ -160,6 +160,14 @@
     display:flex;align-items:center;justify-content:space-between;
     gap:20px;margin-bottom:18px;flex-wrap:wrap;
   }
+  .page-header > div:first-child{flex:1 1 320px;min-width:0;}
+  .page-header > .btn, .page-header > .dl-create{flex-shrink:0;}
+  .list-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;}
+  .list-foot .pagination{margin-top:0;}
+  .pick-list{max-height:240px;overflow:auto;border:1px solid var(--gray-200);border-radius:8px;padding:4px 0;}
+  .pick-list label{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:13px;cursor:pointer;}
+  .pick-list label:hover{background:var(--gray-50);}
+  .pick-list label[hidden]{display:none;}
   .page-title{font-size:22px;font-weight:700;color:var(--neutral-900);margin:0;}
   .page-sub{font-size:13.5px;color:var(--gray-500);margin:4px 0 0;}
   .viewing-as{display:flex;align-items:center;gap:8px;}
@@ -998,8 +1006,8 @@
   <div class="page">
     <div class="page-header">
       <div>
-        <h1 class="page-title">EMI Conversions</h1>
-        <p class="page-sub">End-to-end visibility into every EMI conversion attempt, across channels.</p>
+        <h1 class="page-title">EMI Bookings</h1>
+        <p class="page-sub">Every EMI request and what happened to it.</p>
       </div>
       <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
         <!-- Defaults to All time, unlike Analytics' 30-day default — an ops
@@ -1552,9 +1560,7 @@
         <tbody id="nudgeListBody"></tbody>
       </table>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
-      <p class="card-sub" id="nudgeListCount" style="margin:0;"></p>
-    </div>
+    <div id="nudgeListCount"></div>
   </div>
 </div>
 
@@ -1592,7 +1598,7 @@
         <tbody id="jbListBody"></tbody>
       </table>
     </div>
-    <p class="card-sub" id="jbListCount" style="margin-top:10px;"></p>
+    <div id="jbListCount"></div>
   </div>
 </div>
 
@@ -1878,8 +1884,10 @@ const NAV = [
   {type:'submenu', icon:'workflow', label:'Campaigns', children:[
     {label:'Cohorts', page:'jb-list', emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
     {label:'Nudges', page:'enudges-list', pages:['enudges-list','nudges-create','nudges-view','comms-view'], emi:true}]},
-  {type:'submenu', icon:'chart', label:'Track', children:[
-    {label:'Analytics', page:'analytics', emi:true}, {label:'Conversions', page:'emi', emi:true}]},
+  {type:'submenu', icon:'chart', label:'Analytics', children:[
+    {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', tag:'SOON', emi:true}]},
+  {type:'submenu', icon:'ops', label:'Operations', children:[
+    {label:'EMI Bookings', page:'emi', pages:['emi'], emi:true}, {label:'Exceptions', page:'emi-exceptions', emi:true}, {label:'Reconciliation', page:'emi-recon', emi:true}]},
   {type:'heading', label:'Operations'},
   {type:'submenu', icon:'idcard', label:'OnboardIQ', children:[
     {label:'Applications'}, {label:'Operations'}
@@ -1911,7 +1919,7 @@ function pageMatches(navPage, current){
 // Cohorts, incentive create, nudge create/view and template view are shared
 // with Journeys and Communication Hub. navSection remembers which side of
 // the nav the user is on, so the right item stays highlighted.
-const EMI_ONLY_PAGES = ['analytics','emi','incentives-list','enudges-list','plans-list','plan-create','rules-emi'];
+const EMI_ONLY_PAGES = ['analytics','emi','emi-exceptions','emi-recon','incentives-list','enudges-list','plans-list','plan-create','rules-emi'];
 const SHARED_PAGES = ['jb-list','jb-view','jb-create','incentive-create','nudges-create','nudges-view','comms-view'];
 let navSection = 'emi';
 // Set while an incentive or nudge is being created from inside a cohort, so
@@ -1926,9 +1934,9 @@ function navChildActive(c){
 function navGo(page, emi){
   navSection = emi ? 'emi' : null;
   if(page==='incentives-list') incState.detail = null;
-  if(page==='enudges-list') enState = { tab:'nudges', cohort:'' };
+  if(page==='enudges-list'){ enState = { tab:'nudges', cohort:'', search:'', status:'', sends:'' }; listReset('en'); }
   if(page==='jb-list') jbState.expanded = null;
-  if(page==='rules-emi') rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null };
+  if(page==='rules-emi') rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, search:'' };
   switchPage(page);
 }
 function renderNav(){
@@ -1984,7 +1992,7 @@ function initDeepLink(){
     if(known.has(target) && (target!==currentPage || SHARED_PAGES.includes(target))) switchPage(target);
   } catch(e){}
 }
-document.addEventListener('DOMContentLoaded', initDeepLink);
+document.addEventListener('DOMContentLoaded', ()=>{ initDeepLink(); if(OPS_PAGES[currentPage]) showOpsPage(currentPage); });
 
 // Keeps the address bar in sync with the current page — the app itself
 // still has no real router (no popstate handling, no back/forward
@@ -2010,6 +2018,7 @@ function switchPage(name){
   currentPage = name;
   syncUrl(name);
   document.querySelectorAll('.page-view').forEach(p=>p.classList.toggle('active', p.id==='page-'+name));
+  if(OPS_PAGES[name]) showOpsPage(name);
   closeDrawer(); closeModal(); closeSideDrawer();
   renderNav();
   if(name==='batches') renderBatches();
@@ -2036,6 +2045,23 @@ function toggleSub(el){
   el.classList.toggle('open');
   const sub = el.nextElementSibling;
   if(sub && sub.classList.contains('sb-sub')) sub.classList.toggle('open');
+}
+
+/* ---------------- Operations: one page each, sharing the date, product and bank filters ---------------- */
+const OPS_PAGES = {
+  'emi':            { panel:'requests',   title:'EMI Bookings',   sub:'Every EMI request and what happened to it.' },
+  'emi-exceptions': { panel:'exceptions', title:'Exceptions',     sub:'Failed, expired and cancelled requests, and amount mismatches to review.' },
+  'emi-recon':      { panel:'recon',      title:'Reconciliation', sub:'Whether the bank’s files arrived and were matched.' },
+};
+function showOpsPage(name){
+  const o = OPS_PAGES[name], root = document.getElementById('page-emi');
+  root.classList.add('active');
+  root.querySelector('.tabs').style.display = 'none';
+  root.querySelector('.page-title').textContent = o.title;
+  root.querySelector('.page-sub').textContent = o.sub;
+  root.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+o.panel));
+  if(o.panel==='exceptions') renderExceptions();
+  if(o.panel==='recon') renderRecon();
 }
 
 /* ---------------- Tabs ---------------- */
@@ -3117,6 +3143,23 @@ function goToInterestRateBarsPage(p){ interestRateBarsPage = p; renderAnalytics(
 function goToAuthBatchPage(p){ authBatchPage = p; renderRecon(); }
 function goToSettlementBatchPage(p){ settlementBatchPage = p; renderRecon(); }
 
+// One page of a list, and its footer: "Showing 1–20 of 115" and page buttons.
+const LIST_PAGE = 20;
+const listPages = {}, listGo = {};
+function listPage(key, list, rerender, size){
+  size = size || LIST_PAGE;
+  const total = Math.max(1, Math.ceil(list.length/size));
+  const page = Math.min(listPages[key]||1, total);
+  listPages[key] = page;
+  listGo[key] = p=>{ listPages[key] = p; rerender(); };
+  const from = (page-1)*size;
+  const foot = list.length ? `<div class="list-foot"><p class="card-sub" style="margin:0;">Showing ${from+1}–${Math.min(from+size,list.length)} of ${list.length}</p><div class="pagination">${paginationHtml(page, total, `listGo['${key}']`)}</div></div>` : '';
+  return { rows: list.slice(from, from+size), foot };
+}
+function listReset(key){ listPages[key] = 1; }
+// Re-rendering a list replaces its search box; put the cursor back.
+function refocus(id){ const el = document.getElementById(id); if(el){ el.focus(); const n = el.value.length; try{ el.setSelectionRange(n,n); }catch(e){} } }
+const searchBox = (id, value, placeholder, oninput)=>`<input class="f-input" id="${id}" type="search" placeholder="${placeholder}" aria-label="${placeholder}" style="max-width:320px;" value="${escIncentiveText(value||'')}" oninput="${oninput};refocus('${id}')">`;
 function paginationHtml(page, totalPages, gotoFnName){
   if(totalPages<=1) return '';
   const btn = (label,p,disabled,active)=>`<div class="page-btn ${disabled?'disabled':''} ${active?'active':''} ${typeof label==='string' && (label==='‹'||label==='›')?'nav':''}" ${disabled?'':`onclick="${gotoFnName}(${p})"`}>${label}</div>`;
@@ -5413,7 +5456,7 @@ const UNBUILT_USE_CASES = [
 
 let nlState = { tab:'standard', status:'', name:'', scope:'', program:'', issuerName:'', start:'', end:'', nudgeType:'', expanded:null, openDropdown:null };
 
-function switchNudgeTab(tab){ nlState.tab = tab; nlState.expanded=null; renderNudgesList(); }
+function switchNudgeTab(tab){ nlState.tab = tab; nlState.expanded=null; listReset('nl'); renderNudgesList(); }
 
 function nlFilteredList(){
   return NUDGES.filter(n=>{
@@ -5427,7 +5470,7 @@ function nlFilteredList(){
   });
 }
 
-function nlOnFilterChange(key, val){ nlState[key] = val; renderNudgesList(); }
+function nlOnFilterChange(key, val){ nlState[key] = val; listReset('nl'); renderNudgesList(); }
 
 function renderNudgesList(){
   document.getElementById('nudgeListTabs').innerHTML = `
@@ -5458,9 +5501,9 @@ function renderNudgesList(){
     <input type="date" class="f-input" style="width:150px;" onchange="nlOnFilterChange('end',this.value)" title="Nudge End Date">
     <button class="btn secondary small" onclick="nlState={tab:nlState.tab,expanded:null,openDropdown:null,status:'',name:'',scope:'',program:'',issuerName:'',start:'',end:'',nudgeType:''};renderNudgesList();">Clear filters</button>`;
 
-  const list = nlFilteredList();
-  document.getElementById('nudgeListCount').textContent = `${list.length} nudge${list.length===1?'':'s'}`;
-  document.getElementById('nudgeListBody').innerHTML = list.map(n=>{
+  const list = nlFilteredList(), pg = listPage('nl', list, renderNudgesList);
+  document.getElementById('nudgeListCount').innerHTML = pg.foot;
+  document.getElementById('nudgeListBody').innerHTML = pg.rows.map(n=>{
     const sm = NUDGE_STATUS_META[n.status];
     const open = nlState.expanded===n.id;
     return `
@@ -5667,8 +5710,18 @@ function chipToggle(key, val, scopeVar){
   else if(scopeVar==='drip'){ renderDripBuilder(); }
 }
 function isChipSel(key,val,scopeVar){ return (getScopeDraft(scopeVar||'wiz')[key]||[]).includes(val); }
+const pickMemo = {};
 function chipGroup(key, options, scopeVar){
   scopeVar = scopeVar || 'wiz';
+  if(options.length > 12){
+    const n = options.filter(o=>isChipSel(key,o,scopeVar)).length, id = `pick-${scopeVar}-${key}`, memo = pickMemo[id] || { q:'', top:0 };
+    if(memo.top) setTimeout(()=>{ const el = document.getElementById(id); if(el) el.scrollTop = memo.top; });
+    return `<div style="display:grid;gap:8px;">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><input class="f-input" type="search" placeholder="Search programs" aria-label="Search programs" style="max-width:280px;" value="${escIncentiveText(memo.q)}"
+        oninput="pickMemo['${id}']={q:this.value,top:0};const q=this.value.toLowerCase();document.querySelectorAll('#${id} label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))">
+        <span class="f-hint" style="margin:0;">${n} of ${options.length} selected</span></div>
+      <div class="pick-list" id="${id}">${options.map(o=>`<label ${memo.q && !o.toLowerCase().includes(memo.q.toLowerCase())?'hidden':''}><input type="checkbox" ${isChipSel(key,o,scopeVar)?'checked':''} onchange="pickMemo['${id}']={q:(pickMemo['${id}']||{}).q||'',top:this.closest('.pick-list').scrollTop};chipToggle('${key}','${o}','${scopeVar}')"> ${o}</label>`).join('')}</div></div>`;
+  }
   return `<div style="display:flex;flex-wrap:wrap;gap:8px;">${options.map(o=>`
     <div class="msel-chip" style="cursor:pointer;background:${isChipSel(key,o,scopeVar)?'var(--info-bg)':'var(--gray-100)'};color:${isChipSel(key,o,scopeVar)?'var(--info-text)':'var(--gray-600)'};" onclick="chipToggle('${key}','${o}','${scopeVar}')">
       ${isChipSel(key,o,scopeVar)?'✓ ':''}${o}
@@ -9390,7 +9443,7 @@ const JOURNEY_BATCHES = [
     description:'', expectedConversion:'', userBaseFile:'—', notifyEmail:'', notifyTime:'', incentives:[] },
 ];
 
-let jbState = { status:'', journeyType:'', issuer:'', createdBy:'', start:'', end:'', expanded:null, openDropdown:null };
+let jbState = { status:'', journeyType:'', issuer:'', createdBy:'', start:'', end:'', expanded:null, openDropdown:null, search:'' };
 const EMI_JOURNEY_TYPES = ['TXN_EMI','MULTI_TXN_EMI','OS_EMI'];
 const isEmiBatch = b=>EMI_JOURNEY_TYPES.includes(b.journeyType);
 function inEmi(){ return navSection==='emi'; }
@@ -9416,10 +9469,11 @@ function jbFiltered(){
     if(jbState.journeyVariant && b.journeyVariant!==jbState.journeyVariant) return false;
     if(jbState.issuer && b.issuer!==jbState.issuer) return false;
     if(jbState.createdBy && b.createdBy!==jbState.createdBy) return false;
+    if(jbState.search && !b.name.toLowerCase().includes(jbState.search.trim().toLowerCase())) return false;
     return true;
   });
 }
-function jbFilterChange(key,val){ jbState[key]=val; renderJbList(); }
+function jbFilterChange(key,val){ jbState[key]=val; listReset('jb'); renderJbList(); }
 
 function renderJbList(){
   const emi = inEmi();
@@ -9439,17 +9493,18 @@ function renderJbList(){
   const creators = [...new Set(jbScoped().map(b=>b.createdBy))];
   const variants = [...new Set(jbScoped().map(b=>b.journeyVariant))];
   document.getElementById('jbFilters').innerHTML = `
-    <select onchange="jbFilterChange('status',this.value)"><option value="">All statuses</option>${Object.entries(BATCH_STATUS_META).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select>
-    <select onchange="jbFilterChange('journeyType',this.value)"><option value="">Journey Type: All</option>${JOURNEY_TYPE_OPTIONS.filter(t=>EMI_JOURNEY_TYPES.includes(t.id)===inEmi()).map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select>
-    <select onchange="jbFilterChange('journeyVariant',this.value)"><option value="">Journey Variant: All</option>${variants.map(v=>`<option>${v}</option>`).join('')}</select>
-    <select onchange="jbFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option>${i}</option>`).join('')}</select>
-    <select onchange="jbFilterChange('createdBy',this.value)"><option value="">Created By: All</option>${creators.map(c=>`<option>${c}</option>`).join('')}</select>
+    ${searchBox('jbSearch', jbState.search, inEmi() ? 'Search cohorts' : 'Search batches', "jbState.search=this.value;listReset('jb');renderJbList()")}
+    <select onchange="jbFilterChange('status',this.value)"><option value="">All statuses</option>${Object.entries(BATCH_STATUS_META).map(([k,v])=>`<option value="${k}" ${jbState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
+    <select onchange="jbFilterChange('journeyType',this.value)"><option value="">Journey Type: All</option>${JOURNEY_TYPE_OPTIONS.filter(t=>EMI_JOURNEY_TYPES.includes(t.id)===inEmi()).map(t=>`<option value="${t.id}" ${jbState.journeyType===t.id?'selected':''}>${t.label}</option>`).join('')}</select>
+    <select onchange="jbFilterChange('journeyVariant',this.value)"><option value="">Journey Variant: All</option>${variants.map(v=>`<option ${jbState.journeyVariant===v?'selected':''}>${v}</option>`).join('')}</select>
+    <select onchange="jbFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option ${jbState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
+    <select onchange="jbFilterChange('createdBy',this.value)"><option value="">Created By: All</option>${creators.map(c=>`<option ${jbState.createdBy===c?'selected':''}>${c}</option>`).join('')}</select>
     <input type="date" class="f-input" style="width:150px;" title="Batch Start Date" onchange="jbFilterChange('start',this.value)">
     <input type="date" class="f-input" style="width:150px;" title="Batch End Date" onchange="jbFilterChange('end',this.value)">`;
 
-  const list = jbFiltered();
-  document.getElementById('jbListCount').textContent = `${list.length} batch${list.length===1?'':'es'}`;
-  document.getElementById('jbListBody').innerHTML = list.map(b=>{
+  const list = jbFiltered(), pg = listPage('jb', list, renderJbList);
+  document.getElementById('jbListCount').innerHTML = pg.foot || `<p class="card-sub" style="margin:0;">No ${inEmi()?'cohorts':'batches'} match.</p>`;
+  document.getElementById('jbListBody').innerHTML = pg.rows.map(b=>{
     const sm = BATCH_STATUS_META[b.status];
     const open = jbState.expanded===b.id;
     return `
@@ -9852,7 +9907,8 @@ function cohortNudgeModel(b, a){
   const sent = groups.reduce((m,x,k)=>m+x.customers*[0,1,2,3,4,6][k],0);
   const channels = [['WhatsApp',0.46,0.24,0.058],['SMS',0.38,0.11,0.034],['Email',0.10,0.07,0.012],['RCS',0.06,0.19,0.041]]
     .map(([c,s,cl,cv])=>({ c, sent:Math.round(sent*s), clicked:Math.round(sent*s*cl), conv:Math.round(sent*s*cv) }));
-  const top = nudges.map(n=>({ n, conv:Math.round(a.completed*0.4/Math.max(nudges.length,1)) })).sort((x,y)=>y.conv-x.conv).slice(0,5);
+  const w = nudges.map((n,k)=>1/(1+((k*7+3)%nudges.length||0)*0.35)), tw = w.reduce((x,y)=>x+y,0)||1;
+  const top = nudges.map((n,k)=>({ n, conv:Math.round(a.completed*0.4*w[k]/tw) })).sort((x,y)=>y.conv-x.conv).slice(0,5);
   return { nudges, groups, sent, channels, top };
 }
 function anCombo(title, sub, bars, line, lb, ll){
@@ -9956,7 +10012,7 @@ function renderIncentiveView(d, i, opts){
 
 // A cohort's Nudges tab: the EMI nudges that start from this cohort.
 function cohortNudgesTab(d){
-  const list = NUDGES.filter(n=>n.emi && n.startFrom===d.id);
+  const list = NUDGES.filter(n=>n.emi && n.startFrom===d.id), pg = listPage('cnd-'+d.id, list, renderBatchView, 10);
   return `<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
       <p class="card-title" style="margin-bottom:0;">Nudges</p>
@@ -9964,16 +10020,16 @@ function cohortNudgesTab(d){
     </div>
     <p class="card-sub">Nudges that start from this cohort. <button class="cg-back" onclick="openEmiNudgesFor('${d.id}')">Open in Nudges</button></p>
     <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
-    <tbody>${list.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
+    <tbody>${pg.rows.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
       return `<tr onclick="cohortOpenNudge('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${n.triggerType==='event-based'?'When something happens':'At a set time'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
-      || `<tr><td colspan="4"><div class="placeholder">No nudges for this cohort yet.</div></td></tr>`}</tbody></table></div>
+      || `<tr><td colspan="4"><div class="placeholder">No nudges for this cohort yet.</div></td></tr>`}</tbody></table></div>${pg.foot}
   </div>`;
 }
 
 /* ================= EMI MANAGEMENT ================= */
 /* ---- Incentives: every EMI cohort's incentives in one list ---- */
-let incState = { cohort:'', detail:null };
-function openIncentivesFor(batchId){ navSection = 'emi'; incState = { cohort:batchId, detail:null }; switchPage('incentives-list'); }
+let incState = { cohort:'', detail:null, search:'', status:'' };
+function openIncentivesFor(batchId){ navSection = 'emi'; incState = { cohort:batchId, detail:null, search:'', status:'' }; listReset('inc'); switchPage('incentives-list'); }
 function openIncentiveDetails(batchId, incId){ navSection = 'emi'; incState.detail = { batchId, incId }; switchPage('incentives-list'); window.scrollTo(0,0); }
 function renderIncentivesPage(){
   const root = document.getElementById('incListRoot');
@@ -9984,39 +10040,49 @@ function renderIncentivesPage(){
       cohortRow:`<button class="cg-back" onclick="openBatchView('${b.id}')">${escIncentiveText(b.name)}</button>` }); return; }
     incState.detail = null;
   }
-  const rows = emiCohorts().filter(b=>!incState.cohort || b.id===incState.cohort).flatMap(b=>(b.incentives||[]).map(i=>({b,i})));
+  const q = (incState.search||'').trim().toLowerCase();
+  const rows = emiCohorts().filter(b=>!incState.cohort || b.id===incState.cohort).flatMap(b=>(b.incentives||[]).map(i=>({b,i})))
+    .filter(({i})=>(!incState.status || i.status===incState.status) && (!q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)));
+  const pg = listPage('inc', rows, renderIncentivesPage);
   const picked = incState.cohort && JOURNEY_BATCHES.find(b=>b.id===incState.cohort);
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Incentives</h1><p class="page-sub">Better interest rates or processing fees for customers in a cohort.</p></div>
       <button class="btn primary" onclick="openIncentiveCreate(incState.cohort,'incentives')">+ Create Incentive</button></div>
-    <div class="filters"><select id="incCohortFilter" aria-label="Cohort" onchange="incState.cohort=this.value;renderIncentivesPage()"><option value="">All cohorts</option>${emiCohorts().map(b=>`<option value="${b.id}" ${incState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select></div>
+    <div class="filters">${searchBox('incSearch', incState.search, 'Search incentives', "incState.search=this.value;listReset('inc');renderIncentivesPage()")}
+      <select id="incCohortFilter" aria-label="Cohort" onchange="incState.cohort=this.value;listReset('inc');renderIncentivesPage()"><option value="">All cohorts</option>${emiCohorts().map(b=>`<option value="${b.id}" ${incState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
+      <select id="incStatusFilter" aria-label="Status" onchange="incState.status=this.value;listReset('inc');renderIncentivesPage()"><option value="">All statuses</option>${['ACTIVE','SCHEDULED','COMPLETED','DISABLED','DRAFT'].map(k=>`<option value="${k}" ${incState.status===k?'selected':''}>${BATCH_STATUS_META[k]?.label||'Disabled'}</option>`).join('')}</select></div>
     <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Cohort</th><th>Eligible Customers</th><th>Control Group</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
-    <tbody>${rows.map(({b,i})=>`<tr onclick="openIncentiveDetails('${b.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${escIncentiveText(b.name)}</td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('')
-      || `<tr><td colspan="8"><div class="placeholder">No incentives${picked?' in this cohort':''} yet.</div></td></tr>`}</tbody></table></div>
-    <p class="card-sub" style="margin-top:10px;">${rows.length} incentive${rows.length===1?'':'s'}</p>`;
+    <tbody>${pg.rows.map(({b,i})=>`<tr onclick="openIncentiveDetails('${b.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${escIncentiveText(b.name)}</td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('')
+      || `<tr><td colspan="8"><div class="placeholder">${q||incState.status ? 'No incentive matches.' : `No incentives${picked?' in this cohort':''} yet.`}</div></td></tr>`}</tbody></table></div>
+    ${pg.foot}`;
 }
 
 /* ---- Nudges: EMI nudges and the templates they use ---- */
-let enState = { tab:'nudges', cohort:'' };
+let enState = { tab:'nudges', cohort:'', search:'', status:'', sends:'' };
 function emiStartLabel(d){ return !d.startFrom || d.startFrom==='ALL' ? 'Entire base' : cohortName(d.startFrom); }
-function openEmiNudgesFor(batchId){ navSection = 'emi'; enState = { tab:'nudges', cohort:batchId }; switchPage('enudges-list'); }
+function openEmiNudgesFor(batchId){ navSection = 'emi'; enState = { tab:'nudges', cohort:batchId, search:'', status:'', sends:'' }; listReset('en'); switchPage('enudges-list'); }
 function renderEmiNudges(){
   const root = document.getElementById('enRoot');
-  const list = NUDGES.filter(n=>n.emi && (!enState.cohort || (enState.cohort==='ALL' ? (!n.startFrom||n.startFrom==='ALL') : n.startFrom===enState.cohort)));
+  const q = (enState.search||'').trim().toLowerCase();
+  const list = NUDGES.filter(n=>n.emi && (!enState.cohort || (enState.cohort==='ALL' ? (!n.startFrom||n.startFrom==='ALL') : n.startFrom===enState.cohort))
+    && (!enState.status || n.status===enState.status) && (!enState.sends || n.triggerType===enState.sends) && (!q || n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)));
+  const pg = listPage('en', list, renderEmiNudges), tpg = listPage('entpl', COMMS_TEMPLATES, renderEmiNudges);
   const tab = (id,label)=>`<div class="tab ${enState.tab===id?'active':''}" onclick="enState.tab='${id}';renderEmiNudges()">${label}</div>`;
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Nudges</h1><p class="page-sub">Messages that ask customers to convert to EMI, or tell them what happened to their request.</p></div>
       ${enState.tab==='nudges' ? `<button class="btn primary" onclick="openEmiNudgeCreate(enState.cohort && enState.cohort!=='ALL' ? enState.cohort : '')">+ Create Nudge</button>` : `<button class="btn primary" onclick="openCommsCreate()">+ Create Template</button>`}</div>
     <div class="tabs">${tab('nudges','Nudges')}${tab('templates','Templates')}</div>
     ${enState.tab==='nudges' ? `
-      <div class="filters"><select id="enCohortFilter" aria-label="Start from" onchange="enState.cohort=this.value;renderEmiNudges()"><option value="">All nudges</option><option value="ALL" ${enState.cohort==='ALL'?'selected':''}>Entire base</option>${emiCohorts().map(b=>`<option value="${b.id}" ${enState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select></div>
+      <div class="filters">${searchBox('enSearch', enState.search, 'Search nudges', "enState.search=this.value;listReset('en');renderEmiNudges()")}<select id="enCohortFilter" aria-label="Start from" onchange="enState.cohort=this.value;listReset('en');renderEmiNudges()"><option value="">All nudges</option><option value="ALL" ${enState.cohort==='ALL'?'selected':''}>Entire base</option>${emiCohorts().map(b=>`<option value="${b.id}" ${enState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
+        <select id="enSendsFilter" aria-label="Sends" onchange="enState.sends=this.value;listReset('en');renderEmiNudges()"><option value="">Any send time</option><option value="standard" ${enState.sends==='standard'?'selected':''}>At a set time</option><option value="event-based" ${enState.sends==='event-based'?'selected':''}>When something happens</option></select>
+        <select id="enStatusFilter" aria-label="Status" onchange="enState.status=this.value;listReset('en');renderEmiNudges()"><option value="">All statuses</option>${['ACTIVE','SCHEDULED','PENDING_REVIEW','DRAFT','INACTIVE','EXPIRED'].map(k=>`<option value="${k}" ${enState.status===k?'selected':''}>${NUDGE_STATUS_META[k].label}</option>`).join('')}</select></div>
       <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Start From</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
-      <tbody>${list.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
+      <tbody>${pg.rows.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
         return `<tr onclick="openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${n.id}</div></td><td>${escIncentiveText(emiStartLabel(n))}</td><td>${n.triggerType==='event-based'?'When something happens':'At a set time'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
-        || `<tr><td colspan="5"><div class="placeholder">No nudges here yet.</div></td></tr>`}</tbody></table></div>` : `
+        || `<tr><td colspan="5"><div class="placeholder">${q||enState.status||enState.sends ? 'No nudge matches.' : 'No nudges here yet.'}</div></td></tr>`}</tbody></table></div>${pg.foot}` : `
       <div class="table-wrap"><table><thead><tr><th>Template</th><th>Category</th><th>Channel</th><th>Issuer</th><th>Created On</th></tr></thead>
-      <tbody>${COMMS_TEMPLATES.map(t=>`<tr onclick="openCommsView('${t.id}')"><td><b>${escIncentiveText(t.name)}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.channelType}</td><td>${t.partnerName}</td><td>${t.createdOn}</td></tr>`).join('')}</tbody></table></div>
-      <p class="card-sub" style="margin-top:10px;">Templates are shared with Communication Hub.</p>`}`;
+      <tbody>${tpg.rows.map(t=>`<tr onclick="openCommsView('${t.id}')"><td><b>${escIncentiveText(t.name)}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.channelType}</td><td>${t.partnerName}</td><td>${t.createdOn}</td></tr>`).join('')}</tbody></table></div>
+      ${tpg.foot}<p class="card-sub" style="margin-top:10px;">Templates are shared with Communication Hub.</p>`}`;
 }
 // Create Nudge in EMI Management: no nudge type. It starts from a cohort or
 // the entire base, and "when to send" decides batch or event-based.
@@ -10093,13 +10159,15 @@ const PLAN_ISSUER = 'IndusInd Bank (IBL)';
 let PLAN_SEQ = 101;
 const PLAN_MASTER = [12,13,14,16,17,18,21].map((roi,i)=>({ id:`PLN-${PLAN_SEQ++}`, code:`IBLT2E${String(i+1).padStart(2,'0')}`, product:'Txn-to-EMI', allPrograms:true, programs:[], tenures:'3, 6, 9, 12', roi, fee:'1% (min ₹199)', min:2000, max:500000 }))
   .concat([{ id:`PLN-${PLAN_SEQ++}`, code:'IBLOS01', product:'OS-to-EMI', programs:['Signature Rewards'], tenures:'6, 12, 18, 24', roi:16, fee:'1.5% (min ₹299)', min:2000, max:1000000 }]);
-let planState = { program:'', menu:false };
+let planState = { program:'', menu:false, search:'' };
 let PLAN_UPLOADS = [{ file:'ibl_plan_master_aug.csv', by:'Ananya Iyer', on:'31 Jul 2026, 18:20', plans:8 }];
 function renderPlans(){
   const progs = PROGRAM_OPTIONS[PLAN_ISSUER];
-  const list = PLAN_MASTER.filter(p=>!planState.program || p.allPrograms || p.programs.includes(planState.program));
+  const q = (planState.search||'').trim().toLowerCase();
+  const list = PLAN_MASTER.filter(p=>(!planState.program || p.allPrograms || p.programs.includes(planState.program)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
+  const pg = listPage('plans', list, renderPlans);
   document.getElementById('plansRoot').innerHTML = `
-    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">Plans</h1><p class="page-sub">The EMI plans ${PLAN_ISSUER} can book, and the programs each one applies to.</p></div>
+    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">Plans</h1><p class="page-sub">The EMI plans the bank can book, and the programs each one applies to.</p></div>
       <div class="dl-create" style="flex-shrink:0;">
         <button class="btn primary" id="planCreateBtn" aria-expanded="${!!planState.menu}" onclick="planState.menu=!planState.menu;renderPlans()">+ Create Plan</button>
         ${planState.menu ? `<div class="dl-create-backdrop" onclick="planState.menu=false;renderPlans()"></div>
@@ -10108,11 +10176,12 @@ function renderPlans(){
             <button type="button" onclick="openPlanCreate('upload')"><strong>Upload plan master</strong><span>Upload the bank’s full plan master as a CSV file.</span></button>
           </div>` : ''}
       </div></div>
-    <div class="filters"><select id="planProgramFilter" aria-label="Program" onchange="planState.program=this.value;renderPlans()"><option value="">All programs</option>${progs.map(x=>`<option ${planState.program===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="filters">${searchBox('planSearch', planState.search, 'Search plan code or ID', "planState.search=this.value;listReset('plans');renderPlans()")}<select id="planProgramFilter" aria-label="Program" onchange="planState.program=this.value;listReset('plans');renderPlans()"><option value="">All programs</option>${progs.map(x=>`<option ${planState.program===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="table-wrap"><table><thead><tr><th>Plan Code</th><th>Plan ID</th><th>Product</th><th>Programs</th><th>Tenures (months)</th><th>Interest Rate</th><th>Processing Fee</th><th>Minimum Amount</th><th>Maximum Amount</th><th style="width:48px;"></th></tr></thead>
-    <tbody>${list.map(p=>`<tr style="cursor:default;"><td class="mono">${escIncentiveText(p.code)}</td><td class="mono" style="color:var(--gray-500);font-size:12px;">${p.id}</td><td>${p.product}</td><td>${p.allPrograms?'All programs':p.programs.length>1?`${escIncentiveText(p.programs[0])} +${p.programs.length-1} more`:escIncentiveText(p.programs[0]||'—')}</td><td>${escIncentiveText(p.tenures)}</td><td>${p.roi}%</td><td>${escIncentiveText(p.fee)}</td><td>₹${p.min.toLocaleString('en-IN')}</td><td>₹${p.max.toLocaleString('en-IN')}</td><td style="padding:6px 8px;"><button type="button" class="cp-act" aria-label="Edit ${escIncentiveText(p.code)}" onclick="openPlanEdit('${p.id}')">${ic('pencil')}<span class="cp-tip">Edit</span></button></td></tr>`).join('')
-      || `<tr><td colspan="10"><div class="placeholder">No plans for this program yet.</div></td></tr>`}</tbody></table></div>
-    <p class="card-sub" style="margin-top:10px;">${list.length} plan${list.length===1?'':'s'}. An incentive’s rate only works if a plan for that program has that rate.</p>`;
+    <tbody>${pg.rows.map(p=>`<tr style="cursor:default;"><td class="mono">${escIncentiveText(p.code)}</td><td class="mono" style="color:var(--gray-500);font-size:12px;white-space:nowrap;">${p.id}</td><td>${p.product}</td><td>${p.allPrograms?'All programs':p.programs.length>1?`${escIncentiveText(p.programs[0])} +${p.programs.length-1} more`:escIncentiveText(p.programs[0]||'—')}</td><td>${escIncentiveText(p.tenures)}</td><td>${p.roi}%</td><td>${escIncentiveText(p.fee)}</td><td>₹${p.min.toLocaleString('en-IN')}</td><td>₹${p.max.toLocaleString('en-IN')}</td><td style="padding:6px 8px;"><button type="button" class="cp-act" aria-label="Edit ${escIncentiveText(p.code)}" onclick="openPlanEdit('${p.id}')">${ic('pencil')}<span class="cp-tip">Edit</span></button></td></tr>`).join('')
+      || `<tr><td colspan="10"><div class="placeholder">${q ? 'No plan matches.' : 'No plans for this program yet.'}</div></td></tr>`}</tbody></table></div>
+    ${pg.foot}
+    <p class="card-sub" style="margin-top:10px;">An incentive’s rate only works if a plan for that program has that rate.</p>`;
 }
 /* Programs: all of them, or a searched selection. Built for banks with 100+ programs. */
 function planProgramsHtml(d, progs){
@@ -10164,7 +10233,7 @@ function renderPlanCreate(){
       <h1 class="page-title" style="margin-bottom:16px;">Upload Plan Master</h1>
       <div class="tabs">${tab('upload','Upload')}${tab('history','Upload History')}</div>
       ${d.uploadTab==='upload' ? `
-        <div class="card"><p class="card-sub" style="margin-top:0;">Upload ${PLAN_ISSUER}’s full plan master as a CSV file.</p>
+        <div class="card"><p class="card-sub" style="margin-top:0;">Upload the bank’s full plan master as a CSV file.</p>
           <div class="upload-box" role="button" tabindex="0" onclick="planDraft.file='ibl_plan_master_dec.csv';renderPlanCreate()">${ic('file')}<div>${d.file||'Click to choose a .csv file'}</div></div></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;"><button class="btn secondary" onclick="switchPage('plans-list')">Cancel</button>
           <button class="btn primary" ${d.file?'':'disabled style="opacity:.5;cursor:not-allowed;"'} onclick="if(planDraft.file){PLAN_UPLOADS.unshift({file:planDraft.file,by:'Ananya Iyer',on:'Today',plans:PLAN_MASTER.length});switchPage('plans-list');showToast('Plan master uploaded.')}">Upload</button></div>`
@@ -10177,7 +10246,7 @@ function renderPlanCreate(){
   const ed = !!d.editing;
   const was = ed && PLAN_MASTER.find(p=>p.id===d.editing);
   root.innerHTML = `${crumb(ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch')}
-    <h1 class="page-title" style="margin-bottom:4px;">${ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch'}</h1>${ed ? `<div class="mono" style="font-size:12px;color:var(--gray-500);margin-bottom:6px;">${d.editing}</div>` : ''}<p class="page-sub" style="margin-bottom:20px;">${ed ? 'Changes apply to new requests only. EMIs already booked keep their terms.' : `Add one EMI plan for ${PLAN_ISSUER}.`}</p>
+    <h1 class="page-title" style="margin-bottom:4px;">${ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch'}</h1>${ed ? `<div class="mono" style="font-size:12px;color:var(--gray-500);margin-bottom:6px;">${d.editing}</div>` : ''}<p class="page-sub" style="margin-bottom:20px;">${ed ? 'Changes apply to new requests only. EMIs already booked keep their terms.' : 'Add one EMI plan and choose the programs it applies to.'}</p>
     ${d.error ? `<div class="wiz-warn cp-error" role="alert" style="margin-bottom:16px;">${escIncentiveText(d.error)}</div>` : ''}
     <div class="card">
       ${input('code','Plan Code','The bank’s code for this plan','e.g. IBLT2E08')}
@@ -10220,7 +10289,94 @@ let EMI_RULE_SETS = [
   { id:'RS-1', name:'Default', isDefault:true, programs:[], rules: rulesBase(), updated:'31 Jul 2026' },
   { id:'RS-2', name:'Premium cards', programs:['Signature Rewards'], rules:{ ...rulesBase(), txnMin:'5000', mccs:['5541','5944','6011','7995'] }, updated:'12 Aug 2026' },
 ];
-let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null };
+let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, search:'' };
+
+/* ---- Demo data at real scale: 120 programs, 25 cohorts, 120+ incentives, 150+ nudges ---- */
+(function seedEmiScale(){
+  let r = 7; const rnd = ()=>(r = (r*16807)%2147483647)/2147483647, pick = a=>a[Math.floor(rnd()*a.length)], int = (a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const fams = ['Legend','Pinnacle','Iconia','Celesta','Crest','Tiger','Nexxt','Pioneer Heritage','Samman','EazyDiner','Club Vistara','Avios','Duo','Sapphire','Rubyx','Emerald','Indulge','Pioneer Legacy','Aura Edge','Platinum Select'];
+  const kinds = ['Visa','Mastercard','RuPay','Amex','Business','Metal'];
+  const progs = PROGRAM_OPTIONS[PLAN_ISSUER];
+  fams.forEach(f=>kinds.forEach(k=>{ const n = `${f} ${k}`; if(progs.length<120 && !progs.includes(n)) progs.push(n); }));
+  const by = test=>progs.filter(test);
+  // Rule sets: each program in at most one.
+  const taken = new Set(EMI_RULE_SETS.flatMap(x=>x.programs));
+  const set = (id,name,list,rules,updated)=>{ const p = list.filter(x=>!taken.has(x)); p.forEach(x=>taken.add(x)); EMI_RULE_SETS.push({ id, name, programs:p, rules:{ ...rulesBase(), ...rules }, updated }); };
+  EMI_RULE_SETS.find(x=>x.id==='RS-2').programs.push(...by(p=>/Metal$/.test(p)).filter(p=>!taken.has(p)));
+  EMI_RULE_SETS.find(x=>x.id==='RS-2').programs.forEach(p=>taken.add(p));
+  set('RS-3','Business cards', by(p=>/Business$/.test(p)), { txnMin:'10000', txnMax:'1000000', osMin:'10000' }, '02 Sep 2026');
+  set('RS-4','Co-brand travel', by(p=>/^(Club Vistara|Avios|EazyDiner)/.test(p)), { mccs:['5541','6011'], ageDays:'45' }, '20 Aug 2026');
+  set('RS-5','RuPay cards', by(p=>/RuPay$/.test(p)), { txnMin:'2500', billing:'Unbilled' }, '28 Aug 2026');
+  set('RS-6','Entry cards', by(p=>/^(Platinum Select|Nexxt)/.test(p)), { txnMin:'1500', osType:'LastBilled' }, '05 Sep 2026');
+  // Plans: shared plans, plus plans for one group of programs.
+  const plan = (code, product, programs, roi, tenures, fee, min, max)=>PLAN_MASTER.push({ id:`PLN-${PLAN_SEQ++}`, code, product, allPrograms:!programs, programs:programs||[], tenures, roi, fee, min, max });
+  [15,18,20].forEach((roi,i)=>plan(`IBLBIZ0${i+1}`,'Txn-to-EMI', by(p=>/Business$/.test(p)), roi, '3, 6, 9, 12, 18, 24', '0.5% (min ₹499)', 10000, 1000000));
+  [13,15].forEach((roi,i)=>plan(`IBLMTL0${i+1}`,'Txn-to-EMI', by(p=>/Metal$/.test(p)), roi, '3, 6, 9, 12', '₹0', 5000, 1500000));
+  [14,16,18].forEach((roi,i)=>plan(`IBLMT0${i+1}`,'Multi-Txn-to-EMI', null, roi, '3, 6, 9, 12', '1% (min ₹199)', 5000, 500000));
+  [14,15,17,19,21].forEach((roi,i)=>plan(`IBLOS0${i+2}`,'OS-to-EMI', null, roi, '6, 12, 18, 24', '1.5% (min ₹299)', 2000, 1000000));
+  fams.slice(0,12).forEach((f,i)=>plan(`IBLCB${String(i+1).padStart(2,'0')}`,'Txn-to-EMI', by(p=>p.startsWith(f+' ')), pick([13,14,15,16]), '3, 6, 9, 12', pick(['₹0','1% (min ₹199)']), 2000, 500000));
+  // Cohorts.
+  const people = ['Ananya Iyer','Rohan Gupta','Priya Nair','Karan Mehta','Sneha Rao'];
+  const types = [['TXN_EMI','Txn-to-EMI','Standard Txn-to-EMI'],['OS_EMI','OS-to-EMI','Standard OS-to-EMI'],['MULTI_TXN_EMI','Multi-Txn-to-EMI','Standard Multi-Txn Bundle']];
+  const names = ['Diwali Electronics','Diwali Travel','Dhanteras Jewellery Exclusions','Oct Statement Split','Nov Statement Split','High Spend Q3','Business Cards Q3','Metal Cards Festive','Club Vistara Travel Season','RuPay UPI Spenders','New Cardholders Sep','Dormant Revolvers','Big Ticket Electronics','Education Fees Season','Healthcare Spends','Wedding Season','Year-End Sale','Furniture & Home','Monsoon Sale','Independence Day Sale',
+    'Navratri Fashion','Christmas Shopping','New Year Travel','Smartphone Launch','Appliance Upgrade','Insurance Premiums','Pinnacle Cardholders','Legend Cardholders',
+    'Credit Limit Increase','Salary Week Spenders','Online Shopping Festival','Back to School','Summer Holidays','Home Renovation','Statement Over ₹50,000','Revolvers Q4','Feb Draft'];
+  const months = [['01 Jul 2026','31 Jul 2026','COMPLETED'],['01 Aug 2026','31 Aug 2026','COMPLETED'],['15 Aug 2026','30 Sep 2026','ACTIVE'],['01 Sep 2026','31 Oct 2026','ACTIVE'],['15 Sep 2026','15 Nov 2026','ACTIVE'],['01 Oct 2026','30 Nov 2026','SCHEDULED']];
+  const created = [];
+  names.forEach((nm,k)=>{
+    const [jt,title,variant] = k%5===3 ? types[1] : k%7===5 ? types[2] : types[0];
+    const [start,end,status] = (k===19 || nm==='Feb Draft') ? ['—','—','DRAFT'] : months[k%months.length];
+    const rows = int(8,90)*1000;
+    const b = { id:`BATCH-${5700+k}`, name:nm, journeyTitle:title, journeyType:jt, journeyVariant:variant, issuer:PLAN_ISSUER, status, mode:'LIVE', startDate:start, endDate:end,
+      createdBy:pick(people), createdOn:start==='—'?'02 Sep 2026':start, description:'', expectedConversion:String(int(5,14)), userBaseFile:`${nm.toLowerCase().replace(/[^a-z0-9]+/g,'_')}.csv — ${rows.toLocaleString('en-IN')} rows`,
+      notifyEmail:'ops-alerts@hyperface.co', notifyTime:'09:00', incentives:[] };
+    const incStatus = status==='COMPLETED' ? 'COMPLETED' : status==='SCHEDULED' ? 'SCHEDULED' : status==='DRAFT' ? 'DRAFT' : 'ACTIVE';
+    const nInc = status==='DRAFT' ? 0 : int(4,10);
+    const deciles = [[0,1],[2,3],[4,5],[6,7],[8,9]];
+    for(let j=0;j<nInc;j++){
+      const id = `INC-${1000+k*10+j}`;
+      if(j<Math.min(5,nInc-2)){
+        const [a,c] = deciles[j], roi = [12,13,14,16,18][j], size = Math.round(rows/10);
+        const withCtl = k%3!==1;
+        const inc = cgRoiIncentive(id, `Decile ${a} to ${c}, ${roi}%`, roi, {operator:'RANGE',values:[String(a),String(c)]},
+          withCtl && incStatus!=='SCHEDULED' ? cgSample([a,c], size, [int(5,20),int(20,90),int(60,200),int(8,30)], [int(1,6),int(5,25),int(12,50),int(2,8)], {test:[.3,.15,20000+int(0,3000)],control:[.29,.13,20000+int(0,3000)]}) : null);
+        Object.assign(inc, { status:incStatus, startDate:start, endDate:end, createdBy:b.createdBy, createdOn:b.createdOn });
+        if(!withCtl){ delete inc.controlPct; inc.eligibleCustomers = cgNum(size*2); }
+        if(withCtl && incStatus==='SCHEDULED') inc.eligibleCustomers = cgNum(size*2);
+        b.incentives.push(inc);
+      } else {
+        const pf = [['Processing fee waiver','Offer PF = 0'],['Half processing fee','Reduce PF by 50%'],['High propensity fee waiver','Offer PF = 0'],['Low decile fee waiver','Offer PF = 0'],['Fee capped at ₹199','Offer PF = ₹199']][j%5];
+        b.incentives.push({ id, name:pf[0], status:incStatus, outcomeType:'PROCESSING_FEE_EMI', outcome:pf[1],
+          eligibleCustomers:cgNum(Math.round(rows*.3)), startDate:start, endDate:end, createdBy:b.createdBy, createdOn:b.createdOn,
+          eligibility:[{field:'propensity', operator:'RANGE', value:null, values:['7','10'], selectedStatuses:[]}] });
+      }
+    }
+    JOURNEY_BATCHES.push(b); created.push(b);
+  });
+  // Nudges: several per cohort, plus some for the entire base.
+  const ch = ['SMS','WHATSAPP','EMAIL','RCS'];
+  const std = [['Convert your recent purchase','Transaction amount','Greater than or equal to','5000','7'],['Weekend reminder','Transaction amount','Greater than or equal to','2000','3'],['Last days of your EMI offer','Active EMI on the transaction','Equals','false','30'],
+    ['Big purchase this week','Transaction amount','Greater than or equal to','25000','7'],['Split your statement','Outstanding amount','Greater than or equal to','10000',null],['Before your due date','Outstanding amount','Greater than or equal to','5000',null],
+    ['Pay your bill in parts','Outstanding amount','Greater than or equal to','3000',null],['High balance this month','Outstanding amount','Greater than or equal to','50000',null],['Last day before your due date','Outstanding amount','Greater than or equal to','5000',null],['Statement reminder','Outstanding amount','Greater than or equal to','2000',null],['Electronics purchase','Merchant category','Is','Electronics','14'],['Second reminder','Transaction amount','Greater than or equal to','2000','14'],
+    ['Pay for it in parts','Transaction amount','Greater than or equal to','3000','7'],['Travel booking — convert to EMI','Merchant category','Is','Travel','14'],['Month-end reminder','Transaction amount','Greater than or equal to','5000','30'],['Your EMI offer ends soon','Active EMI on the transaction','Equals','false','14']];
+  let seq = 0;
+  const nudge = (b, [title,attr,op,val,win], event)=>{
+    const id = `${event?'EV':'ND'}-${96000+seq++}`, os = attr.startsWith('Outstanding');
+    const st = !b ? pick(['ACTIVE','ACTIVE','INACTIVE','DRAFT']) : b.status==='COMPLETED' ? 'EXPIRED' : b.status==='SCHEDULED' ? 'SCHEDULED' : b.status==='DRAFT' ? 'DRAFT' : pick(['ACTIVE','ACTIVE','ACTIVE','SCHEDULED','PENDING_REVIEW']);
+    const n = { id, triggerType:event?'event-based':'standard', nudgeType:'SYSTEM', emi:true, startFrom:b?b.id:'ALL', name:title, description:'',
+      scopeType:'Issuer', scopeName:`${PLAN_ISSUER} (All Programs)`, issuer:PLAN_ISSUER, programs:[], startDate:b?b.startDate:'01 Aug 2026', endDate:b?b.endDate:'Ongoing', status:st, labels:['EMI'],
+      createdBy:b?b.createdBy:pick(people), createdOn:b?b.createdOn:'28 Jul 2026', variant:null, channels:[pick(ch)].concat(rnd()<.3?[pick(ch)]:[]).filter((x,i,a)=>a.indexOf(x)===i),
+      conditions:[{entity:os?'Outstanding to EMI':'Transaction to EMI', attribute:attr, operator:op, value:val, ...(win?{window:win}:{})}] };
+    if(event) Object.assign(n, { userBaseMode:'All Customers', eventCategory:'Transaction Events', eventType:'Transaction', delayType:'Immediate', delay:'0', delayUnit:'minutes', emiProduct:os?'Outstanding to EMI':'Transaction to EMI' });
+    else n.commBlocks = [{name:'Send', sendDate:'2026-09-01', sendTime:pick(['10:00','12:30','18:00']), configured:{}}];
+    NUDGES.push(n);
+  };
+  created.forEach(b=>{ const os = b.journeyType==='OS_EMI', pool = std.filter(x=>x[1].startsWith('Outstanding')===os || (!os && x[1]==='Merchant category'));
+    const n = b.status==='DRAFT' ? 0 : Math.min(pool.length, int(5,10)); for(let j=0;j<n;j++) nudge(b, pool[j]); });
+  const ev = [['Eligible purchase — convert to EMI','Transaction amount','Greater than or equal to','2000',null],['Large purchase — convert to EMI','Transaction amount','Greater than or equal to','20000',null],['Statement generated — split your bill','Outstanding amount','Greater than or equal to','5000',null],
+    ['EMI booked','Transaction amount','Greater than or equal to','2000',null],['EMI request failed','Transaction amount','Greater than or equal to','2000',null],['OTP not completed — continue your EMI','Transaction amount','Greater than or equal to','2000',null]];
+  for(let j=0;j<60;j++){ const t = ev[j%ev.length]; nudge(null, [j<ev.length?t[0]:`${t[0]} (${['SMS','WhatsApp','Email','RCS','SMS, Hindi','WhatsApp, Hindi','Email, Hindi','SMS, Tamil','WhatsApp, Tamil','SMS, Marathi'][Math.floor(j/ev.length)%10]})`, ...t.slice(1)], j%2===0); }
+})();
 const ruleSet = id=>EMI_RULE_SETS.find(x=>x.id===id);
 const ruleSetOf = prog=>EMI_RULE_SETS.find(x=>!x.isDefault && x.programs.includes(prog)) || EMI_RULE_SETS[0];
 const rMoney = x=>`₹${Number(x).toLocaleString('en-IN')}`;
@@ -10288,13 +10444,31 @@ function renderEmiRules(){
   const set = rulesUi.setId && ruleSet(rulesUi.setId);
   if(set) return renderRuleSet(root, set);
   root.innerHTML = `
-    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Rules</h1><p class="page-sub">Which transactions and outstanding amounts ${PLAN_ISSUER} customers can convert to EMI. Each program follows one rule set.</p></div>
+    <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Rules</h1><p class="page-sub">Which transactions and outstanding amounts customers can convert to EMI. Each program follows one rule set.</p></div>
       <button class="btn primary" style="flex-shrink:0;" onclick="rulesUi.create={name:'',programs:[],search:'',error:''};renderEmiRules()">+ Create Rule Set</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Rule Set</th><th>Applies To</th><th>Transaction to EMI</th><th>Outstanding to EMI</th><th>Last Updated</th></tr></thead>
-    <tbody>${EMI_RULE_SETS.map(x=>`<tr tabindex="0" onclick="rulesUi.setId='${x.id}';rulesUi.tab='txn';renderEmiRules()" onkeydown="if(event.key==='Enter'){rulesUi.setId='${x.id}';renderEmiRules()}">
-      <td><b>${escIncentiveText(x.name)}</b></td><td>${rulesAppliesTo(x)}</td>
-      <td>${rulesShort(x.rules,'txn')}</td><td>${rulesShort(x.rules,'os')}</td><td>${x.updated}</td></tr>`).join('')}</tbody></table></div>
-    <p class="card-sub" style="margin-top:10px;">A program not in any rule set follows Default.</p>`;
+    <div class="filters"><input class="f-input" id="rulesSearch" type="search" placeholder="Search rule sets or programs" aria-label="Search rule sets or programs" style="max-width:360px;" value="${escIncentiveText(rulesUi.search||'')}" oninput="rulesUi.search=this.value;listReset('rulesets');rulesListBody()"></div>
+    <div class="table-wrap"><table><thead><tr><th>Rule Set</th><th>Programs</th><th>Last Updated</th></tr></thead><tbody id="rulesListBody"></tbody></table></div><div id="rulesListFoot"></div>
+`;
+  rulesListBody();
+}
+// Matches a rule set's name or any of its programs. A program in no set
+// matches Default, so searching a program always shows the rules it follows.
+function rulesListBody(){
+  const q = (rulesUi.search||'').trim().toLowerCase();
+  const inSet = p=>EMI_RULE_SETS.some(x=>!x.isDefault && x.programs.includes(p));
+  const loose = PROGRAM_OPTIONS[PLAN_ISSUER].filter(p=>!inSet(p));
+  const hits = EMI_RULE_SETS.map(x=>{
+    const progs = x.isDefault ? loose : x.programs;
+    const byProg = q ? progs.filter(p=>p.toLowerCase().includes(q)) : [];
+    return { x, progs, byProg, show: !q || x.name.toLowerCase().includes(q) || byProg.length };
+  }).filter(h=>h.show);
+  const pg = listPage('rulesets', hits, rulesListBody);
+  document.getElementById('rulesListBody').innerHTML = pg.rows.map(({x,progs,byProg})=>`<tr tabindex="0" onclick="rulesUi.setId='${x.id}';rulesUi.tab='txn';renderEmiRules()" onkeydown="if(event.key==='Enter'){rulesUi.setId='${x.id}';renderEmiRules()}">
+      <td><b>${escIncentiveText(x.name)}</b>${x.isDefault?'<div class="f-hint" style="margin:2px 0 0;">Every program not in another set</div>':''}</td>
+      <td>${progs.length} program${progs.length===1?'':'s'}${byProg.length ? `<div class="f-hint" style="margin:2px 0 0;">Includes ${byProg.slice(0,3).map(escIncentiveText).join(', ')}${byProg.length>3?` and ${byProg.length-3} more`:''}</div>` : ''}</td>
+      <td>${x.updated}</td></tr>`).join('')
+    || `<tr><td colspan="3"><div class="placeholder">No rule set or program matches.</div></td></tr>`;
+  document.getElementById('rulesListFoot').innerHTML = pg.foot;
 }
 function renderRuleSet(root, set){
   const rows = RULE_DEFS[rulesUi.tab].map(r=>`<div class="rule-row">
@@ -10340,7 +10514,7 @@ function rulesSaveSet(){
     : !c.programs.length ? 'Choose at least one program.' : '';
   if(c.error){ renderEmiRules(); return; }
   if(c.editId){ const s = ruleSet(c.editId); s.programs = c.programs; s.updated = 'Today'; rulesUi.create = null; rulesUi.setId = s.id; renderEmiRules(); showToast('Programs saved.'); return; }
-  const s = { id:`RS-${++RULE_SET_SEQ}`, name:c.name.trim(), programs:c.programs, rules: JSON.parse(JSON.stringify(EMI_RULE_SETS[0].rules)), updated:'Today' };
+  const s = { id:`RS-${Math.max(++RULE_SET_SEQ, ...EMI_RULE_SETS.map(x=>+x.id.split('-')[1]+1))}`, name:c.name.trim(), programs:c.programs, rules: JSON.parse(JSON.stringify(EMI_RULE_SETS[0].rules)), updated:'Today' };
   EMI_RULE_SETS.push(s); rulesUi.create = null; rulesUi.setId = s.id; rulesUi.tab = 'txn'; renderEmiRules(); showToast('Rule set created.');
 }
 // Deleting moves its programs back to Default, so it asks first.
@@ -10444,8 +10618,8 @@ function renderBatchView(){
         </div>
         <p class="card-sub">Lower interest rates or processing fees for customers in this batch.${inEmi()?` <button class="cg-back" onclick="openIncentivesFor('${d.id}')">Open in Incentives</button>`:''}</p>
         <div class="table-wrap"><table><thead><tr><th>Incentive Title</th><th>Eligible Customers</th><th>Control Group</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
-        <tbody>${(d.incentives||[]).map(i=>`<tr onclick="cgOpen('${d.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${i.outcome||`${i.type}, ${i.mode}, ${i.value}`}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('') || `<tr><td colspan="7"><div class="placeholder">No incentives on this batch yet.</div></td></tr>`}</tbody>
-        </table></div>
+        <tbody>${listPage('cinc-'+d.id, d.incentives||[], renderBatchView, 10).rows.map(i=>`<tr onclick="cgOpen('${d.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${i.outcome||`${i.type}, ${i.mode}, ${i.value}`}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('') || `<tr><td colspan="7"><div class="placeholder">No incentives on this batch yet.</div></td></tr>`}</tbody>
+        </table></div>${listPage('cinc-'+d.id, d.incentives||[], renderBatchView, 10).foot}
       </div>
 
     ` : `
@@ -10843,7 +11017,7 @@ function submitIncentive(){
   const d = iwiz.draft;
   if(incentiveClashTexts(d, iwiz.batchId).length){ iwiz.stepIdx=2; renderIncentiveWizard(); return; }
   const prefix = OUTCOME_PREFIX[`${d.outcomeType}|${d.outcomeSubtype}`] || '';
-  (b.incentives = b.incentives||[]).unshift({ id:'INC-'+(900+Math.floor(Math.random()*90)), name:d.title||'Untitled Incentive',
+  (b.incentives = b.incentives||[]).unshift({ id:'INC-'+(Math.max(0,...JOURNEY_BATCHES.flatMap(x=>(x.incentives||[]).map(i=>+String(i.id).replace(/\D/g,'')||0)))+1), name:d.title||'Untitled Incentive',
     outcome:`${prefix} ${d.outcomeValue||'—'}${d.outcomeSubtype==='RELATIVE'?'%':''}`, eligibleCustomers:'—',
     description:d.description, controlPct:Number(d.controlPct)||null,
     outcomeType:d.outcomeType, eligibility:JSON.parse(JSON.stringify(d.eligibility||[])),
@@ -11438,6 +11612,25 @@ const COMMS_TEMPLATES = [
   { id:'CT-3332', messageCategory:'SERVICE', dltCategory:'Service', name:'AU — TWID redemption (SMS)', channelType:'SMS', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Txns', createdOn:'25 Nov 2026, 12:10', message:'You have redeemed ${pointsRedeemed} Reward Points on ${merchantName}.' },
   { id:'CT-3314', messageCategory:'ENGAGEMENT', name:'PIN Setup Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Onb', createdOn:'10 Sep 2026, 09:20', message:'You\'re almost there — finish setting your PIN to start using your card: ${shortUrl}' },
 ];
+/* ---- EMI message templates at real scale ---- */
+(function seedEmiTemplates(){
+  const kinds = [['Convert your purchase to EMI','PROMOTIONAL','Hi ${customerFirstName}, convert your purchase of ₹${txnAmount} to EMI: ${shortUrl}'],
+    ['Split your statement into EMIs','PROMOTIONAL','Hi ${customerFirstName}, pay your bill of ₹${outstandingAmount} in EMIs: ${shortUrl}'],
+    ['EMI offer ending soon','PROMOTIONAL','Hi ${customerFirstName}, your EMI offer ends soon: ${shortUrl}'],
+    ['EMI booked','TRANSACTIONAL','Hi ${customerFirstName}, your EMI of ₹${emiAmount} for ${tenure} months is booked.'],
+    ['EMI request failed','TRANSACTIONAL','Hi ${customerFirstName}, we could not book your EMI. Try again: ${shortUrl}'],
+    ['Continue your EMI request','ENGAGEMENT','Hi ${customerFirstName}, finish converting to EMI: ${shortUrl}'],
+    ['Before your due date','PROMOTIONAL','Hi ${customerFirstName}, convert your outstanding to EMI before your due date: ${shortUrl}']];
+  const chans = [['SMS','Karix','IBL-Karix-Txns'],['WHATSAPP','Gupshup','IBL-Gupshup-EMI'],['EMAIL','Karix','IBL-Karix-Mktg'],['RCS','Route Mobile','IBL-RM-RCS']];
+  const langs = ['', ' (Hindi)', ' (Tamil)'];
+  let n = 4000, d = 1;
+  langs.forEach(l=>kinds.forEach(([name,cat,msg])=>chans.forEach(([ch,vendor,acct])=>{
+    if(l && ch==='EMAIL') return;
+    COMMS_TEMPLATES.push({ id:`CT-${n++}`, messageCategory:cat, ...(ch==='SMS'?{dltCategory:cat==='TRANSACTIONAL'?'Service Implicit':'Promotional'}:{}), name:`${name} — ${ch==='WHATSAPP'?'WhatsApp':ch==='EMAIL'?'Email':ch}${l}`,
+      channelType:ch, partnerName:'IndusInd Bank (IBL)', vendorName:vendor, accountName:acct, createdOn:`${String(1+(d++%28)).padStart(2,'0')} Aug 2026, 11:00`, ...(ch==='EMAIL'?{body:`<p>${msg}</p>`}:{message:msg}) });
+  })));
+})();
+
 /* =========================================================================
    THE MESSAGE RECORD — Communication-Policy-PRD.md 6.6.
 
