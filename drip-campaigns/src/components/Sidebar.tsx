@@ -14,7 +14,7 @@ import './sidebar.css';
 // Atlas Console, etc.) are inert there too — not a gap specific to this
 // build, matched here on purpose rather than inventing a link.
 type NavItem = { type: 'item'; icon: string; label: string; page?: string; tag?: string; ext?: boolean };
-type NavSubItem = { label: string; page?: string; tag?: string; ext?: boolean };
+type NavSubItem = { label: string; page?: string; tag?: string; ext?: boolean; emi?: boolean };
 type NavSubmenu = { type: 'submenu'; icon: string; label: string; open?: boolean; children: NavSubItem[] };
 type NavHeading = { type: 'heading'; label: string };
 type NavEntry = NavItem | NavSubmenu | NavHeading;
@@ -24,7 +24,7 @@ const NAV: NavEntry[] = [
   { type: 'item', icon: 'building', label: 'Issuers' },
   { type: 'item', icon: 'users', label: 'Clients' },
   { type: 'heading', label: 'Insights Center' },
-  { type: 'submenu', icon: 'chart', label: 'Analytics', open: true, children: [{ label: 'OnboardIQ Analytics' }, { label: 'Offer Analytics' }, { label: 'EMI Analytics', page: 'analytics', tag: 'NEW' }] },
+  { type: 'submenu', icon: 'chart', label: 'Analytics', open: true, children: [{ label: 'OnboardIQ Analytics' }, { label: 'Offer Analytics' }] },
   { type: 'item', icon: 'search', label: 'HyperQuery' },
   { type: 'heading', label: 'Product Setup' },
   { type: 'submenu', icon: 'sliders', label: 'Program Management', children: [{ label: 'Programs' }, { label: 'Themes' }, { label: 'Playground' }] },
@@ -45,6 +45,11 @@ const NAV: NavEntry[] = [
       { label: 'Drip Campaigns', tag: 'NEW', ext: true },
     ],
   },
+  { type: 'heading', label: 'EMI Management' },
+  { type: 'submenu', icon: 'chart', label: 'Analytics', children: [{ label: 'EMI Analytics', page: 'analytics', emi: true }, { label: 'Reports', page: 'reports-emi', emi: true }] },
+  { type: 'submenu', icon: 'sliders', label: 'Setup', children: [{ label: 'EMI Plans', page: 'plans-list', emi: true }, { label: 'EMI Rules', page: 'rules-emi', emi: true }, { label: 'Web App', tag: 'SOON' }] },
+  { type: 'submenu', icon: 'workflow', label: 'Campaigns', children: [{ label: 'Cohorts', page: 'jb-list', emi: true }, { label: 'Incentives', page: 'incentives-list', emi: true }, { label: 'Nudges', page: 'enudges-list', emi: true }] },
+  { type: 'submenu', icon: 'ops', label: 'Operations', children: [{ label: 'EMI Bookings', page: 'emi', emi: true }, { label: 'Exceptions', page: 'emi-exceptions', emi: true }, { label: 'Reconciliation', page: 'emi-recon', emi: true }] },
   { type: 'heading', label: 'Operations' },
   { type: 'submenu', icon: 'idcard', label: 'OnboardIQ', children: [{ label: 'Applications' }, { label: 'Operations' }] },
   { type: 'item', icon: 'file', label: 'Reports' },
@@ -52,7 +57,6 @@ const NAV: NavEntry[] = [
   { type: 'item', icon: 'wallet', label: 'Budgeting' },
   { type: 'item', icon: 'repeat', label: 'Transactions' },
   { type: 'item', icon: 'award', label: 'Manual Reward Posting' },
-  { type: 'item', icon: 'card', label: 'EMI Conversions', page: 'emi', tag: 'NEW' },
   { type: 'item', icon: 'external', label: 'Atlas Console', ext: true },
   { type: 'heading', label: 'Support Tools' },
   { type: 'item', icon: 'tag', label: 'Smart Tag' },
@@ -63,9 +67,9 @@ const NAV: NavEntry[] = [
   { type: 'item', icon: 'calc', label: 'Custom Variables' },
 ];
 
-function goTo(page?: string) {
+function goTo(page?: string, emi?: boolean) {
   if (!page) return;
-  window.location.href = `/?page=${page}`;
+  window.location.href = `/?page=${page}${emi ? '&section=emi' : ''}`;
 }
 
 // Submenus open by default, matching the real NAV's own `open:true`
@@ -73,16 +77,16 @@ function goTo(page?: string) {
 // only opens when its currentPage matches one of its children
 // (hasActiveChild), but here that's always true, since this whole app
 // *is* the Drip Campaigns page.
-const DEFAULT_OPEN = NAV.filter((n): n is NavSubmenu => n.type === 'submenu' && !!n.open).map((n) => n.label);
+const DEFAULT_OPEN = NAV.flatMap((n, i) => (n.type === 'submenu' && (n.open || n.label === 'Communication Hub') ? [i] : []));
 
 export function Sidebar() {
-  const [openSubmenus, setOpenSubmenus] = useState<Set<string>>(new Set([...DEFAULT_OPEN, 'Communication Hub']));
+  const [openSubmenus, setOpenSubmenus] = useState<Set<number>>(new Set(DEFAULT_OPEN));
 
-  function toggleSub(label: string) {
+  function toggleSub(key: number) {
     setOpenSubmenus((prev) => {
       const next = new Set(prev);
-      if (next.has(label)) next.delete(label);
-      else next.add(label);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   }
@@ -105,10 +109,10 @@ export function Sidebar() {
               </div>
             );
           }
-          const isOpen = openSubmenus.has(n.label);
+          const isOpen = openSubmenus.has(i);
           return (
             <div key={i}>
-              <div className={`sb-item ${isOpen ? 'open' : ''}`} onClick={() => toggleSub(n.label)}>
+              <div className={`sb-item ${isOpen ? 'open' : ''}`} onClick={() => toggleSub(i)}>
                 <span className="sb-icon"><Icon name={n.icon} /></span>
                 {n.label}
                 <span className="sb-chev"><Chevron /></span>
@@ -120,7 +124,7 @@ export function Sidebar() {
                     <div
                       key={j}
                       className={`sb-sub-item ${isDrip ? 'active' : ''}`}
-                      onClick={isDrip ? undefined : () => goTo(c.page)}
+                      onClick={isDrip ? undefined : () => goTo(c.page, c.emi)}
                       style={{ cursor: isDrip ? 'default' : c.page ? 'pointer' : 'default' }}
                     >
                       {c.label}
