@@ -11990,8 +11990,8 @@ const COMMS_TEMPLATES = [
   const kinds = [['Convert your purchase to EMI','PROMOTIONAL','Hi ${customerFirstName}, convert your purchase of ₹${txnAmount} to EMI: ${shortUrl}'],
     ['Split your statement into EMIs','PROMOTIONAL','Hi ${customerFirstName}, pay your bill of ₹${outstandingAmount} in EMIs: ${shortUrl}'],
     ['EMI offer ending soon','PROMOTIONAL','Hi ${customerFirstName}, your EMI offer ends soon: ${shortUrl}'],
-    ['EMI booked','TRANSACTIONAL','Hi ${customerFirstName}, your EMI of ₹${emiAmount} for ${tenure} months is booked.'],
-    ['EMI request failed','TRANSACTIONAL','Hi ${customerFirstName}, we could not book your EMI. Try again: ${shortUrl}'],
+    ['EMI booked','SERVICE','Hi ${customerFirstName}, your EMI of ₹${emiAmount} for ${tenure} months is booked.'],
+    ['EMI request failed','SERVICE','Hi ${customerFirstName}, we could not book your EMI. Try again: ${shortUrl}'],
     ['Continue your EMI request','ENGAGEMENT','Hi ${customerFirstName}, finish converting to EMI: ${shortUrl}'],
     ['Before your due date','PROMOTIONAL','Hi ${customerFirstName}, convert your outstanding to EMI before your due date: ${shortUrl}']];
   const chans = [['SMS','Karix','IBL-Karix-Txns'],['WHATSAPP','Gupshup','IBL-Gupshup-EMI'],['EMAIL','Karix','IBL-Karix-Mktg'],['RCS','Route Mobile','IBL-RM-RCS']];
@@ -12000,7 +12000,7 @@ const COMMS_TEMPLATES = [
   let n = 4000, d = 1;
   langs.forEach(l=>kinds.forEach(([name,cat,msg])=>chans.forEach(([ch,vendor,acct])=>{
     if(l && ch==='EMAIL') return;
-    COMMS_TEMPLATES.push({ id:`CT-${n++}`, messageCategory:cat, ...(ch==='SMS'?{dltCategory:cat==='TRANSACTIONAL'?'Service Implicit':'Promotional'}:{}), name:`${name} — ${ch==='WHATSAPP'?'WhatsApp':ch==='EMAIL'?'Email':ch}${l}`,
+    COMMS_TEMPLATES.push({ id:`CT-${n++}`, messageCategory:cat, ...(ch==='SMS'?{dltCategory:cat==='SERVICE'?'Service Implicit':'Promotional'}:{}), name:`${name} — ${ch==='WHATSAPP'?'WhatsApp':ch==='EMAIL'?'Email':ch}${l}`,
       channelType:ch, partnerName:'IndusInd Bank (IBL)', vendorName:vendor, accountName:acct, createdOn:`${String(1+(d++%28)).padStart(2,'0')} Aug 2026, 11:00`, ...(ch==='EMAIL'?{body:`<p>${msg}</p>`}:{message:msg}) });
   })));
 })();
