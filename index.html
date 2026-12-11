@@ -1730,7 +1730,7 @@
     <div class="filters" id="commsFilters"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:24%">Template Name</th><th>Template Category</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
+        <thead><tr><th style="width:24%">Template Name</th><th>Template Category</th><th>Status</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
         <tbody id="commsListBody"></tbody>
       </table>
     </div>
@@ -7992,9 +7992,17 @@ function openNudgeCommConfigModal(blockIdx, channel){
 }
 // Template categories belong to an issuer, so a nudge is offered only its own
 // issuer's templates.
+// Only enabled templates can be picked.
 function nudgeTemplatePool(channel){
-  return COMMS_TEMPLATES.filter(t=>t.channelType===channel && (!wiz.draft.issuer || t.partnerName===wiz.draft.issuer));
+  return COMMS_TEMPLATES.filter(t=>t.channelType===channel && tplStatus(t)==='ENABLED' && (!wiz.draft.issuer || t.partnerName===wiz.draft.issuer));
 }
+// A nudge saved earlier can point at a template that has since been
+// disabled. It is not offered again; the drawer says so.
+function nudgeTemplateGoneHint(id){
+  const t = id && COMMS_TEMPLATES.find(x=>x.id===id);
+  return t && tplStatus(t)!=='ENABLED' ? `<div class="f-hint" style="color:var(--error-text);">${escIncentiveText(t.name)} is disabled. Pick an enabled template.</div>` : '';
+}
+function nudgeTemplateUsable(id){ const t = id && COMMS_TEMPLATES.find(x=>x.id===id); return !!t && tplStatus(t)==='ENABLED'; }
 function renderNudgeCommConfigModal(){
   const s = nudgeCommModalState;
   const ch = CHANNEL_CONFIG_LABELS[s.channel];
@@ -8018,8 +8026,8 @@ function renderNudgeCommConfigModal(){
         <select class="f-input" onchange="nudgeCommModalState.templateId=this.value;renderNudgeCommConfigModal()">
           <option value="">Select template</option>${templates.map(t=>`<option value="${t.id}" ${s.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
-        ${selectedTemplate ? cpPickedTemplateHint(selectedTemplate) : ''}
-        ${!templates.length ? `<div class="f-hint">No ${ch} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
+        ${selectedTemplate ? cpPickedTemplateHint(selectedTemplate) : nudgeTemplateGoneHint(s.templateId)}
+        ${!templates.length ? `<div class="f-hint">No enabled ${ch} templates for this account. Create one in Comms. Templates, or enable one.</div>` : ''}
       </div>
       ${s.showPreview && selectedTemplate ? `<div class="card" style="background:var(--gray-25);box-shadow:none;margin-bottom:16px;">${selectedTemplate.message||selectedTemplate.body||''}</div>` : ''}
       ${selectedTemplate ? `
@@ -8031,7 +8039,7 @@ function renderNudgeCommConfigModal(){
     </div>
     <div class="sd-foot">
       <button class="btn secondary" onclick="closeSideDrawer()">Cancel</button>
-      <button class="btn primary" ${!(s.account&&s.templateId)||retryVarsBlockSave(s)?'disabled style="opacity:.5;"':''} onclick="submitNudgeCommConfig()">Save</button>
+      <button class="btn primary" ${!(s.account&&nudgeTemplateUsable(s.templateId))||(s.retry&&s.retry.templateId&&!nudgeTemplateUsable(s.retry.templateId))||retryVarsBlockSave(s)?'disabled style="opacity:.5;"':''} onclick="submitNudgeCommConfig()">Save</button>
     </div>`, 700);
 }
 // Backend validation rule (Delivery-Retry-PRD.md Section 6.6): a retry
@@ -8174,8 +8182,8 @@ function renderRetrySection(s){
         <div class="f-group"><label class="f-label">Template</label><select class="f-input" ${!r.account?'disabled':''} onchange="nudgeCommModalState.retry.templateId=this.value;renderNudgeCommConfigModal()">
           <option value="">${r.account?'Select template':'Pick an account first'}</option>${templates.map(t=>`<option value="${t.id}" ${r.templateId===t.id?'selected':''}>${t.name} · ${cpTemplateCategoryName(t)}</option>`).join('')}
         </select>
-        ${retryTemplate ? cpPickedTemplateHint(retryTemplate) : ''}
-        ${r.channel && r.account && !templates.length ? `<div class="f-hint">No ${CHANNEL_LABELS[r.channel]} templates exist yet for this account — create one in Comms. Templates first.</div>` : ''}
+        ${retryTemplate && tplStatus(retryTemplate)==='ENABLED' ? cpPickedTemplateHint(retryTemplate) : nudgeTemplateGoneHint(r.templateId)}
+        ${r.channel && r.account && !templates.length ? `<div class="f-hint">No enabled ${CHANNEL_LABELS[r.channel]} templates for this account. Create one in Comms. Templates, or enable one.</div>` : ''}
         </div>
         ${varsMismatch ? `<div class="f-hint" style="background:var(--error-bg);border:1px solid var(--error-border);border-radius:8px;padding:10px 14px;color:var(--error-text);">⚠ Variable mismatch — primary template uses {${primaryVars.join(', ')||'none'}}, fallback template uses {${retryVars.join(', ')||'none'}}. Both templates must use the exact same variables before this can be saved.</div>` : ''}
       </div>`;
@@ -10384,8 +10392,8 @@ function renderEmiNudges(){
       <tbody>${pg.rows.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
         return `<tr onclick="openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${n.id}</div></td><td>${escIncentiveText(emiStartLabel(n))}</td><td>${n.triggerType==='event-based'?'When something happens':'At a set time'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
         || `<tr><td colspan="5"><div class="placeholder">${q||enState.status||enState.sends ? 'No nudge matches.' : 'No nudges here yet.'}</div></td></tr>`}</tbody></table></div>${pg.foot}` : `
-      <div class="table-wrap"><table><thead><tr><th>Template</th><th>Category</th><th>Channel</th><th>Issuer</th><th>Created On</th></tr></thead>
-      <tbody>${tpg.rows.map(t=>`<tr onclick="openCommsView('${t.id}')"><td><b>${escIncentiveText(t.name)}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.channelType}</td><td>${t.partnerName}</td><td>${t.createdOn}</td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Template</th><th>Category</th><th>Status</th><th>Channel</th><th>Issuer</th><th>Created On</th></tr></thead>
+      <tbody>${tpg.rows.map(t=>`<tr onclick="openCommsView('${t.id}')"><td><b>${escIncentiveText(t.name)}</b></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.channelType}</td><td>${t.partnerName}</td><td>${t.createdOn}</td></tr>`).join('')}</tbody></table></div>
       ${tpg.foot}<p class="card-sub" style="margin-top:10px;">Templates are shared with Communication Hub.</p>`}`;
 }
 // Create Nudge in EMI Management: no nudge type. It starts from a cohort or
@@ -11594,6 +11602,23 @@ function renderAbViewPage(){
    template with no category is not limited. That only happens to templates
    older than the policy, because saving one now needs a category.
    ========================================================================= */
+/* Template status. Only Enabled templates can be picked for a nudge. The
+   status is changed only from the ⋮ menu on the list or the template's page,
+   never in the create or edit form. A new template, or one with no status,
+   is Enabled. */
+const TPL_STATUS = { ENABLED:{label:'Enabled', badge:'success'}, DISABLED:{label:'Disabled', badge:'gray'} };
+function tplStatus(t){ return (t && TPL_STATUS[t.status]) ? t.status : 'ENABLED'; }
+function tplStatusBadge(t){ const k = tplStatus(t); return `<span class="badge ${TPL_STATUS[k].badge}">${TPL_STATUS[k].label}</span>`; }
+// Turns a template on or off from a list or its page.
+function tplSetStatus(id, status, after){
+  const t = COMMS_TEMPLATES.find(x=>x.id===id); if(!t) return;
+  t.status = status;
+  if(after==='view') openCommsView(id); else if(after==='emi') renderEmiNudges(); else renderCommsList();
+}
+function tplToggleItem(t, after){
+  const on = tplStatus(t)==='ENABLED';
+  return `<div class="dropdown-menu-item" onclick="tplSetStatus('${t.id}','${on?'DISABLED':'ENABLED'}','${after}')">${on?'Disable':'Enable'}</div>`;
+}
 const CP_CHANNELS = ['SMS','WHATSAPP','EMAIL','RCS'];
 const CP_COLUMNS = ['ALL', ...CP_CHANNELS];
 const CP_CHANNEL_LABELS = { ALL:'All channels', SMS:'SMS', WHATSAPP:'WhatsApp', EMAIL:'Email', RCS:'RCS' };
@@ -12005,6 +12030,17 @@ const COMMS_TEMPLATES = [
   })));
 })();
 
+// A few disabled templates, so the status filter and the nudge
+// picker have something to leave out. None is used by a sample nudge.
+(function seedTemplateStatus(){
+  const used = new Set(NUDGES.flatMap(n=>Object.values(n.configured||{}).flatMap(c=>[c.templateId, c.retry&&c.retry.templateId])).filter(Boolean));
+  const set = (pred, status, max)=>COMMS_TEMPLATES.filter(t=>pred(t) && !used.has(t.id) && !t.status).slice(0,max).forEach(t=>{ t.status = status; });
+  set(t=>/\(Tamil\)/.test(t.name) && t.channelType==='RCS', 'DISABLED', 7);
+  set(t=>/\(Hindi\)/.test(t.name) && t.channelType==='WHATSAPP', 'DISABLED', 2);
+  set(t=>t.name==='Festive Offer Email', 'DISABLED', 1);
+  set(t=>t.name==='Offer Expiry Reminder SMS', 'DISABLED', 1);
+})();
+
 /* =========================================================================
    THE MESSAGE RECORD — Communication-Policy-PRD.md 6.6.
 
@@ -12309,13 +12345,13 @@ function renderCustomerComms(){
     <div class="pagination">${paginationHtml(page, Math.ceil(list.length/CUST_PAGE), 'custCommsGoto')}</div>`;
 }
 
-let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'', category:'' };
+let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'', category:'', status:'' };
 function commsFilterChange(k,v){ commsState[k]=v; renderCommsList(); }
 function commsSwitchTab(v){ commsState.tab=v; renderCommsList(); }
 function renderCommsList(){
   document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${commsState.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
   const filtersDisabled = !!commsState.namePrefix;
-  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account||commsState.category);
+  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account||commsState.category||commsState.status);
   const issuers = [...new Set(COMMS_TEMPLATES.map(t=>t.partnerName))];
   const vendors = [...new Set(COMMS_TEMPLATES.map(t=>t.vendorName))];
   const accounts = [...new Set(COMMS_TEMPLATES.map(t=>t.accountName))];
@@ -12326,34 +12362,37 @@ function renderCommsList(){
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('vendor',this.value)"><option value="">Vendor</option>${vendors.map(v=>`<option ${commsState.vendor===v?'selected':''}>${v}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('account',this.value)"><option value="">Account Name</option>${accounts.map(a=>`<option ${commsState.account===a?'selected':''}>${a}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${escIncentiveText(c)}" ${commsState.category===c?'selected':''}>${escIncentiveText(c)}</option>`).join('')}<option value="__unset" ${commsState.category==='__unset'?'selected':''}>Not set</option></select>
+    <select ${filtersDisabled?'disabled':''} aria-label="Status" onchange="commsFilterChange('status',this.value)"><option value="">Status</option>${Object.entries(TPL_STATUS).map(([k,v])=>`<option value="${k}" ${commsState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
     <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${commsState.namePrefix}" oninput="commsFilterChange('namePrefix',this.value)">
-    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:'',category:''};renderCommsList();">Clear Filters</button>` : ''}`;
+    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:'',category:'',status:''};renderCommsList();">Clear Filters</button>` : ''}`;
 
   const list = COMMS_TEMPLATES.filter(t=> t.channelType===commsState.tab
     && (!commsState.namePrefix || t.name.toLowerCase().includes(commsState.namePrefix.toLowerCase()))
     && (!commsState.issuer || t.partnerName===commsState.issuer)
     && (!commsState.vendor || t.vendorName===commsState.vendor)
     && (!commsState.account || t.accountName===commsState.account)
+    && (!commsState.status || tplStatus(t)===commsState.status)
     && (!commsState.category || (commsState.category==='__unset' ? cpTemplateCategory(t).unset : !cpTemplateCategory(t).unset && cpTemplateCategory(t).cat.name===commsState.category)));
   document.getElementById('commsListCount').textContent = `${list.length} template${list.length===1?'':'s'}`;
   document.getElementById('commsListBody').innerHTML = list.map(t=>`
     <tr onclick="openCommsView('${t.id}')">
-      <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
+      <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
           <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="openCommsEdit('${t.id}')">Edit</div>
+            ${tplToggleItem(t,'list')}
             <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${t.id}');COMMS_TEMPLATES.splice(i,1);renderCommsList();}">Delete</div>
           </div>
         </div>
       </td>
-    </tr>`).join('') || `<tr><td colspan="8"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="9"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
 }
 
 let cwiz = null;
 function openCommsCreate(){
-  cwiz = { isEdit:false, draft:{ id:null, channelType:commsState.tab, partnerName:'', accountName:'', name:'', vendorName:'', message:'', body:'', whatsappMessageFormat:'TEXT', mediaUrl:'', mediaFileName:'', configured:false } };
+  cwiz = { isEdit:false, draft:{ id:null, status:'ENABLED', channelType:commsState.tab, partnerName:'', accountName:'', name:'', vendorName:'', message:'', body:'', whatsappMessageFormat:'TEXT', mediaUrl:'', mediaFileName:'', configured:false } };
   switchPage('comms-create'); renderCommsCreate();
 }
 function openCommsEdit(id){
@@ -12527,10 +12566,11 @@ function openCommsView(id){
   document.getElementById('commsViewRoot').innerHTML = `
     <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Communication Template / ${ch} / ${d.name}</div>
     <div class="view-header-row">
-      <div><span class="badge info">${d.channelType}</span><h1 class="page-title" style="margin-top:8px;">${d.name}</h1><p class="page-sub">ID: ${d.id}</p></div>
+      <div><span class="badge info">${d.channelType}</span> ${tplStatusBadge(d)}<h1 class="page-title" style="margin-top:8px;">${d.name}</h1><p class="page-sub">ID: ${d.id}</p></div>
       <div class="dropdown-wrap">
         <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
         <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openCommsEdit('${d.id}')">Edit</div>
+        ${tplToggleItem(d,'view')}
         <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${d.id}');COMMS_TEMPLATES.splice(i,1);switchPage('comms-list');}">Delete</div></div>
       </div>
     </div>
