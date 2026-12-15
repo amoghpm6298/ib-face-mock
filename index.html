@@ -8639,8 +8639,7 @@ function reviewSections(){
     // Cross-Sell/Up-Sell and Other already use, rather than showing empty
     // trigger-block rows for a step that was never in its stepper.
     if(!(HIDDEN_STEPS_BY_NUDGE_TYPE[d.nudgeType]||[]).includes('COMMUNICATION')){
-      sections.push({title:'Communication', stepId:'COMMUNICATION', rows: [
-        ...(d.commBlocks||[]).map((b,i)=>[`Trigger ${i+1}`, `${b.name||'Untitled'} · ${Object.keys(b.configured||{}).filter(k=>b.configured[k]).join(', ')||'no channels configured'}`]),
+      sections.push({title:'Communication', stepId:'COMMUNICATION', html: reviewCommHtml(d, false), rows: [
         ...cpTemplateRows(d),
         ...retryReviewRows(d.commBlocks),
         ...dncRows(),
@@ -8650,8 +8649,7 @@ function reviewSections(){
       sections.push({title:'Communication', stepId:'ELIGIBILITY', rows: dncRows()});
     }
   } else {
-    sections.push({title:'Message Content', stepId:'MESSAGE_CONTENT', rows:[
-      ['Communication Templates', (d.commBlocks||[]).flatMap(b=>Object.keys(b.configured||{}).filter(k=>b.configured[k])).join(', ')||'—'],
+    sections.push({title:'Message Content', stepId:'MESSAGE_CONTENT', html: reviewCommHtml(d, true), rows:[
       ...cpTemplateRows(d),
       ...retryReviewRows(d.commBlocks),
     ]});
@@ -8662,18 +8660,111 @@ function reviewSections(){
 }
 
 /* ---------------------------------------------------------------------
-   SEND TEST COMMUNICATION — real ironbank-face uploadTestComm.tsx. On the
-   Communication step (per communication, once it has a channel), the
-   review page and the nudge view page. A side panel takes a CSV of test
-   recipients (2MB, .csv) and sends the configured channels to them.
-   Deviation: the real panel sends with no file and still reports
-   success; here a file is required.
+   SEND TEST COMMUNICATION — one side panel, two ways to test.
+   1. Real accounts (nudges only; real ironbank-face uploadTestComm.tsx):
+      upload a CSV whose first column is accountId or switchAccountNumber.
+      The nudge engine runs the nudge's communication once for those
+      accounts, so placeholders are filled from their data. Only for draft
+      or scheduled nudges, as the nudge engine allows today.
+   2. Sample values (nudges and templates; new): send to mobile numbers or
+      emails typed in, with a value typed for every
+      placeholder. No account needed, any nudge status, and a Disabled
+      template can be tested. Test sends skip Communication Policy limits
+      and the DNC list, and are recorded as tests.
+   On the nudge Communication step (per trigger, once it has a channel),
+   the nudge review and view pages, and Comms. Templates (create/edit
+   screen, template page ⋮, list row ⋮).
+   Deviation kept from before: the real panel sends with no file and
+   still reports success; here a file is required.
    --------------------------------------------------------------------- */
+const TEST_MAX_RECIPIENTS = 10;
+// Example values shown as hints in the value boxes; event placeholders add their own.
+const TEST_EXAMPLES = { customerFirstName:'Asha', customerLastName:'Rao', email:'asha@example.com', mobile:'9876543210', programName:'Platinum Card',
+  cardLastFourDigits:'3726', cardLast4:'3726', cardStatus:'Active', shortUrl:'https://hf.link/abc', longUrl:'https://example.com/journey/abc',
+  benefitName:'Welcome Benefit', benefitOutcomeValue:'500', pointsRedeemed:'2,000', pointsAvailable:'6,450', merchantName:'Amazon', txnRef:'RD-88213',
+  'current-month':'December', 'current-date':'15 Dec 2026' };
+const TEST_MOBILE_CHANNELS = ['SMS','WHATSAPP','RCS'];
 let testComm = null;
 function testCommChannels(b){ return Object.keys((b&&b.configured)||{}).filter(k=>b.configured[k]); }
+function testVarsIn(text){ const out = []; String(text||'').replace(/\$\{\s*([A-Za-z0-9_.\-]+)\s*\}/g, (m,v)=>{ if(!out.includes(v)) out.push(v); return m; }); return out; }
+function testExample(v){
+  if(TEST_EXAMPLES[v]) return TEST_EXAMPLES[v];
+  for(const e of (typeof NUDGE_EVENTS!=='undefined' ? NUDGE_EVENTS : [])){ const d = e.details.find(x=>x.ph===v && !x.personal); if(d && d.example) return String(d.example); }
+  return '';
+}
+// What a test sends: one entry per channel, with the text to send.
+function testBlocks(){ return wiz.draft.commBlocks||[]; }
+// Sample data: many seeded nudges list their channels without a configured
+// communication. Give each listed channel the issuer's template for it
+// (an Enabled one first), so these nudges read like real ones. Runs after
+// load, once the message-record sample has been built from the originals.
+document.addEventListener('DOMContentLoaded', ()=>{
+  NUDGES.forEach(n=>{
+    if((n.commBlocks||[]).some(b=>testCommChannels(b).length)) return;
+    const configured = {};
+    (n.channels||[]).filter(ch=>COMM_CHANNELS.includes(ch)).forEach(ch=>{
+      const pool = COMMS_TEMPLATES.filter(t=>t.channelType===ch && t.partnerName===n.issuer);
+      const tpl = pool.find(t=>tplStatus(t)==='ENABLED') || pool[0];
+      if(tpl) configured[ch] = { account:tpl.accountName, templateId:tpl.id, templateName:tpl.name, tracking:false, utmParams:[], retry:null };
+    });
+    if(!Object.keys(configured).length) return;
+    if((n.commBlocks||[]).length) n.commBlocks[0].configured = configured;
+    else n.commBlocks = [{ name:'Send', sendDate:'', sendTime:'10:00', configured }];
+  });
+});
+// Review / nudge page, per communication, as ironbank-face lays it out:
+// left, when it sends (event: "Send SMS immediately after event"; batch:
+// the trigger name and "Send on 1st Sep 2026 at 10:00 without repeat");
+// right, one icon per channel, then the send-icon test button.
+function reviewCommHtml(d, isEvent){
+  const blocks = (d.commBlocks||[]).filter(b=>isEvent || b.name || testCommChannels(b).length);
+  if(!blocks.length) return `<div class="f-hint" style="margin:0 0 8px;">No communication configured.</div>`;
+  const ord = n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+  const day = iso=>{ const dt = new Date(iso+'T00:00:00'); return isNaN(dt) ? '' : `${ord(dt.getDate())} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()]} ${dt.getFullYear()}`; };
+  const when = d.delayType==='Immediate' || !d.delay ? 'immediately' : `${d.delay} ${d.delayUnit||'minutes'}`;
+  const chIcon = ch=>`<span title="${CHANNEL_CONFIG_LABELS[ch]||ch}" style="width:32px;height:32px;border:1px solid var(--gray-200);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gray-600);">${{SMS:'SMS',EMAIL:ic('message'),WHATSAPP:'WA',RCS:'RCS'}[ch]||ch}</span>`;
+  return `<div style="margin-bottom:8px;">${blocks.map((b,i)=>{ const chs = testCommChannels(b), bi = (d.commBlocks||[]).indexOf(b);
+    return `${i ? '<div style="height:1px;background:var(--gray-200);margin:12px 0;"></div>' : ''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:13px;color:var(--neutral-800);">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${isEvent ? (chs.length ? chs.map(ch=>`<div>Send ${CHANNEL_CONFIG_LABELS[ch]||ch} ${when} after event</div>`).join('') : '<div class="f-hint" style="margin:0;">No channels configured</div>')
+            : `<div style="font-weight:700;">${escIncentiveText(b.name||'Untitled')}</div>
+               <div style="display:flex;gap:6px;align-items:flex-start;"><span style="width:4px;height:4px;border-radius:50%;background:var(--neutral-800);margin-top:7px;"></span>${b.sendDate ? `Send on ${day(b.sendDate)} at ${b.sendTime||'10:00'}` : `Send at ${b.sendTime||'10:00'}`} without repeat</div>
+               ${chs.length ? '' : '<div class="f-hint" style="margin:0;">No channels configured</div>'}`}
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">${chs.map(chIcon).join('')}${testSendBtn(b, bi)}</div>
+      </div>`; }).join('')}</div>`;
+}
+// The send-icon button on a communication row (review and nudge page), shown
+// only when that communication has channels, as in ironbank-face.
+function testSendBtn(b, i){ return testCommChannels(b).length ? `<button style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--gray-200);border-radius:8px;box-shadow:var(--shadow-sm);cursor:pointer;color:var(--neutral-800);" title="Send test" aria-label="Send test communication" onclick="openTestComm(${i})">${ic('send')}</button>` : ''; }
+function testCommParts(){
+  const t = testComm;
+  const part = (ch, name, text, tpl)=>{ const zip = !!(tpl && tpl.contentUrl && !tpl.body && !text);
+    return { channel:ch, name, text, zip, vars: zip ? (tpl.zipPlaceholders||[]) : testVarsIn(text), status: tpl ? tplStatus(tpl) : 'ENABLED' }; };
+  if(t.ctx==='template'){ const d = t.tpl; return [part(d.channelType, d.name, d.channelType==='EMAIL' ? (d.body||d.message||'') : (d.message||''), d)]; }
+  const b = testBlocks()[t.block];
+  return testCommChannels(b).map(ch=>{ const c = b.configured[ch], tpl = COMMS_TEMPLATES.find(x=>x.id===c.templateId);
+    return part(ch, c.templateName || (tpl&&tpl.name) || CHANNEL_LABELS[ch], c.message || (tpl ? (tpl.channelType==='EMAIL' ? (tpl.body||tpl.message||'') : (tpl.message||'')) : ''), tpl); });
+}
+// The real-accounts test runs the nudge's workflow, which the nudge engine
+// allows only before the nudge goes live.
+// The nudge engine's real-accounts test supports file-upload, system,
+// promotional and journey nudges, and only before the nudge is live.
+function testAccountsBlock(){
+  if(wiz && wiz.triggerType==='event-based') return 'Not for event-based nudges.';
+  const st = wiz && wiz.draft && wiz.draft.status;
+  return !st || ['DRAFT','SCHEDULED'].includes(st) ? '' : 'Only before the nudge is live.';
+}
+function testAccountsAllowed(){ return !testAccountsBlock(); }
 function openTestComm(blockIdx){
-  const blocks = (wiz.draft.commBlocks||[]).map((b,i)=>i).filter(i=>testCommChannels(wiz.draft.commBlocks[i]).length);
-  testComm = { block: blockIdx!=null ? blockIdx : blocks[0], blocks, file:null, err:'' };
+  const blocks = testBlocks().map((b,i)=>i).filter(i=>testCommChannels(testBlocks()[i]).length);
+  testComm = { tab:'send', ctx:'nudge', block: blockIdx!=null ? blockIdx : blocks[0], blocks, mode: testAccountsAllowed() ? 'accounts' : 'sample', file:null, err:'', mobiles:'', emails:'', values:{}, tried:false };
+  renderTestComm();
+}
+function openTemplateTest(tpl){
+  cwizTestRef = tpl.id;
+  testComm = { tab:'send', ctx:'template', tpl, mode:'sample', file:null, err:'', mobiles:'', emails:'', values:{}, tried:false };
   renderTestComm();
 }
 function testCommPick(input){
@@ -8684,28 +8775,167 @@ function testCommPick(input){
   else testComm = Object.assign(testComm, { file:{ name:f.name, size:f.size }, err:'' });
   renderTestComm();
 }
+const testList = s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const testMobileOk = m=>/^(\+?91)?[6-9]\d{9}$/.test(m.replace(/[\s-]/g,''));
+const testEmailOk = e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function testSampleErrors(){
+  const t = testComm, parts = testCommParts(), e = {};
+  const needMobile = parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)), needEmail = parts.some(p=>p.channel==='EMAIL');
+  const ms = testList(t.mobiles), es = testList(t.emails);
+  if(needMobile){ if(!ms.length) e.mobiles = 'Enter at least one mobile number.'; else if(ms.some(m=>!testMobileOk(m))) e.mobiles = `Not a valid mobile number: ${ms.find(m=>!testMobileOk(m))}`; else if(ms.length>TEST_MAX_RECIPIENTS) e.mobiles = `Up to ${TEST_MAX_RECIPIENTS} mobile numbers.`; }
+  if(needEmail){ if(!es.length) e.emails = 'Enter at least one email address.'; else if(es.some(x=>!testEmailOk(x))) e.emails = `Not a valid email address: ${es.find(x=>!testEmailOk(x))}`; else if(es.length>TEST_MAX_RECIPIENTS) e.emails = `Up to ${TEST_MAX_RECIPIENTS} email addresses.`; }
+  const vars = [...new Set(parts.flatMap(p=>p.vars))];
+  if(vars.some(v=>!String(t.values[v]||'').trim())) e.values = 'Enter a value for every placeholder.';
+  return e;
+}
+function testFill(text){
+  return escIncentiveText(String(text||'').replace(/<[^>]+>/g,' ')).replace(/\$\{\s*([A-Za-z0-9_.\-]+)\s*\}/g, (m,v)=>{
+    const val = String(testComm.values[v]||'').trim();
+    return val ? `<b style="background:#F3F7FF;color:var(--blue-cta);border-radius:3px;padding:0 2px;">${escIncentiveText(val)}</b>` : `<span style="color:var(--error-text);">\${${escIncentiveText(v)}}</span>`; });
+}
+// Re-draws the page that holds a test log, so a new test shows straight away.
+function renderTestHost(){
+  if(currentPage==='comms-view' && cwizTestRef) openCommsView(cwizTestRef);
+  else if(currentPage==='comms-create') renderCommsCreate();
+  else if(currentPage==='nudges-view') renderNudgeView();
+  else if(currentPage==='nudges-create') renderWizStep(wizSteps()[wiz.stepIdx].id);
+}
+let cwizTestRef = null;
 function testCommSend(){
-  if(!testComm.file){ testComm.err = 'Upload a CSV of test recipients.'; renderTestComm(); return; }
-  closeSideDrawer(); testComm = null; showToast('Initiated test communication');
+  const t = testComm;
+  if(t.mode==='accounts'){
+    if(!t.file){ t.err = 'Upload a CSV of account IDs.'; renderTestComm(); return; }
+    testRecord(testCommParts().map(p=>({ source:'nudge', refId:testNudgeRef(), way:'accounts', channel:p.channel, recipient:t.file.name })));
+    showToast('Initiated test communication'); Object.assign(t, { tab:'log', file:null, err:'' }); renderTestComm(); return;
+  }
+  t.tried = true;
+  if(Object.keys(testSampleErrors()).length){ renderTestComm(); return; }
+  const parts = testCommParts();
+  const n = (parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)) ? testList(t.mobiles).length : 0) + (parts.some(p=>p.channel==='EMAIL') ? testList(t.emails).length : 0);
+  const ref = t.ctx==='template' ? { source:'template', refId:t.tpl.id } : { source:'nudge', refId:testNudgeRef() };
+  testRecord(parts.flatMap(p=>(p.channel==='EMAIL' ? testList(t.emails) : testList(t.mobiles)).map(r=>Object.assign({ way:'sample', channel:p.channel, recipient:r }, ref))));
+  showToast(`Test sent to ${n} recipient${n>1?'s':''}`); Object.assign(t, { tab:'log', tried:false }); renderTestComm();
 }
 function renderTestComm(){
-  const t = testComm, blocks = wiz.draft.commBlocks||[], b = blocks[t.block];
-  const chans = testCommChannels(b).map(ch=>CHANNEL_LABELS[ch]||ch);
+  const t = testComm, parts = testCommParts();
+  const err = t.tried ? testSampleErrors() : {};
+  const E = m=>m ? `<div class="f-hint" style="color:var(--error-text);">${m}</div>` : '';
+  const needMobile = parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)), needEmail = parts.some(p=>p.channel==='EMAIL');
+  const vars = [...new Set(parts.flatMap(p=>p.vars))];
+  const blocks = t.ctx==='nudge' ? testBlocks() : [];
+  const accountsOk = t.ctx==='nudge' && testAccountsAllowed();
+  const card = (k, title, sub, disabled)=>{ const on = t.mode===k; return `<div role="radio" aria-checked="${on}" aria-disabled="${!!disabled}" style="flex:1;border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':disabled?'var(--gray-25)':'#fff'};border-radius:8px;padding:12px 14px;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?.6:1};" ${disabled?'':`onclick="testComm.mode='${k}';testComm.err='';renderTestComm()"`}>
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${title}</div><div class="f-hint" style="margin-top:4px;">${sub}</div></div>`; };
+  const disabledTpl = parts.filter(p=>p.status==='DISABLED');
+  const upload = (accept, onchange, label, hint)=>`<label style="display:block;border:1.5px dashed var(--gray-300);border-radius:8px;padding:18px;text-align:center;cursor:pointer;background:var(--gray-25);">
+      <input type="file" accept="${accept}" style="display:none;" onchange="${onchange}">${label}</label><div class="f-hint" style="margin-top:6px;">${hint}</div>`;
   openSideDrawer(`
     <div class="sd-head"><div class="sd-title">Send Test Communication</div><div class="sd-icon-btn" onclick="testComm=null;closeSideDrawer()">✕</div></div>
     <div class="sd-body">
-      ${t.blocks.length>1 ? `<div class="f-group"><label class="f-label">Communication</label><select class="f-input" onchange="testComm.block=+this.value;renderTestComm()">${t.blocks.map(i=>`<option value="${i}" ${i===t.block?'selected':''}>${escIncentiveText(blocks[i].name||'Trigger '+(i+1))}</option>`).join('')}</select></div>` : ''}
-      <div class="f-group"><label class="f-label">Channels</label><div style="font-size:13px;">${chans.join(', ')||'—'}</div></div>
-      <div class="f-group"><label class="f-label">Test Communication</label>
-        <label style="display:block;border:1.5px dashed var(--gray-300);border-radius:8px;padding:22px;text-align:center;cursor:pointer;background:var(--gray-25);">
-          <input type="file" accept=".csv" style="display:none;" onchange="testCommPick(this)">
-          ${t.file ? `<div style="font-weight:600;font-size:13px;">${escIncentiveText(t.file.name)}</div><div class="f-hint">${(t.file.size/1024).toFixed(1)} KB · click to replace</div>`
-            : `<div style="font-size:13px;"><span style="color:var(--blue-cta);font-weight:600;">Click to upload</span> or drag and drop</div>`}
-        </label>
-        <div class="f-hint" style="margin-top:8px;">Size limit: 2MB. Supported Types: .csv</div>
-        ${t.err ? `<div class="f-hint" style="color:var(--error-text);">${t.err}</div>` : ''}</div>
+      <div class="tabs" style="margin-bottom:16px;align-items:center;">
+        <div class="tab ${t.tab==='send'?'active':''}" onclick="testComm.tab='send';renderTestComm()">Send Test</div>
+        <div class="tab ${t.tab==='log'?'active':''}" onclick="testComm.tab='log';renderTestComm()">Test Sends (${testLogRows().length})</div>
+        ${t.tab==='log' ? (()=>{ const src = t.ctx==='template'?'template':'nudge', ref = t.ctx==='template'?t.tpl.id:testNudgeRef(), upd = testLogUpdated[src+':'+ref];
+          return `<div style="margin-left:auto;display:flex;align-items:center;gap:8px;">${upd ? `<span class="f-hint" style="margin:0;">Updated ${upd}</span>` : ''}
+            <button class="btn secondary small" style="padding:4px 6px;" title="Refresh" aria-label="Refresh test sends" onclick="testLogRefresh('${src}','${ref}')">${ic('repeat')}</button></div>`; })() : ''}
+      </div>
+      ${t.tab==='log' ? testLogHtml(t.ctx==='template'?'template':'nudge', t.ctx==='template'?t.tpl.id:testNudgeRef()) : `
+      ${t.ctx==='template' ? `<div class="f-group"><label class="f-label">Template</label><div style="font-size:13px;">${escIncentiveText(t.tpl.name||'Untitled template')} · ${CHANNEL_CONFIG_LABELS[t.tpl.channelType]||t.tpl.channelType}</div></div>`
+        : `${t.blocks.length>1 ? `<div class="f-group"><label class="f-label">Communication</label><select class="f-input" onchange="testComm.block=+this.value;testComm.values={};renderTestComm()">${t.blocks.map(i=>`<option value="${i}" ${i===t.block?'selected':''}>${escIncentiveText(blocks[i].name||'Trigger '+(i+1))}</option>`).join('')}</select></div>` : ''}
+          <div class="f-group"><label class="f-label">Channels</label><div style="font-size:13px;">${parts.map(p=>CHANNEL_LABELS[p.channel]||p.channel).join(', ')||'—'}</div></div>
+          <div class="f-group"><label class="f-label">How do you want to test?</label><div style="display:flex;gap:10px;">
+            ${card('accounts','Real accounts', accountsOk ? 'Uses existing accounts\' data.' : testAccountsBlock(), !accountsOk)}
+            ${card('sample','Sample values','Any number or email, your values.')}</div></div>`}
+      ${disabledTpl.length ? `<div class="cp-note" style="margin-bottom:14px;">${disabledTpl.map(p=>`<b>${escIncentiveText(p.name)}</b>`).join(', ')} ${disabledTpl.length>1?'are':'is'} disabled. A test still sends; nudges don't.</div>` : ''}
+      ${t.mode==='accounts' ? `
+        <div class="f-group"><label class="f-label">Accounts</label>
+          ${upload('.csv','testCommPick(this)', t.file ? `<div style="font-weight:600;font-size:13px;">${escIncentiveText(t.file.name)}</div><div class="f-hint">${(t.file.size/1024).toFixed(1)} KB · click to replace</div>` : `<div style="font-size:13px;"><span style="color:var(--blue-cta);font-weight:600;">Click to upload</span> or drag and drop</div>`,
+            'A .csv whose first column is accountId or switchAccountNumber. Size limit: 2MB.')}
+          ${t.err ? E(t.err) : ''}</div>`
+      : `
+        ${needMobile ? `<div class="f-group"><label class="f-label">Mobile Numbers</label><input class="f-input" value="${escIncentiveText(t.mobiles)}" placeholder="e.g. 9876543210, 9812345678" oninput="testComm.mobiles=this.value;testLiveErrors()">
+          <div class="f-hint" id="test-err-mobiles" style="color:var(--error-text);">${err.mobiles||''}</div></div>` : ''}
+        ${needEmail ? `<div class="f-group"><label class="f-label">Email Addresses</label><input class="f-input" value="${escIncentiveText(t.emails)}" placeholder="e.g. asha@example.com, ravi@example.com" oninput="testComm.emails=this.value;testLiveErrors()">
+          <div class="f-hint" id="test-err-emails" style="color:var(--error-text);">${err.emails||''}</div></div>` : ''}
+        <div class="f-group"><label class="f-label">Placeholder Values</label>
+          ${vars.length ? `
+            <div class="table-wrap"><table><tbody>${vars.map(v=>`<tr><td class="mono" style="font-size:12px;width:45%;">\${${escIncentiveText(v)}}</td>
+              <td><input class="f-input" value="${escIncentiveText(t.values[v]||'')}" placeholder="${escIncentiveText(testExample(v)||'Value')}" oninput="testComm.values['${v}']=this.value;document.getElementById('testPreview').innerHTML=testPreviewHtml()"></td></tr>`).join('')}</tbody></table></div>${E(err.values)}`
+          : '<div class="f-hint" style="margin:0;">This message has no placeholders.</div>'}</div>
+        <div class="f-group"><label class="f-label">Preview</label><div id="testPreview">${testPreviewHtml()}</div></div>
+`}`}
     </div>
-    <div class="sd-foot"><button class="btn secondary" onclick="testComm=null;closeSideDrawer()">Cancel</button><button class="btn primary" onclick="testCommSend()">Send</button></div>`, 550);
+    <div class="sd-foot">${t.tab==='log' ? `<button class="btn secondary" onclick="testComm=null;closeSideDrawer()">Close</button>`
+      : `<button class="btn secondary" onclick="testComm=null;closeSideDrawer()">Cancel</button><button class="btn primary" onclick="testCommSend()">Send</button>`}</div>`, t.tab==='log' ? 760 : 550);
+}
+// After a failed Send, recipient errors update as you type, without re-drawing the panel.
+function testLiveErrors(){
+  if(!testComm || !testComm.tried) return;
+  const e = testSampleErrors();
+  ['mobiles','emails'].forEach(k=>{ const el = document.getElementById('test-err-'+k); if(el) el.textContent = e[k]||''; });
+}
+/* ---- test log: every test send, kept apart from real sends ----
+   One row per recipient per channel (sample values) or per uploaded file
+   (real accounts), with its delivery status from the vendor callback.
+   Shown on the template page and the nudge page. Real-send reports,
+   analytics and message limits never read it. */
+// The signed-in dashboard user, for the audit trail.
+const CURRENT_USER = { name:'Rhea Kapoor', id:'USR-1001' };
+const TEST_SENDS = [
+  { at:'2026-12-14T16:10:00+05:30', by:'Priya Sharma', userId:'USR-1042', source:'template', refId:'CT-3301', way:'sample', channel:'SMS', recipient:'9876543210', status:'DELIVERED' },
+  { at:'2026-12-14T16:10:00+05:30', by:'Priya Sharma', userId:'USR-1042', source:'template', refId:'CT-3301', way:'sample', channel:'SMS', recipient:'9812345678', status:'FAILED_SUBSCRIBER_ABSENT' },
+  { at:'2026-12-12T11:42:00+05:30', by:'Rahul Mehta', userId:'USR-1077', source:'nudge', refId:'EV-41109', way:'sample', channel:'SMS', recipient:'9876543210', status:'DELIVERED' },
+  { at:'2026-11-20T10:05:00+05:30', by:'Rahul Mehta', userId:'USR-1077', source:'nudge', refId:'EV-41109', way:'accounts', channel:'SMS', recipient:'au_test_accounts.csv', status:'DELIVERED' },
+];
+const TEST_STATUS_OK = ['DELIVERED','READ','OPENED','CLICKED'];
+const TEST_STATUS_PENDING = ['SENT','SENT_TO_SERVICE_PROVIDER','QUEUED','PENDING','UNKNOWN','UN_CATEGORISED'];
+function testStatusBadge(st){
+  const nice = w=>w.toLowerCase().replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+  const label = st==='SENT_TO_SERVICE_PROVIDER' ? 'Sent' : /^FAILED_/.test(st) ? 'Failed: '+nice(st.replace(/^FAILED_/,'')).toLowerCase() : nice(st);
+  return `<span class="badge ${TEST_STATUS_OK.includes(st)?'success':TEST_STATUS_PENDING.includes(st)?'gray':'error'}" style="white-space:nowrap;">${label}</span>`;
+}
+function testMask(r){
+  if(/@/.test(r)){ const [u,dm] = r.split('@'); return u.slice(0,2)+'•••@'+dm; }
+  if(/^\+?\d[\d\s]+$/.test(r)){ const d = r.replace(/\D/g,'').slice(-10); return d.slice(0,2)+'••••••'+d.slice(-2); }
+  return r;
+}
+const testLogUpdated = {};
+const testDay = iso=>new Date(iso).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const testTime = iso=>new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+function testLogRows(){ const t = testComm; const ref = t.ctx==='template' ? ['template', t.tpl.id] : ['nudge', testNudgeRef()]; return TEST_SENDS.filter(x=>x.source===ref[0] && x.refId===ref[1]); }
+function testLogHtml(source, refId){
+  const rows = TEST_SENDS.filter(x=>x.source===source && x.refId===refId).sort((a,b)=>b.at.localeCompare(a.at));
+  const upd = testLogUpdated[source+':'+refId];
+  return `<div>
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Sent On</th><th>Sent By</th>${source==='nudge'?'<th>Test Type</th>':''}<th>Channel</th><th>Recipient</th><th>Status</th></tr></thead><tbody>
+      ${rows.map(x=>`<tr>
+        <td style="white-space:nowrap;">${testDay(x.at)}<div class="f-hint" style="margin:2px 0 0;">${testTime(x.at)}</div></td>
+        <td style="white-space:nowrap;">${escIncentiveText(x.by)}<div class="f-hint" style="margin:2px 0 0;">${escIncentiveText(x.userId||'—')}</div></td>
+        ${source==='nudge' ? `<td style="white-space:nowrap;">${x.way==='accounts'?'Real Accounts':'Sample Values'}</td>` : ''}
+        <td>${CHANNEL_CONFIG_LABELS[x.channel]||x.channel}</td>
+        <td class="mono" style="font-size:12px;white-space:nowrap;">${escIncentiveText(testMask(x.recipient))}</td>
+        <td>${testStatusBadge(x.status)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="placeholder">No tests sent yet.</div>'}</div>`;
+}
+// Refresh re-reads the delivery statuses and re-draws the page that shows the log.
+function testLogRefresh(source, refId){
+  testLogUpdated[source+':'+refId] = new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  renderTestComm();
+}
+// The nudge a test belongs to: its ID, or a draft key while it has none yet.
+function testNudgeRef(){ return wiz.draft.id || (wiz.draft._testKey = wiz.draft._testKey || 'draft_'+Date.now().toString(36)); }
+// Records a test and, in the prototype, plays the vendor's delivery callback.
+function testRecord(rows){
+  const at = new Date().toISOString();
+  rows.forEach(r=>TEST_SENDS.push(Object.assign({ at, by:CURRENT_USER.name, userId:CURRENT_USER.id, status:'SENT_TO_SERVICE_PROVIDER' }, r)));
+  setTimeout(()=>{ rows.forEach(r=>{ const x = TEST_SENDS.find(y=>y.at===at && y.recipient===r.recipient && y.channel===r.channel); if(x) x.status = 'DELIVERED'; });
+  }, 2500);
+}
+function testPreviewHtml(){
+  return testCommParts().map(p=>`<div style="border:1px solid var(--gray-200);border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+    <div class="f-hint" style="margin:0 0 4px;">${CHANNEL_LABELS[p.channel]||p.channel} · ${escIncentiveText(p.name)}</div>
+    ${p.zip ? `<div class="f-hint" style="margin:0;">Preview isn't available for uploaded HTML emails. Send a test to see it.</div>`
+      : `<div style="font-size:13px;line-height:1.5;white-space:pre-wrap;">${p.text ? testFill(p.text) : '<span class="f-hint">No message text.</span>'}</div>`}</div>`).join('');
 }
 
 function renderReviewBody(isViewOnly, statusOverride){
@@ -8720,7 +8950,6 @@ function renderReviewBody(isViewOnly, statusOverride){
         <div class="rev-section-head">
           <div class="rev-section-title">${s.title}</div>
           <div style="display:flex;gap:16px;">
-          ${(s.title==='Communication'||s.title==='Message Content') && (d.commBlocks||[]).some(b=>testCommChannels(b).length) ? `<div class="rev-edit-link" onclick="openTestComm(null)">Send Test Comm.</div>` : ''}
           ${!isViewOnly && s.stepId ? `<div class="rev-edit-link" onclick="wizGoStep(${wizSteps().findIndex(st=>st.id===s.stepId)})">Edit</div>` : ''}
           </div>
         </div>
@@ -8764,6 +8993,8 @@ function submitNudge(){
     NUDGES[idx] = d;
   } else {
     d.id = (wiz.triggerType==='event-based'?'EV-':'ND-') + (41000+Math.floor(Math.random()*9000));
+    // Tests sent while the nudge was being created stay with it.
+    if(d._testKey){ TEST_SENDS.forEach(x=>{ if(x.source==='nudge' && x.refId===d._testKey) x.refId = d.id; }); delete d._testKey; }
     d.status = status;
     d.scopeName = d.scopeType==='Issuer' ? `${d.issuer} (All Programs)` : `${(d.issuer||'').split(' ')[0]} — ${(d.programs||[]).join(', ')}`;
     d.createdBy = 'Ananya Iyer';
@@ -12986,6 +13217,9 @@ const WHATSAPP_MEDIA_CONFIG = {
 
 const COMMS_TEMPLATES = [
   { id:'CT-3301', messageCategory:'PROMOTIONAL', dltCategory:'Promotional', name:'EMI Conversion SMS', channelType:'SMS', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Txns', createdOn:'22 Jul 2026, 10:12', message:'Hi ${customerFirstName}, convert your recent purchase to EMI in just 2 taps: ${shortUrl}' },
+  // An uploaded HTML email (.zip). zipPlaceholders stands in for what the
+  // communication service reads from the zip's HTML file when it is saved.
+  { id:'CT-3292', messageCategory:'ENGAGEMENT', name:'Monthly Rewards Newsletter', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'20 Jul 2026, 11:30', contentUrl:'rewards_newsletter.zip', zipPlaceholders:['customerFirstName','pointsAvailable','shortUrl'] },
   { id:'CT-3288', messageCategory:'PROMOTIONAL', name:'Festive Offer Email', channelType:'EMAIL', partnerName:'IndusInd Bank (IBL)', vendorName:'Karix', accountName:'IBL-Karix-Mktg', createdOn:'18 Jul 2026, 15:40', body:'<h2>Hi ${customerFirstName}</h2><p>Your festive EMI offer is here.</p>' },
   { id:'CT-3270', messageCategory:'ENGAGEMENT', name:'Activation Reminder WhatsApp', channelType:'WHATSAPP', partnerName:'Yes Bank', vendorName:'Gupshup', accountName:'YES-Gupshup-Onb', createdOn:'10 Jul 2026, 09:05', message:'Hi ${customerFirstName}, activate your card now: ${shortUrl}' },
   // No category on purpose: shows how an older template is read.
@@ -13387,6 +13621,7 @@ function renderCommsList(){
           <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="openCommsEdit('${t.id}')">Edit</div>
+            <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${t.id}'))">Send Test</div>
             ${tplToggleItem(t,'list')}
             <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${t.id}');COMMS_TEMPLATES.splice(i,1);renderCommsList();}">Delete</div>
           </div>
@@ -13434,7 +13669,7 @@ function renderCommsCreate(){
   document.getElementById('commsCreateRoot').innerHTML = `
     <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Communication Template / ${ch} / ${cwiz.isEdit?'Edit Template':'New Template'}</div>
     <h1 class="page-title" style="margin-bottom:20px;">${cwiz.isEdit?'Edit Template':'New Template'}</h1>
-    <div style="max-width:640px;">
+    <div style="max-width:640px;padding-bottom:90px;">
       <div class="f-group"><label class="f-label">Issuer</label><div class="f-hint" style="margin:0 0 6px;">Select the Issuer</div>
         <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('messageCategory','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
           <option value="">Select issuer</option>${Object.keys(PROGRAM_OPTIONS).map(i=>`<option ${d.partnerName===i?'selected':''}>${i}</option>`).join('')}
@@ -13456,7 +13691,9 @@ function renderCommsCreate(){
     </div>
     <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;">
       <button class="btn secondary" onclick="switchPage('comms-list')">Back</button>
-      <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name&&d.messageCategory)?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name&&d.messageCategory)?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
+      </div>
     </div>`;
 }
 // Verified against addCommunicationModal.js: `className="flex justify-end"`,
@@ -13519,7 +13756,7 @@ function renderCommsConfigDrawer(){
           </div>
         ` : `
           <div class="f-group"><label class="f-label">HTML Snippet</label>
-            <div class="upload-box" onclick="cField('contentUrl','template_bundle.zip');renderCommsConfigDrawer()">${ic('file')}<div>${d.contentUrl||'Size limit: 50MB. Supported Types: .zip'}</div></div>
+            <div class="upload-box" onclick="cField('contentUrl','template_bundle.zip');cField('zipPlaceholders',['customerFirstName','shortUrl']);renderCommsConfigDrawer()">${ic('file')}<div>${d.contentUrl||'Size limit: 50MB. Supported Types: .zip'}</div></div>
           </div>
         `}
       ` : `
@@ -13575,6 +13812,7 @@ function openCommsView(id){
       <div class="dropdown-wrap">
         <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
         <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openCommsEdit('${d.id}')">Edit</div>
+        <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${d.id}'))">Send Test</div>
         ${tplToggleItem(d,'view')}
         <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${d.id}');COMMS_TEMPLATES.splice(i,1);switchPage('comms-list');}">Delete</div></div>
       </div>
