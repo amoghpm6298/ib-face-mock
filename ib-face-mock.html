@@ -1297,6 +1297,24 @@
   .filters .viewing-as.pill-filter input[type=date]{height:24px;background:#fff;border:0;border-radius:12px;font-size:12px;color:#0A66F0;padding:0 8px;margin:0 6px;}
   .filters .viewing-as.pill-filter#conversionsCustomRangeWrap,.filters .viewing-as.pill-filter#analyticsCustomRangeWrap{padding-right:6px;}
   .page-filters{margin-bottom:24px;}
+
+  .qt-query{font-size:13px;line-height:1.6;color:#344054;background:#F9FAFB;border:1px solid #E4E7EC;border-radius:8px;padding:12px 16px;white-space:pre-wrap;}
+
+  /* Any card holding label/value rows reads as a view section: title with a
+     rule, then label-over-value pairs two per row (ironbank-face view pages). */
+  .card:has(> .rev-field-row){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:16px;border:0;border-radius:0;padding:0;background:none;margin-bottom:32px;max-width:none !important;}
+  .card:has(> .rev-field-row) > :not(.rev-field-row){grid-column:1 / -1;}
+  .card:has(> .rev-field-row) > .card-title{font-size:18px;line-height:28px;font-weight:700;color:#101828;margin:0;padding-bottom:8px;border-bottom:1px solid #E4E7EC;}
+  .modal-grid > .rev-field-row{gap:4px;}
+
+  /* View pages: a titled card is a section, not a box. */
+  .page-view[id$="-view"] .card:has(> .card-title), #page-cev-form .card:has(> .card-title),
+  .page-view[id$="-view"] .card:has(> .modal-grid){border:0;border-radius:0;padding:0;background:none;box-shadow:none;margin-bottom:32px;}
+  .page-view[id$="-view"] .card > .card-title, #page-cev-form .card > .card-title{font-size:18px;line-height:28px;font-weight:700;color:#101828;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #E4E7EC;}
+  .page-view[id$="-view"] .card > .card-title + .card-sub{margin-top:-8px;}
+  .page-view[id$="-view"] .card:has(> div:first-child > .card-title){border:0;border-radius:0;padding:0;background:none;box-shadow:none;margin-bottom:32px;}
+  .page-view[id$="-view"] .card > div:first-child:has(> .card-title){padding-bottom:8px;margin-bottom:16px;border-bottom:1px solid #E4E7EC;}
+  .page-view[id$="-view"] .card > div:first-child > .card-title{font-size:18px;line-height:28px;font-weight:700;color:#101828;margin:0;}
 </style>
 </head>
 <body>
@@ -1494,11 +1512,10 @@
     <div class="kpi-grid" id="batchKpiGrid" style="grid-template-columns:repeat(4,1fr);"></div>
 
     <div class="filters">
-      <select id="bfBank" onchange="onBatchesFilterChange()">
-        <option value="">All banks</option>
-        <option value="IBL">IndusInd Bank (IBL)</option>
+      <div class="viewing-as pill-filter"><label for="bfBank">Issuer Name</label><select id="bfBank" onchange="onBatchesFilterChange()">
+        <option value="IBL" selected>IndusInd Bank (IBL)</option>
         <option value="YES">Yes Bank</option>
-      </select>
+      </select></div>
       <select id="bfType" onchange="onBatchesFilterChange()">
         <option value="">All products</option>
         <option value="Single">Txn-to-EMI</option>
@@ -1978,7 +1995,7 @@
       <button class="btn primary" onclick="openQtCreate()">+ Create</button>
     </div>
     <div class="filters" id="qtFilters"></div>
-    <div class="card" style="padding:0;">
+    <div class="table-wrap">
       <table class="tbl"><thead><tr>
         <th>Template ID</th><th>Template Name</th><th>Scope</th><th>Created On</th><th>Last Modified On</th><th></th>
       </tr></thead><tbody id="qtListBody"></tbody></table>
@@ -5663,7 +5680,7 @@ const NUDGES = [
      (Amogh, 2026-11-25). These send on expiring points and an active rewards
      account alone. */
   { id:'ND-90001', triggerType:'standard', nudgeType:'REWARD', name:'[AU] Reward points expiring in 30 days', description:'AU Bank: points expiring in exactly 30 days, active rewards account. Covers points from every offer.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Rewards','AU'],
     createdBy:'Product', createdOn:'16 Nov 2026', variant:null, channels:['SMS','EMAIL'],
     cycle:'Current', conditions:[
@@ -5671,7 +5688,7 @@ const NUDGES = [
       {entity:'Rewards', attribute:'Rewards account status', operator:'Equals', value:'Active'},
     ] },
   { id:'ND-90037', triggerType:'standard', nudgeType:'REWARD', name:'[AU] Reward points expiring in 60 days', description:'The earlier of AU\'s two reminders. Identical to the 30-day nudge but for the window — which is why it is a second nudge, not a second condition.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['PRD1','Rewards','AU'],
     createdBy:'Product', createdOn:'25 Nov 2026', variant:null, channels:['SMS','EMAIL'],
     cycle:'Current', conditions:[
@@ -5723,7 +5740,7 @@ const NUDGES = [
   // prototype cannot yet express are listed in UNBUILT_USE_CASES below with
   // the reason, rather than faked.
   { id:'ND-90020', triggerType:'standard', nudgeType:'PROMOTION', name:'[Lifecycle] Teaser — offer starts in 3 days', description:'Offer start date is in exactly 3 days. Needs the audience to be computable before the offer is active, which is unconfirmed.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'DRAFT', labels:['UseCase','Lifecycle'],
     createdBy:'Product', createdOn:'24 Nov 2026', variant:null, channels:['SMS'],
     offerId:'OF-2', cycle:'Current', conditions:[
@@ -5744,7 +5761,7 @@ const NUDGES = [
       {entity:'Offer', attribute:'Offer start date', operator:'Was exactly', value:'0'},
     ] },
   { id:'ND-90029', triggerType:'standard', nudgeType:'REWARD', name:'[Rewards] Points expired — what was lost', description:'Points expired exactly 1 day ago is more than zero. Sent the day after, as a prompt to redeem sooner.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['UseCase','Rewards'],
     createdBy:'Product', createdOn:'24 Nov 2026', variant:null, channels:['SMS'],
     conditions:[
@@ -5760,7 +5777,7 @@ const NUDGES = [
       {entity:'Rewards', attribute:'Total points redeemed', operator:'Equals', value:'0'},
     ] },
   { id:'ND-90039', triggerType:'standard', nudgeType:'REWARD', name:'[Rewards] Welcome and Milestone Benefit points expiring in 30 days', description:'Only points earned from Welcome Benefit or Milestone Benefit are counted, added together.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Dec 2026', endDate:'Ongoing', status:'DRAFT', labels:['UseCase','Rewards'],
     createdBy:'Product', createdOn:'02 Dec 2026', variant:null, channels:['SMS'],
     conditions:[
@@ -5784,7 +5801,7 @@ const NUDGES = [
   // illustrative.
 
   { id:'EV-41120', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Welcome Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-17', delayType:'Immediate', delay:'0', delayUnit:'minutes',
@@ -5794,7 +5811,7 @@ const NUDGES = [
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
   { id:'EV-41121', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Birthday Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-18', delayType:'Immediate', delay:'0', delayUnit:'minutes',
@@ -5804,7 +5821,7 @@ const NUDGES = [
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
   { id:'EV-41122', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Anniversary Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-19', delayType:'Immediate', delay:'0', delayUnit:'minutes',
@@ -5814,7 +5831,7 @@ const NUDGES = [
     }}],
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Posted'}] },
   { id:'EV-41123', triggerType:'event-based', nudgeType:'PROMOTION', name:'[AU] Milestone Benefit points credited', description:'AU BRD — Reward Points Credited. Fires when the outcome posts. One nudge per benefit type, because a nudge carries one offer. The benefit name is typed into the message.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['AU','Event','Rewards'],
     createdBy:'Product', createdOn:'25 Nov 2026', channels:['SMS','EMAIL'],
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-20', delayType:'Immediate', delay:'0', delayUnit:'minutes',
@@ -5836,7 +5853,7 @@ const NUDGES = [
     eventCategory:'Offer Events', eventType:'Outcome Issuance', offerId:'OF-2', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     triggerConditions:[{entity:'Outcome Issuance', attribute:'Outcome Status', operator:'Equals', value:'Pending'}] },
   { id:'EV-41109', triggerType:'event-based', nudgeType:'PROMOTION', name:'[Event] Points redeemed — AU, TWID only', description:'The requirement driving the rewards half. Sent when the redemption partner is TWID; the message uses points, merchant, card last four and reference.',
-    scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
+    scopeType:'Issuer', scopeName:'Yes Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['UseCase','Event','Rewards','AU'],
     createdBy:'Product', createdOn:'24 Nov 2026', channels:['SMS'],
     eventCategory:'Reward Events', eventType:'points_redeemed_others', delayType:'Immediate', delay:'0', delayUnit:'minutes',
@@ -5882,10 +5899,17 @@ const UNBUILT_USE_CASES = [
   {row:'Exclude anyone in collections',       why:'Account is not a subject on a promotional nudge in this cut'},
 ];
 
-let nlState = { tab:'standard', status:'', name:'', scope:'', program:'', issuerName:'', start:'', end:'', nudgeType:'', expanded:null, openDropdown:null };
+let nlState = { tab:'standard', status:'', name:'', scope:'', program:'', issuerName:'IndusInd Bank (IBL)', start:'', end:'', nudgeType:'', expanded:null, openDropdown:null };
 
 function switchNudgeTab(tab){ nlState.tab = tab; nlState.expanded=null; listReset('nl'); renderNudgesList(); }
 
+// The standard "Issuer Name" filter pill. One issuer is always selected;
+// there is no "All". `options` are issuer names; `value` the selected one.
+const DEFAULT_ISSUER = 'IndusInd Bank (IBL)';
+function issuerPillHtml(value, options, onchange, disabled){
+  const opts = options.includes(value) ? options : [value, ...options].filter(Boolean);
+  return `<div class="viewing-as pill-filter"><label>Issuer Name</label><select aria-label="Issuer Name" ${disabled?'disabled':''} onchange="${onchange}">${opts.map(i=>`<option ${i===value?'selected':''}>${escIncentiveText(i)}</option>`).join('')}</select></div>`;
+}
 function nlFilteredList(){
   return NUDGES.filter(n=>{
     if(n.triggerType !== nlState.tab) return false;
@@ -5906,7 +5930,9 @@ function renderNudgesList(){
     <div class="nlist-tab ${nlState.tab==='event-based'?'active':''}" onclick="switchNudgeTab('event-based')">Event-Based Nudges</div>`;
 
   const issuers = [...new Set(NUDGES.filter(n=>n.triggerType===nlState.tab).map(n=>n.issuer))];
+  if(!issuers.includes(nlState.issuerName)) nlState.issuerName = issuers.includes(DEFAULT_ISSUER) ? DEFAULT_ISSUER : issuers[0] || DEFAULT_ISSUER;
   document.getElementById('nudgeListFilters').innerHTML = `
+    ${issuerPillHtml(nlState.issuerName, issuers, "nlOnFilterChange('issuerName',this.value)")}
     <select onchange="nlOnFilterChange('status',this.value)">
       <option value="">All statuses</option>
       ${Object.entries(NUDGE_STATUS_META).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
@@ -5917,17 +5943,13 @@ function renderNudgesList(){
       <option value="Issuer">Issuer</option>
       <option value="Program">Program</option>
     </select>
-    ${nlState.tab==='event-based' ? `<select onchange="nlOnFilterChange('issuerName',this.value)">
-      <option value="">All issuers</option>
-      ${issuers.map(i=>`<option value="${i}">${i}</option>`).join('')}
-    </select>` : ''}
     ${nlState.tab==='standard' ? `<select onchange="nlOnFilterChange('nudgeType',this.value)">
       <option value="">Nudge Type: All</option>
       ${NUDGE_TYPES.map(t=>`<option value="${t.id}" ${nlState.nudgeType===t.id?'selected':''}>${t.label}</option>`).join('')}
     </select>` : ''}
     <input type="date" class="f-input" style="width:150px;" onchange="nlOnFilterChange('start',this.value)" title="Nudge Start Date">
     <input type="date" class="f-input" style="width:150px;" onchange="nlOnFilterChange('end',this.value)" title="Nudge End Date">
-    <button class="btn secondary small" onclick="nlState={tab:nlState.tab,expanded:null,openDropdown:null,status:'',name:'',scope:'',program:'',issuerName:'',start:'',end:'',nudgeType:''};renderNudgesList();">Clear Filters</button>`;
+    <button class="btn secondary small" onclick="nlState={tab:nlState.tab,expanded:null,openDropdown:null,status:'',name:'',scope:'',program:'',issuerName:nlState.issuerName,start:'',end:'',nudgeType:''};renderNudgesList();">Clear Filters</button>`;
 
   const list = nlFilteredList(), pg = listPage('nl', list, renderNudgesList);
   document.getElementById('nudgeListCount').innerHTML = pg.foot;
@@ -10191,7 +10213,7 @@ const JOURNEY_BATCHES = [
     description:'', expectedConversion:'', userBaseFile:'—', notifyEmail:'', notifyTime:'', incentives:[] },
 ];
 
-let jbState = { status:'', journeyType:'', issuer:'', createdBy:'', start:'', end:'', expanded:null, openDropdown:null, search:'' };
+let jbState = { status:'', journeyType:'', issuer:'IndusInd Bank (IBL)', createdBy:'', start:'', end:'', expanded:null, openDropdown:null, search:'' };
 const EMI_JOURNEY_TYPES = ['TXN_EMI','MULTI_TXN_EMI','OS_EMI'];
 const isEmiBatch = b=>EMI_JOURNEY_TYPES.includes(b.journeyType);
 function inEmi(){ return navSection==='emi'; }
@@ -10242,11 +10264,11 @@ function renderJbList(){
   const creators = [...new Set(jbScoped().map(b=>b.createdBy))];
   const variants = [...new Set(jbScoped().map(b=>b.journeyVariant))];
   document.getElementById('jbFilters').innerHTML = `
+    ${emi ? '' : issuerPillHtml(jbState.issuer || DEFAULT_ISSUER, issuers, "jbFilterChange('issuer',this.value)")}
     ${searchBox('jbSearch', jbState.search, inEmi() ? 'Search cohorts' : 'Search batches', "jbState.search=this.value;listReset('jb');renderJbList()")}
     <select onchange="jbFilterChange('status',this.value)"><option value="">All statuses</option>${Object.entries(BATCH_STATUS_META).map(([k,v])=>`<option value="${k}" ${jbState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
     <select onchange="jbFilterChange('journeyType',this.value)"><option value="">Journey Type: All</option>${JOURNEY_TYPE_OPTIONS.filter(t=>EMI_JOURNEY_TYPES.includes(t.id)===inEmi()).map(t=>`<option value="${t.id}" ${jbState.journeyType===t.id?'selected':''}>${t.label}</option>`).join('')}</select>
     <select onchange="jbFilterChange('journeyVariant',this.value)"><option value="">Journey Variant: All</option>${variants.map(v=>`<option ${jbState.journeyVariant===v?'selected':''}>${v}</option>`).join('')}</select>
-    ${emi ? '' : `<select onchange="jbFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option ${jbState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>`}
     <select onchange="jbFilterChange('createdBy',this.value)"><option value="">Created By: All</option>${creators.map(c=>`<option ${jbState.createdBy===c?'selected':''}>${c}</option>`).join('')}</select>
     <input type="date" class="f-input" style="width:150px;" title="Batch Start Date" onchange="jbFilterChange('start',this.value)">
     <input type="date" class="f-input" style="width:150px;" title="Batch End Date" onchange="jbFilterChange('end',this.value)">`;
@@ -12119,14 +12141,14 @@ const AB_EXPERIMENTS = [
   { id:'AB-2188', name:'Activation Push Timing', journeyType:'CARD_ACTIVATION', issuer:'Yes Bank', status:'INACTIVE', description:'Day-3 vs Day-5 activation nudge timing.',
     arms:[ {variant:'7-Day Activation Push', batch:'Jun Activation Push', split:50, isControl:true}, {variant:'7-Day Activation Push (Delayed)', batch:'Jun Activation Push — Variant B', split:50, isControl:false} ] },
 ];
-let abState = { status:'', journeyType:'', issuer:'', search:'' };
+let abState = { status:'', journeyType:'', issuer:'IndusInd Bank (IBL)', search:'' };
 function abFilterChange(k,v){ abState[k]=v; renderAbList(); }
 function renderAbList(){
   const issuers = [...new Set(AB_EXPERIMENTS.map(a=>a.issuer))];
   document.getElementById('abFilters').innerHTML = `
+    ${issuerPillHtml(abState.issuer, issuers, "abFilterChange('issuer',this.value)")}
     <select onchange="abFilterChange('status',this.value)"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
     <select onchange="abFilterChange('journeyType',this.value)"><option value="">Journey Type: All</option>${JOURNEY_TYPE_OPTIONS.map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select>
-    <select onchange="abFilterChange('issuer',this.value)"><option value="">Issuer: All</option>${issuers.map(i=>`<option>${i}</option>`).join('')}</select>
     <input type="text" placeholder="Search by name or ID" oninput="abFilterChange('search',this.value)">`;
   const list = AB_EXPERIMENTS.filter(a=> (!abState.status||a.status===abState.status) && (!abState.journeyType||a.journeyType===abState.journeyType) && (!abState.issuer||a.issuer===abState.issuer) && (!abState.search||a.name.toLowerCase().includes(abState.search.toLowerCase())) );
   document.getElementById('abListCount').textContent = `${list.length} experiment${list.length===1?'':'s'}`;
@@ -13355,7 +13377,7 @@ function renderIssuerView(){
     <div class="tabs cp-tabs">${ISSUER_TABS.map(t=>ISSUER_TABS_BUILT.includes(t)
       ? `<div class="tab ${issuerState.tab===t?'active':''}" onclick="issuerState.tab='${t}';renderIssuerView()">${t}${t==='Communication Policy'?' <span class="sb-new-tag">NEW</span>':''}</div>`
       : `<div class="tab" style="opacity:.45;cursor:default;" title="Not part of this prototype">${t}</div>`).join('')}</div>
-    ${issuerState.tab==='Home' ? `<div class="card" style="max-width:640px;"><p class="card-title" style="margin-bottom:10px;">Issuer Details</p>
+    ${issuerState.tab==='Home' ? `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Issuer Details</div></div>
       ${[['Issuer ID',i.id],['Issuer Name',i.name],['Country',i.country],['Currency',i.currency],['Preferred Language',i.language],['Created On',i.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>`
       : renderCommPolicyTab(i)}`;
 }
@@ -13879,7 +13901,7 @@ function cpEstimateSection(d){
    ========================================================================= */
 const CUST_PAGE = 10;
 const CUST_OUTCOMES = { 'Delivered':'success', 'Failed':'error', 'Limit reached':'warning', 'Held for quiet hours':'info', 'Limit reached after quiet hours':'warning' };
-let custState = { search:'', issuer:'', page:1, account:null, days:30, tab:'', status:'', category:'', commsPage:1 };
+let custState = { search:'', issuer:'IndusInd Bank (IBL)', page:1, account:null, days:30, tab:'', status:'', category:'', commsPage:1 };
 let custCache = null;
 function custAll(){
   if(custCache) return custCache;
@@ -13894,7 +13916,7 @@ function custGoto(p){ custState.page = p; renderCustomersList(); }
 function renderCustomersList(){
   const { search, issuer, page } = custState, q = search.trim().toLowerCase();
   document.getElementById('custFilters').innerHTML = `
-    <select aria-label="Issuer" onchange="custFilter('issuer',this.value)"><option value="">Issuer</option>${ISSUERS.map(i=>`<option ${issuer===i.name?'selected':''}>${i.name}</option>`).join('')}</select>
+    ${issuerPillHtml(issuer, ISSUERS.map(i=>i.name), "custFilter('issuer',this.value)")}
     <input type="text" id="custSearch" placeholder="Search by name, customer ID or account number" value="${escIncentiveText(search)}" oninput="custFilter('search',this.value)">`;
   const list = custAll().filter(c=>(!issuer || c.issuer===issuer) && (!q || [c.name,c.customerId,c.account].some(x=>x.toLowerCase().includes(q))));
   document.getElementById('custListBody').innerHTML = list.slice((page-1)*CUST_PAGE, page*CUST_PAGE).map(c=>`
@@ -13958,26 +13980,27 @@ function renderCustomerComms(){
     <div class="pagination">${paginationHtml(page, Math.ceil(list.length/CUST_PAGE), 'custCommsGoto')}</div>`;
 }
 
-let commsState = { tab:'SMS', namePrefix:'', issuer:'', vendor:'', account:'', category:'', status:'' };
+let commsState = { tab:'SMS', namePrefix:'', issuer:'IndusInd Bank (IBL)', vendor:'', account:'', category:'', status:'' };
 function commsFilterChange(k,v){ commsState[k]=v; renderCommsList(); }
 function commsSwitchTab(v){ commsState.tab=v; renderCommsList(); }
 function renderCommsList(){
   document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${commsState.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
   const filtersDisabled = !!commsState.namePrefix;
-  const searchDisabled = !!(commsState.issuer||commsState.vendor||commsState.account||commsState.category||commsState.status);
+  // The issuer is the list's scope, always set, so it does not lock the search.
+  const searchDisabled = !!(commsState.vendor||commsState.account||commsState.category||commsState.status);
   const issuers = [...new Set(COMMS_TEMPLATES.map(t=>t.partnerName))];
   const vendors = [...new Set(COMMS_TEMPLATES.map(t=>t.vendorName))];
   const accounts = [...new Set(COMMS_TEMPLATES.map(t=>t.accountName))];
   // Categories belong to an issuer, so the filter lists that issuer's when one is picked.
   const categories = [...new Set(ISSUERS.filter(i=>!commsState.issuer||i.name===commsState.issuer).flatMap(i=>cpPolicy(i.name).categories.map(c=>c.name)))];
   document.getElementById('commsFilters').innerHTML = `
-    <select ${filtersDisabled?'disabled':''} onchange="commsState.category='';commsFilterChange('issuer',this.value)"><option value="">Issuer</option>${issuers.map(i=>`<option ${commsState.issuer===i?'selected':''}>${i}</option>`).join('')}</select>
+    ${issuerPillHtml(commsState.issuer || DEFAULT_ISSUER, issuers, "commsState.category='';commsFilterChange('issuer',this.value)")}
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('vendor',this.value)"><option value="">Vendor</option>${vendors.map(v=>`<option ${commsState.vendor===v?'selected':''}>${v}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('account',this.value)"><option value="">Account Name</option>${accounts.map(a=>`<option ${commsState.account===a?'selected':''}>${a}</option>`).join('')}</select>
     <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${escIncentiveText(c)}" ${commsState.category===c?'selected':''}>${escIncentiveText(c)}</option>`).join('')}<option value="__unset" ${commsState.category==='__unset'?'selected':''}>Not set</option></select>
     <select ${filtersDisabled?'disabled':''} aria-label="Status" onchange="commsFilterChange('status',this.value)"><option value="">Status</option>${Object.entries(TPL_STATUS).map(([k,v])=>`<option value="${k}" ${commsState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
     <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${commsState.namePrefix}" oninput="commsFilterChange('namePrefix',this.value)">
-    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:'',vendor:'',account:'',category:'',status:''};renderCommsList();">Clear Filters</button>` : ''}`;
+    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:commsState.issuer,vendor:'',account:'',category:'',status:''};renderCommsList();">Clear Filters</button>` : ''}`;
 
   const list = COMMS_TEMPLATES.filter(t=> t.channelType===commsState.tab
     && (!commsState.namePrefix || t.name.toLowerCase().includes(commsState.namePrefix.toLowerCase()))
@@ -14226,72 +14249,17 @@ function openCommsView(id){
    functionality not supporting", so building one here would be inventing a
    capability that does not exist.
    ========================================================================= */
-let qtList = { open:false, fId:'', fName:'', fIssuer:'', error:'',
-               applied:{ fId:'', fName:'', fIssuer:'' } };
-
-function qtFilterSet(k, v){ qtList[k] = v; }
-function qtFilterToggle(){ qtList.open = !qtList.open; renderQtList(); }
-function qtFilterClear(){
-  qtList.fId=''; qtList.fName=''; qtList.fIssuer=''; qtList.error='';
-  qtList.applied = { fId:'', fName:'', fIssuer:'' };
-  renderQtList();
-}
-// The real Apply refuses to run with nothing set — "At least one filter is
-// required" — rather than quietly re-fetching everything.
-function qtFilterApply(){
-  if(!(qtList.fId.trim() || qtList.fName.trim() || qtList.fIssuer)){
-    qtList.error = 'At least one filter is required'; renderQtList(); return;
-  }
-  qtList.error = '';
-  qtList.applied = { fId:qtList.fId.trim(), fName:qtList.fName.trim(), fIssuer:qtList.fIssuer };
-  qtList.open = false; renderQtList();
-}
-// Removing a chip re-filters straight away, the way handleRemoveFilter does.
-function qtFilterRemove(k){
-  qtList[k] = ''; qtList.applied[k] = ''; renderQtList();
-}
+// Query Templates follows the new design system: Issuer Name pill (one issuer
+// always selected) and a search over template ID and name.
+let qtList = { issuer:'IndusInd Bank (IBL)', search:'' };
 
 function renderQtList(){
-  // Template Id is the narrowest filter, so the real screen disables the
-  // other two while it is set rather than combining them.
-  const byId = !!qtList.fId.trim();
-  const issuers = Object.keys(PROGRAM_OPTIONS);
-  const a = qtList.applied;
-  const chip = (k, label, val) => `<div class="msel-chip" style="background:var(--gray-100);color:var(--gray-600);">${label}: ${escIncentiveText(val)}
-    <span style="cursor:pointer;margin-left:6px;color:var(--gray-500);" onclick="qtFilterRemove('${k}')">✕</span></div>`;
-
+  const issuers = Object.keys(PROGRAM_OPTIONS), q = qtList.search.trim().toLowerCase();
   document.getElementById('qtFilters').innerHTML = `
-    <div style="width:100%;">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button class="btn secondary small" onclick="qtFilterToggle()">Filter ${qtList.open?'▴':'▾'}</button>
-        ${!qtList.open && a.fId ? chip('fId','TEMPLATE ID', a.fId) : ''}
-        ${!qtList.open && a.fName ? chip('fName','TEMPLATE NAME', a.fName) : ''}
-        ${!qtList.open && a.fIssuer ? chip('fIssuer','ISSUER', a.fIssuer) : ''}
-      </div>
-      ${qtList.open ? `
-        <div class="card" style="margin-top:10px;">
-          <div class="modal-grid" style="grid-template-columns:1fr 1fr 1fr;">
-            <div class="f-group" style="margin:0;"><label class="f-label">Query Template Id</label>
-              <input class="f-input" type="text" value="${escIncentiveText(qtList.fId)}" oninput="qtFilterSet('fId',this.value)" onchange="renderQtList()"></div>
-            <div class="f-group" style="margin:0;"><label class="f-label">Query Template Name</label>
-              <input class="f-input" type="text" ${byId?'disabled':''} value="${escIncentiveText(qtList.fName)}" oninput="qtFilterSet('fName',this.value)"></div>
-            <div class="f-group" style="margin:0;"><label class="f-label">Issuer Name</label>
-              <select class="f-input" ${byId?'disabled':''} onchange="qtFilterSet('fIssuer',this.value)">
-                <option value="">All issuers</option>${issuers.map(i=>`<option ${qtList.fIssuer===i?'selected':''}>${i}</option>`).join('')}
-              </select></div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px;">
-            ${qtList.error ? `<span style="font-size:12px;color:var(--error-text);">${qtList.error}</span>` : ''}
-            <button class="btn secondary small" onclick="qtFilterClear()">Clear All</button>
-            <button class="btn primary small" onclick="qtFilterApply()">Apply</button>
-          </div>
-        </div>` : ''}
-    </div>`;
-
-  const list = QUERY_TEMPLATES.filter(t =>
-    (!a.fId || t.id.toLowerCase().includes(a.fId.toLowerCase()))
-    && (!a.fName || t.name.toLowerCase().includes(a.fName.toLowerCase()))
-    && (!a.fIssuer || t.scope === a.fIssuer));
+    ${issuerPillHtml(qtList.issuer, issuers, "qtList.issuer=this.value;renderQtList()")}
+    ${searchBox('qtSearch', qtList.search, 'Search by template ID or name', "qtList.search=this.value;renderQtList()")}`;
+  const list = QUERY_TEMPLATES.filter(t => t.scope === qtList.issuer
+    && (!q || t.id.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)));
 
   document.getElementById('qtListBody').innerHTML = list.map(t=>`
     <tr onclick="openQtView('${t.id}')">
@@ -14390,9 +14358,9 @@ function renderQtVariables(){
 function renderQtCreate(){
   const d = qt.draft;
   document.getElementById('qtCreateRoot').innerHTML = `
-    <div class="crumb">Manage Query / Create New Query Template</div>
-    <h1 class="page-title" style="margin-bottom:20px;">Create Query Template</h1>
-    <div class="card" style="max-width:760px;">
+    <div class="crumb"><button class="cg-back" onclick="switchPage('qt-list')">Query Templates</button> / <b>Create Query Template</b></div>
+    <h1 class="page-title" style="margin-bottom:24px;">Create Query Template</h1>
+    <div style="max-width:640px;padding-bottom:90px;">
       <div class="f-group"><label class="f-label">Query Scope (Issuer)</label>
         <select class="f-input" onchange="qtField('scope',this.value)">
           <option value="">Select issuer</option>${Object.keys(PROGRAM_OPTIONS).map(i=>`<option ${d.scope===i?'selected':''}>${i}</option>`).join('')}
@@ -14404,9 +14372,9 @@ function renderQtCreate(){
       <div class="f-group"><label class="f-label">Query Template</label>
         <textarea class="f-input mono" rows="6" placeholder="Write your query here..." style="font-size:12px;" oninput="qtSetQuery(this.value)">${escIncentiveText(d.query)}</textarea></div>
       <div id="qtVarsRoot"></div>
-      <div style="display:flex;gap:10px;margin-top:20px;">
+      <div class="wiz-footer" style="left:256px;">
         <button class="btn secondary" onclick="switchPage('qt-list')">Cancel</button>
-        <button class="btn secondary" onclick="openQtTestDrawer()">▶ Test Query</button>
+        <button class="btn secondary" onclick="openQtTestDrawer()">Test Query</button>
         <button class="btn primary" onclick="qtCreate()">Create</button>
       </div>
     </div>`;
@@ -14550,28 +14518,23 @@ function openQtView(id){
   if(!t) return;
   const row = (k, v) => `<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v||'—'}</div></div>`;
   document.getElementById('qtViewRoot').innerHTML = `
-    <div class="crumb">Manage Query / ${escIncentiveText(t.name)}</div>
-    <h1 class="page-title" style="margin-bottom:16px;">${escIncentiveText(t.name)}</h1>
-    <div class="card" style="max-width:760px;">
-      ${row('Query Template ID', t.id)}
-      ${row('Query Template Description', escIncentiveText(t.description))}
-      <div class="f-group" style="margin-top:12px;"><label class="f-label">Query</label>
-        <div class="card mono" style="box-shadow:none;background:var(--gray-25);font-size:12px;padding:10px 12px;">${escIncentiveText(t.query)}</div>
-      </div>
-      ${row('Scope', queryScopeHtml(t.scope))}
-      ${row('Created On', t.createdOn)}
-      ${row('Last Modified On', t.updatedOn)}
+    <div class="crumb"><button class="cg-back" onclick="switchPage('qt-list')">Query Templates</button> / <b>${escIncentiveText(t.name)}</b></div>
+    <div class="view-header-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;">
+      <div><h1 class="page-title">${escIncentiveText(t.name)}</h1><p class="page-sub" style="color:#344054;">${escIncentiveText(t.description||'')}</p></div>
+      <button class="btn secondary" onclick="openQtViewTest('${t.id}')">Test Query</button>
+    </div>
+    <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Basic Details</div></div>
+      ${row('Query Template ID', t.id)}${row('Scope', queryScopeHtml(t.scope))}
+      ${row('Created On', t.createdOn)}${row('Last Modified On', t.updatedOn)}
       ${row('Associated Smart Tag(s)', (t.usedBySmartTags||[]).join(', '))}
-      ${t.variables.length ? `
-        <div class="f-group" style="margin-top:16px;"><label class="f-label">Query Variables</label>
-          <table class="tbl" style="margin-top:6px;"><thead><tr><th>Variable</th><th>Field Name</th><th>Data Type</th><th>Description</th></tr></thead>
-          <tbody>${t.variables.map(v=>`<tr><td class="mono">${escIncentiveText(v.name)}</td><td>${escIncentiveText(v.displayName)}</td><td>${queryDataTypeLabel(v.type)}${v.isListType?' (list)':''}</td><td>${escIncentiveText(v.description||'—')}</td></tr>`).join('')}</tbody></table>
-        </div>` : ''}
-      <div style="display:flex;gap:10px;margin-top:20px;">
-        <button class="btn secondary" onclick="switchPage('qt-list')">Back</button>
-        <button class="btn secondary" onclick="openQtViewTest('${t.id}')">▶ Test Query</button>
-      </div>
-    </div>`;
+    </div>
+    <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Query</div></div>
+      <div class="qt-query mono">${escIncentiveText(t.query)}</div>
+    </div>
+    ${t.variables.length ? `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Query Variables</div></div>
+      <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Field Name</th><th>Data Type</th><th>Description</th></tr></thead>
+      <tbody>${t.variables.map(v=>`<tr style="cursor:default;"><td class="mono">${escIncentiveText(v.name)}</td><td>${escIncentiveText(v.displayName)}</td><td>${queryDataTypeLabel(v.type)}${v.isListType?' (list)':''}</td><td>${escIncentiveText(v.description||'—')}</td></tr>`).join('')}</tbody></table></div>
+    </div>` : ''}`;
   switchPage('qt-view');
 }
 
