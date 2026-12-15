@@ -709,6 +709,16 @@
   .wiz-sub{font-size:13px;color:var(--gray-500);margin:0 0 26px;}
   .wiz-preview{width:340px;flex-shrink:0;border-left:1px solid var(--gray-200);background:var(--gray-25);padding:26px 22px;overflow-y:auto;}
   .wiz-preview-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gray-400);margin-bottom:14px;}
+  /* Info tooltip: hover or focus the ⓘ to read it. */
+  .info-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;width:16px;height:16px;border-radius:50%;
+    color:var(--gray-400);font-size:13px;cursor:help;outline:none;vertical-align:middle;}
+  .info-tip:hover,.info-tip:focus-visible{color:var(--blue-cta);}
+  .info-tip:focus-visible{box-shadow:0 0 0 2px var(--blue-cta);}
+  .info-tip .info-tip-box{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:60;
+    width:max-content;max-width:260px;padding:8px 10px;border-radius:6px;background:var(--neutral-900);color:#fff;
+    font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;box-shadow:var(--shadow-card);pointer-events:none;}
+  .info-tip .info-tip-box::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--neutral-900);}
+  .info-tip:hover .info-tip-box,.info-tip:focus .info-tip-box{display:block;}
   .wiz-footer{
     position:fixed;bottom:0;left:516px;right:0;background:#fff;border-top:1px solid var(--gray-200);
     padding:14px 40px;display:flex;justify-content:space-between;align-items:center;z-index:20;
@@ -1694,6 +1704,18 @@
   </div>
 </div>
 <div class="page-view" id="page-qt-create"><div class="page"><div id="qtCreateRoot"></div></div></div>
+<div class="page-view" id="page-cev-list"><div class="page"><div id="cevRoot"></div></div></div>
+<div class="page-view" id="page-cev-form"><div class="page"><div id="cevFormRoot"></div></div></div>
+<div class="page-view" id="page-cvar-list"><div class="page"><div id="cvarRoot"></div></div></div>
+<div class="page-view" id="page-cvar-create"><div class="page"><div id="cvarCreateRoot"></div></div></div>
+<div class="page-view" id="page-nev-list"><div class="page"><div id="nevRoot"></div></div></div>
+<div class="page-view" id="page-nev-view"><div class="page"><div id="nevViewRoot"></div></div></div>
+<div class="page-view" id="page-nev-form">
+  <div class="wiz-shell no-preview">
+    <div class="wiz-rail" id="nevRail"></div>
+    <div class="wiz-mid" id="nevMid" style="flex:1;"></div>
+  </div>
+</div>
 <div class="page-view" id="page-qt-view"><div class="page"><div id="qtViewRoot"></div></div></div>
 <div class="page-view" id="page-issuers-list">
   <div class="page">
@@ -1831,6 +1853,8 @@ const ICONS = {
   gift:'<rect x="3" y="9" width="18" height="4"/><rect x="5" y="13" width="14" height="8"/><path d="M12 9v12"/><path d="M12 9C10 5 6 5 6 7.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/>',
   workflow:'<rect x="3" y="4" width="6" height="4" rx="1"/><rect x="15" y="16" width="6" height="4" rx="1"/><path d="M6 8v4a4 4 0 0 0 4 4h6"/>',
   message:'<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
   ops:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   idcard:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="1.5"/><path d="M6 16c.5-1.5 1.7-2 2.5-2s2 .5 2.5 2M13 9h5M13 13h5"/>',
   file:'<path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
@@ -1873,13 +1897,17 @@ const NAV = [
   {type:'item', icon:'compass', label:'OnboardIQ Journeys'},
   {type:'heading', label:'Portfolio-growth'},
   {type:'submenu', icon:'gift', label:'Offers', children:[
-    {label:'Manage Offers'}, {label:'Offer plans'}, {label:'Voucher Inventory'}, {label:'Spend Analytics'}
+    {label:'Manage Offers'}, {label:'Offer plans'}, {label:'Voucher Inventory'}, {label:'Spend Analytics'},
+    // Offer setup: what the offer wizard reads. Moved out of Support Tools so
+    // it is not confused with Nudge Events (Communication Hub).
+    {label:'Offer Trigger Events', page:'cev-list', pages:['cev-list','cev-form']}, {label:'Transaction Variables', page:'cvar-list', pages:['cvar-list','cvar-create']},
+    {label:'Aggregate Definitions'}, {label:'Lists'}
   ]},
   {type:'submenu', icon:'workflow', label:'Journeys', children:[
     {label:'Batch Creation', page:'jb-list'}, {label:'A/B Experimentation', page:'ab-list'}
   ]},
   {type:'submenu', icon:'message', label:'Communication Hub', children:[
-    {label:'Nudges', page:'nudges-list'}, {label:'Comms. Templates', page:'comms-list'}, {label:'DNC', page:'dnc'},
+    {label:'Nudges', page:'nudges-list'},
     // Cutover complete (see CLAUDE.md, React Flow migration): this used
     // to be two parallel entries (the old in-page build + a temporary
     // "(New)" link) kept side by side for verification. Now that the
@@ -1889,6 +1917,8 @@ const NAV = [
     // deliberately left in place, just unreachable from here, per the
     // plan's "keep it through one release cycle before hard-deleting."
     {label:'Drip Campaigns', href:'/drip-campaigns/', tag:'NEW'},
+    {label:'Comms. Templates', page:'comms-list'}, {label:'DNC', page:'dnc'},
+    {label:'Nudge Event Definition', page:'nev-list', pages:['nev-list','nev-view','nev-form'], tag:'NEW'},
   ]},
   // EMI Management: existing EMI screens regrouped under their own section,
   // below Portfolio-growth. Journeys keeps every other journey.
@@ -1916,9 +1946,6 @@ const NAV = [
   {type:'item', icon:'tag', label:'Smart Tag'},
   {type:'item', icon:'database', label:'Query Templates', page:'qt-list'},
   {type:'item', icon:'landmark', label:'Funding Account'},
-  {type:'item', icon:'sigma', label:'Aggregate Definitions'},
-  {type:'item', icon:'list', label:'Lists'},
-  {type:'item', icon:'calc', label:'Custom Variables'},
 ];
 
 let currentPage = 'emi';
@@ -2074,6 +2101,9 @@ function switchPage(name){
   if(name==='comms-list') renderCommsList();
   if(name==='dnc') renderDnc();
   if(name==='qt-list') renderQtList();
+  if(name==='cev-list') renderCevList();
+  if(name==='cvar-list') renderCvarList();
+  if(name==='nev-list') renderNevList();
   if(name==='drip-list') renderDripList();
   if(name==='drip-view') renderDripView();
   if(name==='drip-create') renderDripBuilder();
@@ -5170,7 +5200,10 @@ const EVENT_CATEGORIES = {
   // The other three are phase 2+: each needs the rewards service to publish
   // an event it does not publish today.
   'Reward Events': {fields:[], rowConditions:true, isNew:true, events:[
-    'Points redeemed',                  // one confirmation per redemption
+    // Points redeemed, split by redemption partner (2026-12-14): GyFTR
+    // vouchers and every other partner. Defined in Nudge Events.
+    'points_redeemed_gyftr',
+    'points_redeemed_others',
     // PHASE 2+ · 'Points credited',
     // PHASE 2+ · 'Partner points transferred',
     // PHASE 2+ · 'Rewards account status changed',
@@ -5213,7 +5246,7 @@ const EVENT_VOLUME = {
   'Offer extended or end date changed':'rare',
   'Level changed':'steady', 'Rewards account status changed':'steady', 'Partner points transferred':'steady',
   'Milestone threshold crossed':'bursty', 'Points credited':'bursty',
-  'Points redeemed':'txnrate',
+  'points_redeemed_gyftr':'txnrate', 'points_redeemed_others':'txnrate',
 };
 const EVENT_VOLUME_TEXT = {
   rare: 'Fires rarely — once per offer, not once per customer.',
@@ -5498,14 +5531,14 @@ const NUDGES = [
     scopeType:'Issuer', scopeName:'AU Small Finance Bank (All Programs)', issuer:'Yes Bank', programs:[],
     startDate:'01 Nov 2026', endDate:'Ongoing', status:'ACTIVE', labels:['UseCase','Event','Rewards','AU'],
     createdBy:'Product', createdOn:'24 Nov 2026', channels:['SMS'],
-    eventCategory:'Reward Events', eventType:'Points redeemed', delayType:'Immediate', delay:'0', delayUnit:'minutes',
+    eventCategory:'Reward Events', eventType:'points_redeemed_others', delayType:'Immediate', delay:'0', delayUnit:'minutes',
     // AU's BRD supplies this template verbatim and it must not be
     // reworded, including the trailing sign-off and the fourteen-X card
     // mask. See OQ-4.
     commBlocks:[{name:'TWID redemption', sendTime:'', configured:{
       SMS: {templateName:'AU — TWID redemption (SMS)', message:"Alert! You've successfully redeemed ${pointsRedeemed} Reward Points using your AU Bank Credit Card XXXXXXXXXXXXXX${cardLast4} on ${merchantName}. Transaction Ref No: ${txnRef}. - AU Bank"},
     }}],
-    triggerConditions:[{entity:'Points redeemed', attribute:'Redemption partner', operator:'Equals', value:'TWID'}] },
+    triggerConditions:[{entity:'points_redeemed_others', attribute:'Redemption partner', operator:'Equals', value:'TWID'}] },
 
   // Additional mock data — deliberately spans every status and a range of
   // channel-count permutations (0/1/2/3/4 channels) across both trigger
@@ -6200,17 +6233,20 @@ const ELIGIBILITY_META = {
   // The five facts are exactly the placeholders AU's own proposed message
   // uses — points, last four, merchant, reference — plus the partner the
   // points were redeemed through (PRD 2 §7.3).
-  'Points redeemed': {
-    // Card last four digits and transaction reference are message content,
-    // not audience filters. Both identify a single card or a single
-    // transaction, so neither can narrow a population — "customers whose
-    // card ends 4821" is not a segment. They remain available to the
-    // message editor as {cardLast4} and {txnRef}.
+  // Points redeemed is two events, split by redemption partner. Card last
+  // four and the reference identify one card or one redemption, so they are
+  // message content, not audience filters.
+  'points_redeemed_gyftr': {
+    // Filtering to GyFTR is the nudge's job, as a condition, not the event's.
+    'Redemption partner': {type:'select', options:REDEMPTION_PARTNERS, isNew:true},
+    'Points redeemed': {type:'number', placeholder:'Points', isNew:true},
+    'Voucher brand': {type:'freeText', placeholder:'Brand', isNew:true},
+    'Voucher value': {type:'number', placeholder:'Amount', isNew:true},
+  },
+  'points_redeemed_others': {
     'Redemption partner': {type:'select', options:REDEMPTION_PARTNERS, isNew:true},
     'Points redeemed': {type:'number', placeholder:'Points', isNew:true},
     'Merchant name': {type:'freeText', placeholder:'Merchant', isNew:true},
-    // NOT A FILTER · 'Card last four digits': {type:'freeText', placeholder:'e.g. 4821', isNew:true},
-    // NOT A FILTER · 'Transaction reference': {type:'freeText', placeholder:'Reference', isNew:true},
   },
   'Rewards account status changed': {
     'Previous status': {type:'select', options:['Active','Blocked','Inactive','Closed'], isNew:true},
@@ -7768,6 +7804,7 @@ function renderWizStep(stepId){
               ${b.configured[ch] ? `<div style="display:flex;gap:6px;"><span class="badge success">Configured</span><button class="btn secondary small" onclick="openNudgeCommConfigModal(${bi},'${ch}')">Edit</button><button class="btn danger small" onclick="delete wiz.draft.commBlocks[${bi}].configured['${ch}'];renderWizStep('${stepId}')">✕</button></div>`
                 : `<button class="btn primary small" onclick="openNudgeCommConfigModal(${bi},'${ch}')">Configure</button>`}
             </div>`).join('')}
+          ${testCommChannels(b).length ? `<button class="btn secondary small" style="margin-top:10px;" onclick="openTestComm(${bi})">${ic('send')} Send Test Comm.</button>` : ''}
         </div>`).join('')}
       ${!isEvent ? `<div class="add-link" onclick="wiz.draft.commBlocks.push({name:'',sendDate:'',sendTime:'10:00',configured:{}});renderWizStep('COMMUNICATION')">${ic('message')} Add more</div>` : ''}
       ${wizFooter()}`;
@@ -8624,6 +8661,53 @@ function reviewSections(){
   return sections;
 }
 
+/* ---------------------------------------------------------------------
+   SEND TEST COMMUNICATION — real ironbank-face uploadTestComm.tsx. On the
+   Communication step (per communication, once it has a channel), the
+   review page and the nudge view page. A side panel takes a CSV of test
+   recipients (2MB, .csv) and sends the configured channels to them.
+   Deviation: the real panel sends with no file and still reports
+   success; here a file is required.
+   --------------------------------------------------------------------- */
+let testComm = null;
+function testCommChannels(b){ return Object.keys((b&&b.configured)||{}).filter(k=>b.configured[k]); }
+function openTestComm(blockIdx){
+  const blocks = (wiz.draft.commBlocks||[]).map((b,i)=>i).filter(i=>testCommChannels(wiz.draft.commBlocks[i]).length);
+  testComm = { block: blockIdx!=null ? blockIdx : blocks[0], blocks, file:null, err:'' };
+  renderTestComm();
+}
+function testCommPick(input){
+  const f = input.files && input.files[0];
+  if(!f){ return; }
+  if(!/\.csv$/i.test(f.name)) testComm = Object.assign(testComm, { file:null, err:'Only .csv files are supported.' });
+  else if(f.size > 2*1024*1024) testComm = Object.assign(testComm, { file:null, err:'The file is larger than 2MB.' });
+  else testComm = Object.assign(testComm, { file:{ name:f.name, size:f.size }, err:'' });
+  renderTestComm();
+}
+function testCommSend(){
+  if(!testComm.file){ testComm.err = 'Upload a CSV of test recipients.'; renderTestComm(); return; }
+  closeSideDrawer(); testComm = null; showToast('Initiated test communication');
+}
+function renderTestComm(){
+  const t = testComm, blocks = wiz.draft.commBlocks||[], b = blocks[t.block];
+  const chans = testCommChannels(b).map(ch=>CHANNEL_LABELS[ch]||ch);
+  openSideDrawer(`
+    <div class="sd-head"><div class="sd-title">Send Test Communication</div><div class="sd-icon-btn" onclick="testComm=null;closeSideDrawer()">✕</div></div>
+    <div class="sd-body">
+      ${t.blocks.length>1 ? `<div class="f-group"><label class="f-label">Communication</label><select class="f-input" onchange="testComm.block=+this.value;renderTestComm()">${t.blocks.map(i=>`<option value="${i}" ${i===t.block?'selected':''}>${escIncentiveText(blocks[i].name||'Trigger '+(i+1))}</option>`).join('')}</select></div>` : ''}
+      <div class="f-group"><label class="f-label">Channels</label><div style="font-size:13px;">${chans.join(', ')||'—'}</div></div>
+      <div class="f-group"><label class="f-label">Test Communication</label>
+        <label style="display:block;border:1.5px dashed var(--gray-300);border-radius:8px;padding:22px;text-align:center;cursor:pointer;background:var(--gray-25);">
+          <input type="file" accept=".csv" style="display:none;" onchange="testCommPick(this)">
+          ${t.file ? `<div style="font-weight:600;font-size:13px;">${escIncentiveText(t.file.name)}</div><div class="f-hint">${(t.file.size/1024).toFixed(1)} KB · click to replace</div>`
+            : `<div style="font-size:13px;"><span style="color:var(--blue-cta);font-weight:600;">Click to upload</span> or drag and drop</div>`}
+        </label>
+        <div class="f-hint" style="margin-top:8px;">Size limit: 2MB. Supported Types: .csv</div>
+        ${t.err ? `<div class="f-hint" style="color:var(--error-text);">${t.err}</div>` : ''}</div>
+    </div>
+    <div class="sd-foot"><button class="btn secondary" onclick="testComm=null;closeSideDrawer()">Cancel</button><button class="btn primary" onclick="testCommSend()">Send</button></div>`, 550);
+}
+
 function renderReviewBody(isViewOnly, statusOverride){
   const d = wiz.draft;
   const sections = reviewSections();
@@ -8635,7 +8719,10 @@ function renderReviewBody(isViewOnly, statusOverride){
       <div class="rev-section">
         <div class="rev-section-head">
           <div class="rev-section-title">${s.title}</div>
+          <div style="display:flex;gap:16px;">
+          ${(s.title==='Communication'||s.title==='Message Content') && (d.commBlocks||[]).some(b=>testCommChannels(b).length) ? `<div class="rev-edit-link" onclick="openTestComm(null)">Send Test Comm.</div>` : ''}
           ${!isViewOnly && s.stepId ? `<div class="rev-edit-link" onclick="wizGoStep(${wizSteps().findIndex(st=>st.id===s.stepId)})">Edit</div>` : ''}
+          </div>
         </div>
         ${s.html||''}
         ${s.sentence ? `<div class="rev-sentence">${s.sentence}</div>` : ''}
@@ -11592,6 +11679,924 @@ function renderAbViewPage(){
 }
 
 /* =========================================================================
+   SUPPORT TOOLS → CUSTOM EVENTS and CUSTOM VARIABLES.
+
+   Replicated from ironbank-face (src/app/supportTools/customEvents and
+   customVariables). Custom events are events the bank reports to us, each
+   with its own attributes, which offers and benefits can then be built on.
+   Custom variables are extra fields the bank sends on a transaction event.
+   ========================================================================= */
+const CEV_STATUS = { DRAFT:{label:'Draft', badge:'gray'}, ACTIVE:{label:'Active', badge:'success'}, ARCHIVED:{label:'Archived', badge:'error'} };
+const CEV_DATA_TYPES = [['STRING','String'],['INTEGER','Integer'],['DOUBLE','Double'],['BOOLEAN','Boolean'],['DATETIME','Datetime']];
+const CEV_ENTITY_LEVELS = [
+  ['ACCOUNT','Account Level','Use when the same customer can trigger the event separately on each of their accounts.'],
+  ['ISSUER_CUSTOMER','Customer Level','Use when the event is a customer-level action independent of any single account.'],
+  ['ACCOUNT_GROUP','Account Group Level','Use when the event is reported for an account group as a whole, rather than for one of its accounts.'],
+];
+const CEV_IDENTIFIERS = [['NONE','None'],['UNIQUE_KEY','Event Unique ID'],['TIMESTAMP','Timestamp'],['VALUE','Value']];
+const CEV_PROGRAM_TYPES = [['CREDIT_CARD','Credit Card'],['PAYLATER_CARD','Paylater'],['PREPAID','Prepaid'],['CASA','CASA'],['CREDIT_LINE_ON_UPI','Credit Line On UPI']];
+// N/A means the event is sporadic; Daily is the only cadence the engine supports.
+const CEV_CADENCES = [['NA','N/A'],['DAILY','Daily']];
+const CEV_PAGE_SIZE = 10;
+const cevLabel = (list, v)=>(list.find(x=>x[0]===v)||[v,v||'—'])[1];
+function cevFmtDate(iso, withTime){
+  if(!iso) return '-';
+  const d = new Date(iso), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  const dd = String(d.getDate()).padStart(2,'0');
+  return withTime ? `${dd} ${m} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : `${dd} ${m}, ${d.getFullYear()}`;
+}
+function cevUuid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{ const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); }
+
+// Sample events. Every one has exactly one Event Unique ID, as the form requires.
+const CUSTOM_EVENTS = (function(){
+  const A = (name,key,dataType,identifier,optional)=>({ name, key, dataType, identifier:identifier||'NONE', mandatory:!optional });
+  const base = [A('Event ID','event_id','STRING','UNIQUE_KEY'), A('Event Time','event_time','DATETIME','TIMESTAMP')];
+  const rows = [
+    ['Bill Payment via App','IndusInd Bank (IBL)','ACTIVE','CREDIT_CARD','ACCOUNT','NA','Payments','Customer paid a utility or phone bill from the bank app.',[A('Biller Category','biller_category','STRING'),A('Amount','amount','DOUBLE','VALUE')],'2026-06-04T10:12:00','2026-11-18T16:40:00','Ananya Iyer'],
+    ['FASTag Recharge','IndusInd Bank (IBL)','ACTIVE','CREDIT_CARD','ACCOUNT','NA','Payments','Customer recharged a FASTag linked to the card.',[A('Recharge Amount','recharge_amount','DOUBLE','VALUE'),A('Vehicle Class','vehicle_class','STRING','NONE',true)],'2026-06-20T11:00:00','2026-10-02T09:15:00','Ananya Iyer'],
+    ['Salary Credit','IndusInd Bank (IBL)','ACTIVE','CASA','ISSUER_CUSTOMER','DAILY','Deposits','A salary credit landed in the customer\'s savings account.',[A('Credit Amount','credit_amount','DOUBLE','VALUE'),A('Employer Code','employer_code','STRING','NONE',true)],'2026-05-11T09:30:00','2026-11-30T12:05:00','Rohit Menon'],
+    ['Fixed Deposit Opened','IndusInd Bank (IBL)','ACTIVE','CASA','ISSUER_CUSTOMER','NA','Deposits','Customer opened a fixed deposit.',[A('Deposit Amount','deposit_amount','DOUBLE','VALUE'),A('Tenure (months)','tenure_months','INTEGER')],'2026-07-02T15:20:00','2026-09-14T10:00:00','Rohit Menon'],
+    ['Insurance Premium Paid','IndusInd Bank (IBL)','DRAFT','CREDIT_CARD','ACCOUNT','NA','Insurance','Customer paid an insurance premium with the card.',[A('Premium Amount','premium_amount','DOUBLE','VALUE'),A('Policy Type','policy_type','STRING')],'2026-12-01T13:45:00','2026-12-08T17:10:00','Ananya Iyer'],
+    ['Card Tokenised','IndusInd Bank (IBL)','ACTIVE','CREDIT_CARD','ACCOUNT','NA','Card','The card was saved to a merchant or a wallet as a token.',[A('Token Requestor','token_requestor','STRING'),A('Is Wallet','is_wallet','BOOLEAN','NONE',true)],'2026-04-15T10:00:00','2026-08-21T11:30:00','Priya Nair'],
+    ['Mobile App Login','IndusInd Bank (IBL)','ARCHIVED','CREDIT_CARD','ISSUER_CUSTOMER','DAILY','Engagement','Customer logged in to the bank app.',[A('App Version','app_version','STRING','NONE',true)],'2026-02-10T09:00:00','2026-07-01T09:00:00','Priya Nair'],
+    ['Family Card Spend','IndusInd Bank (IBL)','ACTIVE','CREDIT_CARD','ACCOUNT_GROUP','DAILY','Spends','Combined daily spend across a primary card and its add-on cards.',[A('Group Spend','group_spend','DOUBLE','VALUE'),A('Add-on Count','addon_count','INTEGER')],'2026-08-09T12:00:00','2026-11-02T14:25:00','Rohit Menon'],
+    ['Referral Completed','IndusInd Bank (IBL)','DRAFT','CREDIT_CARD','ISSUER_CUSTOMER','NA','Engagement','A friend the customer referred was issued a card.',[A('Referee ID','referee_id','STRING'),A('Referral Code','referral_code','STRING','NONE',true)],'2026-12-05T10:40:00','2026-12-05T10:40:00','Ananya Iyer'],
+    ['UPI Credit Line Spend','Yes Bank','ACTIVE','CREDIT_LINE_ON_UPI','ACCOUNT','NA','Spends','A UPI payment drawn on the customer\'s credit line.',[A('Amount','amount','DOUBLE','VALUE'),A('Merchant VPA','merchant_vpa','STRING','NONE',true)],'2026-03-22T10:10:00','2026-10-28T18:00:00','Kavya Rao'],
+    ['Prepaid Card Load','Yes Bank','ACTIVE','PREPAID','ACCOUNT','NA','Load','Money was loaded on to a prepaid card.',[A('Load Amount','load_amount','DOUBLE','VALUE'),A('Load Channel','load_channel','STRING')],'2026-05-30T11:15:00','2026-09-09T13:30:00','Kavya Rao'],
+    ['Paylater Repayment','Yes Bank','DRAFT','PAYLATER_CARD','ACCOUNT','NA','Repayments','Customer repaid a Paylater bill.',[A('Repaid Amount','repaid_amount','DOUBLE','VALUE'),A('Paid Early','paid_early','BOOLEAN','NONE',true)],'2026-11-26T16:00:00','2026-12-09T10:20:00','Kavya Rao'],
+    ['Branch Visit','Yes Bank','ARCHIVED','CASA','ISSUER_CUSTOMER','NA','Engagement','Customer visited a branch.',[A('Branch Code','branch_code','STRING')],'2026-01-18T09:30:00','2026-05-12T09:30:00','Kavya Rao'],
+  ];
+  return rows.map(([name,issuer,status,programType,entityLevel,cadence,category,description,attrs,createdAt,updatedAt,createdBy])=>({
+    id:cevUuid(), name, issuer, status, programType, entityLevel, eventCadence:cadence==='NA'?null:cadence, eventCategory:category, description,
+    attributeConfigList:[...base.map(a=>({...a})), ...attrs], createdAt, updatedAt, createdBy }));
+})();
+
+/* ---- the list ---- */
+let cevUi = { search:'', statuses:[], issuers:[], open:{} };
+function cevList(){
+  const q = cevUi.search.trim().toLowerCase();
+  return CUSTOM_EVENTS.filter(e=>(!cevUi.statuses.length || cevUi.statuses.includes(CEV_STATUS[e.status].label))
+    && (!cevUi.issuers.length || cevUi.issuers.includes(e.issuer)) && (!q || e.name.toLowerCase().includes(q)))
+    .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+}
+// The shared multi-select, labelled inside the box ("Status", "Issuer") rather than above it.
+function cevFilter(id, label, options, selected, kind){
+  return multiSelectDropdownHtml(id, label, options, selected, o=>`cevToggleFilter('${kind}','${o}')`, 'renderCevList()', true)
+    .replace(`<label class="f-label">${label}</label>`, '').replace(`Select ${label.toLowerCase()}`, label);
+}
+function cevToggleFilter(kind, v){ const s = cevUi[kind]; const i = s.indexOf(v); if(i<0) s.push(v); else s.splice(i,1); listReset('cev'); renderCevList(); }
+function renderCevList(){
+  const list = cevList(), pg = listPage('cev', list, renderCevList, CEV_PAGE_SIZE);
+  const issuers = ISSUERS.map(i=>i.name);
+  const menu = e=>`<div class="dropdown-wrap" onclick="event.stopPropagation()"><div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
+    <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openCevForm('${e.id}','view')">View</div>
+    ${e.status==='ARCHIVED' ? '' : `<div class="dropdown-menu-item" onclick="openCevForm('${e.id}','edit')">Edit</div><div class="dropdown-menu-item danger" onclick="cevDisable('${e.id}')">Disable</div>`}</div></div>`;
+  document.getElementById('cevRoot').innerHTML = `
+    <div class="page-header"><div><h1 class="page-title">Offer Trigger Events</h1><p class="page-sub">Events the bank sends in, used to trigger offers and to build milestone progress. Not used by nudges: see Communication Hub → Nudge Event Definition.</p></div>
+      <button class="btn primary" onclick="openCevForm(null,'create')">+ Define Event</button></div>
+    <div class="filters" style="align-items:flex-start;">
+      <div style="width:200px;">${cevFilter('cev-status','Status', Object.values(CEV_STATUS).map(s=>s.label), cevUi.statuses, 'statuses')}</div>
+      <div style="width:240px;">${cevFilter('cev-issuer','Issuer', issuers, cevUi.issuers, 'issuers')}</div>
+      <div style="margin-left:auto;">${searchBox('cevSearch', cevUi.search, 'Search events', "cevUi.search=this.value;listReset('cev');renderCevList()")}</div>
+    </div>
+    ${!list.length ? `<div class="card"><div class="placeholder">No offer trigger events found</div></div>` : `
+    <div class="table-wrap"><table><thead><tr><th style="width:32px;"></th><th>Event</th><th>Issuer</th><th>Activation Date</th><th>Last Updated On</th><th>Status</th><th style="width:40px;"></th></tr></thead>
+    <tbody>${pg.rows.map(e=>{ const open = !!cevUi.open[e.id];
+      return `<tr onclick="cevUi.open['${e.id}']=!cevUi.open['${e.id}'];renderCevList()" style="cursor:pointer;">
+        <td style="color:var(--gray-400);">${open?'▾':'▸'}</td>
+        <td><a href="#" style="color:var(--blue-cta);font-weight:600;" onclick="event.preventDefault();event.stopPropagation();openCevForm('${e.id}','view')">${escIncentiveText(e.name)}</a></td>
+        <td>${escIncentiveText(e.issuer)}</td><td>${cevFmtDate(e.createdAt)}</td><td>${cevFmtDate(e.updatedAt)}</td>
+        <td><span class="badge ${CEV_STATUS[e.status].badge}">${CEV_STATUS[e.status].label}</span></td><td onclick="event.stopPropagation()">${menu(e)}</td></tr>
+      ${open ? `<tr style="background:var(--gray-25);"><td></td><td colspan="6"><div style="display:flex;gap:48px;font-size:12.5px;padding:4px 0;">
+        <div><div class="meta-label">Event ID</div><div class="mono">${e.id} <span style="cursor:pointer;color:var(--blue-cta);margin-left:4px;" title="Copy" onclick="event.stopPropagation();cevCopy('${e.id}')">⧉</span></div></div>
+        <div><div class="meta-label">Created By</div><div>${escIncentiveText(e.createdBy||'-')}</div></div>
+        <div><div class="meta-label">Created On</div><div>${cevFmtDate(e.createdAt, true)}</div></div></div></td></tr>` : ''}`; }).join('')}</tbody></table></div>
+    ${list.length > CEV_PAGE_SIZE ? pg.foot : ''}`}`;
+}
+function cevCopy(id){ try{ navigator.clipboard.writeText(id); }catch(e){} showToast('Event ID copied'); }
+function cevDisable(id){
+  const e = CUSTOM_EVENTS.find(x=>x.id===id); if(!e) return;
+  e.status = 'ARCHIVED'; e.updatedAt = new Date().toISOString().slice(0,19);
+  renderCevList(); showToast('Event disabled successfully');
+}
+
+/* ---- create, edit and view ---- */
+let cevForm = null;
+function cevNewAttr(){ return { id:cevUuid(), name:'', key:'', dataType:'', identifier:'', isNull:false, persisted:false }; }
+function openCevForm(id, mode){
+  const e = id && CUSTOM_EVENTS.find(x=>x.id===id);
+  // An archived event cannot be saved, so it always opens read-only.
+  if(e && e.status==='ARCHIVED') mode = 'view';
+  cevForm = { mode, id, status: e ? e.status : null, tried:false, confirm:null,
+    initialProgramType: e ? e.programType : '',
+    v: e ? { name:e.name, issuer:e.issuer, description:e.description||'', eventCategory:e.eventCategory||'', programType:e.programType||'', eventCadence:e.eventCadence||'NA', entityLevel:e.entityLevel||'ACCOUNT',
+        attributes:e.attributeConfigList.map(a=>({ id:cevUuid(), name:a.name, key:a.key, dataType:a.dataType, identifier:a.identifier||'NONE', isNull:a.mandatory===false, persisted:true })) }
+      : { name:'', issuer:'', description:'', eventCategory:'', programType:'', eventCadence:'NA', entityLevel:'ACCOUNT', attributes:[cevNewAttr()] } };
+  if(!cevForm.v.attributes.length) cevForm.v.attributes.push(cevNewAttr());
+  navSection = null; switchPage('cev-form'); renderCevForm();
+}
+function cevValidate(v){
+  const err = { attrs: v.attributes.map(()=>({})) };
+  if(!v.name.trim()) err.name = 'Please enter an event name';
+  if(!v.issuer) err.issuer = 'Please select an issuer';
+  if(!v.programType) err.programType = 'Please select a program type';
+  const seen = { name:{}, key:{} };
+  v.attributes.forEach((a,i)=>{
+    const e = err.attrs[i];
+    if(!a.name.trim()) e.name = 'Attribute name is required';
+    if(!a.key.trim()) e.key = 'Attribute key is required';
+    if(!a.dataType) e.dataType = 'Data type is required';
+    ['name','key'].forEach(f=>{ const k = a[f].trim().toLowerCase(); if(!k) return; if(seen[f][k]!==undefined) e[f] = f==='name' ? 'Attribute name must be unique' : 'Attribute key must be unique'; else seen[f][k] = i; });
+    if(a.identifier==='TIMESTAMP' && a.dataType && a.dataType!=='DATETIME') e.identifier = 'Timestamp attributes are used to derive the event date, so must be Datetime';
+    if(a.identifier==='VALUE' && a.dataType && !['INTEGER','DOUBLE'].includes(a.dataType)) e.identifier = 'Value attributes are used for reward calculation, so must be Integer or Double';
+    if(a.identifier==='UNIQUE_KEY' && a.dataType && !['STRING','INTEGER'].includes(a.dataType)) e.identifier = 'Event Unique ID attributes are used as the event\'s dedup key, so must be a String or Integer';
+  });
+  if(!v.attributes.length) err.list = 'At least one attribute is required';
+  else if(v.attributes.filter(a=>a.identifier==='UNIQUE_KEY').length!==1) err.list = 'Mark exactly one attribute as the Event Unique ID';
+  else if(v.attributes.filter(a=>a.identifier==='TIMESTAMP').length>1) err.list = 'Only one attribute can be marked as the Timestamp';
+  err.ok = !err.name && !err.issuer && !err.programType && !err.list && err.attrs.every(e=>!Object.keys(e).length);
+  return err;
+}
+function cevSet(k, val, rerender){ cevForm.v[k] = val; if(rerender!==false) renderCevForm(); }
+function cevAttrSet(i, k, val){
+  const a = cevForm.v.attributes[i]; a[k] = val;
+  // The Event Unique ID can never be null.
+  if(a.identifier==='UNIQUE_KEY') a.isNull = false;
+  if(k!=='name' && k!=='key') renderCevForm();
+  else if(cevForm.tried) renderCevErrorsOnly();
+}
+// Typing re-validates without redrawing the inputs, so focus is kept.
+function renderCevErrorsOnly(){
+  const err = cevValidate(cevForm.v);
+  cevForm.v.attributes.forEach((a,i)=>['name','key'].forEach(f=>{ const el = document.getElementById(`cev-err-${f}-${i}`); if(el) el.textContent = err.attrs[i][f]||''; }));
+  const l = document.getElementById('cev-err-list'); if(l) l.textContent = err.list||'';
+}
+function cevTry(status){
+  cevForm.tried = true;
+  const err = cevValidate(cevForm.v);
+  if(!err.ok){ renderCevForm(); return; }
+  if(!cevForm.v.attributes.some(a=>a.identifier==='TIMESTAMP')){ cevForm.confirm = status; renderCevForm(); return; }
+  cevSave(status);
+}
+function cevSave(status){
+  const v = cevForm.v, now = new Date().toISOString().slice(0,19);
+  const cfg = { name:v.name.trim(), issuer:v.issuer, description:v.description, eventCategory:v.eventCategory.trim()||null, programType:v.programType, entityLevel:v.entityLevel,
+    eventCadence: v.eventCadence==='NA' ? null : v.eventCadence,
+    attributeConfigList: v.attributes.map(a=>({ name:a.name.trim(), key:a.key.trim(), dataType:a.dataType, identifier:a.identifier||'NONE', mandatory:!a.isNull })), status, updatedAt:now };
+  if(cevForm.mode==='create'){ CUSTOM_EVENTS.unshift({ id:cevUuid(), createdAt:now, createdBy:'You', ...cfg }); }
+  else { Object.assign(CUSTOM_EVENTS.find(x=>x.id===cevForm.id), cfg); showToast('Offer trigger event updated successfully'); }
+  cevForm = null; switchPage('cev-list');
+}
+function renderCevForm(){
+  const f = cevForm, v = f.v, root = document.getElementById('cevFormRoot');
+  if(f.mode==='view'){ root.innerHTML = cevViewHtml(); return; }
+  const active = f.status==='ACTIVE', isEdit = f.mode==='edit';
+  const err = f.tried ? cevValidate(v) : { attrs: v.attributes.map(()=>({})) };
+  const E = msg=>msg ? `<div class="f-hint" style="color:var(--error-text);">${msg}</div>` : '';
+  const sel = (val, opts, onchange, placeholder, disabled)=>`<select class="f-input" ${disabled?'disabled':''} onchange="${onchange}">${placeholder?`<option value="">${placeholder}</option>`:''}${opts.map(([k,l])=>`<option value="${k}" ${val===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const field = (label, hint, input, e)=>`<div class="f-group"><label class="f-label">${label}</label>${hint?`<div class="f-hint" style="margin:0 0 6px;">${hint}</div>`:''}${input}${E(e)}</div>`;
+  const title = isEdit ? `Edit Event — ${escIncentiveText(CUSTOM_EVENTS.find(x=>x.id===f.id).name)}` : 'Create Event';
+  const cols = 'grid-template-columns:1.2fr 1.2fr 1fr 1.1fr 70px 28px;';
+  root.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--gray-200);margin-bottom:20px;">
+      <span style="cursor:pointer;color:var(--gray-500);font-size:16px;" title="Close" onclick="cevForm=null;switchPage('cev-list')">✕</span><span style="font-weight:600;font-size:14px;">${title}</span></div>
+    <div style="max-width:900px;padding-bottom:90px;">
+      <h2 style="font-size:18px;font-weight:700;margin:0 0 12px;">Event Details</h2>
+      ${isEdit ? field('Event ID','', `<input class="f-input mono" value="${f.id}" disabled>`) : ''}
+      ${field('Event Name','', `<input class="f-input" value="${escIncentiveText(v.name)}" placeholder="Enter event name" oninput="cevSet('name',this.value,false)" onchange="cevForm.tried&&renderCevForm()">`, err.name)}
+      ${field('Event Description','Describe what customer action this event represents', `<input class="f-input" value="${escIncentiveText(v.description)}" placeholder="Enter description" oninput="cevSet('description',this.value,false)">`)}
+      ${field('Event Category','Optional. The category this event belongs to.', `<input class="f-input" value="${escIncentiveText(v.eventCategory)}" placeholder="Enter category" oninput="cevSet('eventCategory',this.value,false)">`)}
+      ${field('Issuer','The issuer this event belongs to.', isEdit ? `<input class="f-input" value="${escIncentiveText(v.issuer)}" disabled>` : sel(v.issuer, ISSUERS.map(i=>[i.name,i.name]), "cevSet('issuer',this.value)", 'Select issuer'), err.issuer)}
+      ${field('Program Type','The program type this event belongs to.', sel(v.programType, CEV_PROGRAM_TYPES, "cevSet('programType',this.value)", 'Select program type', active && !!f.initialProgramType), err.programType)}
+      ${field('Event Cadence','The cadence of this event. Choose N/A if the event is sporadic.', sel(v.eventCadence, CEV_CADENCES, "cevSet('eventCadence',this.value)", '', active))}
+      <h2 style="font-size:18px;font-weight:700;margin:28px 0 4px;">Entity Level</h2>
+      <div class="f-hint" style="margin:0 0 12px;">Choose the identifier the event's details are reported against. This determines whether benefit rules resolve to an account, a customer or an account group.</div>
+      <div style="display:flex;gap:14px;">${CEV_ENTITY_LEVELS.map(([k,l,d])=>{ const on = v.entityLevel===k;
+        return `<div role="radio" aria-checked="${on}" style="flex:1;border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:14px;cursor:${active?'not-allowed':'pointer'};" ${active?'':`onclick="cevSet('entityLevel','${k}')"`}>
+          <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${l}</div>
+          <div class="f-hint" style="margin-top:6px;">${d}</div></div>`; }).join('')}</div>
+      <h2 style="font-size:18px;font-weight:700;margin:28px 0 4px;">Custom Attributes</h2>
+      <div class="f-hint" style="margin:0 0 12px;">Each attribute is a field the event sends. Choose its data type — this controls the operators and value inputs available when writing benefit rules. Mark exactly one attribute as the Event Unique ID — the unique identifier the event is keyed on.</div>
+      <div style="display:grid;${cols}gap:8px;font-size:12px;font-weight:600;color:var(--gray-600);padding:0 0 6px;">
+        <div>Attribute Name <span title="This is field name which will be displayed in the event offer configuration" style="cursor:help;color:var(--gray-400);">ⓘ</span></div>
+        <div>Attribute Key <span title="This is exact key name received to HF in file or API" style="cursor:help;color:var(--gray-400);">ⓘ</span></div>
+        <div>Data Type</div><div>Identifier</div><div>isNull</div><div></div></div>
+      ${v.attributes.map((a,i)=>{ const locked = active && a.persisted, e = err.attrs[i]||{}, uid = a.identifier==='UNIQUE_KEY';
+        return `<div style="display:grid;${cols}gap:8px;align-items:start;margin-bottom:8px;">
+          <div><input class="f-input" ${locked?'disabled':''} value="${escIncentiveText(a.name)}" placeholder="Attribute Name" oninput="cevAttrSet(${i},'name',this.value)"><div class="f-hint" id="cev-err-name-${i}" style="color:var(--error-text);">${e.name||''}</div></div>
+          <div><input class="f-input" ${locked?'disabled':''} value="${escIncentiveText(a.key)}" placeholder="Attribute Key" oninput="cevAttrSet(${i},'key',this.value)"><div class="f-hint" id="cev-err-key-${i}" style="color:var(--error-text);">${e.key||''}</div></div>
+          <div>${sel(a.dataType, CEV_DATA_TYPES, `cevAttrSet(${i},'dataType',this.value)`, 'Select data type', locked)}${E(e.dataType)}</div>
+          <div>${sel(a.identifier, CEV_IDENTIFIERS, `cevAttrSet(${i},'identifier',this.value)`, a.identifier?'':'Select identifier', locked)}${E(e.identifier)}</div>
+          <label style="display:flex;align-items:center;height:36px;padding-left:10px;" title="${uid?'The Event Unique ID cannot be null':''}"><input type="checkbox" ${(uid?false:a.isNull)?'checked':''} ${(locked || (active && !a.persisted) || uid)?'disabled':''} onchange="cevAttrSet(${i},'isNull',this.checked)"></label>
+          <div style="height:36px;display:flex;align-items:center;">${locked ? '' : `<span class="cond-remove" title="Remove attribute" onclick="cevForm.v.attributes.splice(${i},1);renderCevForm()">✕</span>`}</div></div>`; }).join('')}
+      <div class="f-hint" id="cev-err-list" style="color:var(--error-text);">${err.list||''}</div>
+      <div class="rev-edit-link" style="margin-top:8px;" onclick="cevForm.v.attributes.push(cevNewAttr());renderCevForm()">+ Add attribute</div>
+    </div>
+    <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;">
+      <button class="btn secondary" onclick="cevForm=null;switchPage('cev-list')">Cancel</button>
+      <div style="display:flex;gap:10px;">${!isEdit ? `<button class="btn secondary" onclick="cevTry('DRAFT')">Save as Draft</button><button class="btn primary" onclick="cevTry('ACTIVE')">Create Event</button>`
+        : f.status==='DRAFT' ? `<button class="btn secondary" onclick="cevTry('DRAFT')">Save as Draft</button><button class="btn primary" onclick="cevTry('ACTIVE')">Activate Event</button>`
+        : `<button class="btn primary" onclick="cevTry('${f.status}')">Update Event</button>`}</div>
+    </div>`;
+  if(f.confirm) showModal(`<div class="modal-head"><div class="modal-title">Timestamp not configured</div><button class="drawer-close" onclick="cevForm.confirm=null;closeModal()">×</button></div>
+    <p style="font-size:13px;color:var(--gray-600);margin:14px 0 20px;">This event does not have a timestamp identifier configured. If you continue, the current system time will be considered as the event time for processing rewards</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;"><button class="btn secondary" onclick="cevForm.confirm=null;closeModal()">Cancel</button>
+    <button class="btn primary" onclick="const s=cevForm.confirm;cevForm.confirm=null;closeModal();cevSave(s)">Understood</button></div>`);
+}
+function cevViewHtml(){
+  const e = CUSTOM_EVENTS.find(x=>x.id===cevForm.id);
+  const row = (k,val,copy)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${val||'—'}${copy?` <span style="cursor:pointer;color:var(--blue-cta);" title="Copy" onclick="cevCopy('${e.id}')">⧉</span>`:''}</div></div>`;
+  return `
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--gray-200);margin-bottom:20px;">
+      <span style="cursor:pointer;color:var(--gray-500);font-size:16px;" title="Close" onclick="cevForm=null;switchPage('cev-list')">✕</span>
+      <span style="font-weight:600;font-size:14px;">View Event — ${escIncentiveText(e.name)}</span> <span class="badge ${CEV_STATUS[e.status].badge}">${CEV_STATUS[e.status].label}</span></div>
+    <div style="max-width:900px;padding-bottom:90px;">
+      <div class="card"><p class="card-title" style="margin-bottom:8px;">Event Details</p>
+        ${row('Event ID', `<span class="mono">${e.id}</span>`, true)}${row('Event Name', escIncentiveText(e.name))}${row('Event Description', escIncentiveText(e.description))}
+        ${row('Event Category', escIncentiveText(e.eventCategory||''))}${row('Issuer', escIncentiveText(e.issuer))}${row('Program Type', cevLabel(CEV_PROGRAM_TYPES, e.programType))}
+        ${row('Event Cadence', e.eventCadence ? cevLabel(CEV_CADENCES, e.eventCadence) : 'N/A')}</div>
+      <div class="card"><p class="card-title" style="margin-bottom:8px;">Entity Level</p>${row('Tracked at', cevLabel(CEV_ENTITY_LEVELS, e.entityLevel))}</div>
+      <div class="card"><p class="card-title" style="margin-bottom:8px;">Custom Attributes</p>
+        ${e.attributeConfigList.length ? `<div class="table-wrap"><table><thead><tr><th>Attribute</th><th>Attribute Key</th><th>Data Type</th><th>Identifier</th><th>Optional</th></tr></thead>
+        <tbody>${e.attributeConfigList.map(a=>`<tr><td>${escIncentiveText(a.name)}</td><td class="mono">${escIncentiveText(a.key)}</td><td>${cevLabel(CEV_DATA_TYPES,a.dataType)}</td><td>${cevLabel(CEV_IDENTIFIERS,a.identifier||'NONE')}</td><td>${a.mandatory===false?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="placeholder">No attributes configured.</div>`}</div>
+    </div>
+    <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;"><button class="btn secondary" onclick="cevForm=null;switchPage('cev-list')">Close</button></div>`;
+}
+
+/* ---- custom variables ---- */
+const CVAR_TYPES = [['STRING','String'],['BOOLEAN','Boolean'],['INTEGER','Integer'],['DOUBLE','Double']];
+// Transaction Event is the only event custom variables can be set for today.
+const CVAR_EVENTS = [['TRANSACTION','Transaction Event']];
+const CUSTOM_VARIABLES = {
+  'IndusInd Bank (IBL)': { TRANSACTION: { updatedAt:'2026-11-27T15:42:00', updatedBy:'Ananya Iyer', defs:[
+    { displayName:'Merchant City', keyName:'merchant_city', dataType:'STRING', isRequired:false },
+    { displayName:'Is International', keyName:'is_international', dataType:'BOOLEAN', isRequired:true },
+    { displayName:'Reward Multiplier', keyName:'reward_multiplier', dataType:'DOUBLE', isRequired:false },
+    { displayName:'Terminal ID', keyName:'terminal_id', dataType:'STRING', isRequired:false },
+    { displayName:'Instalment Count', keyName:'instalment_count', dataType:'INTEGER', isRequired:false },
+    { displayName:'Is Contactless', keyName:'is_contactless', dataType:'BOOLEAN', isRequired:true },
+    { displayName:'POS Entry Mode', keyName:'pos_entry_mode', dataType:'STRING', isRequired:false } ] } },
+  'Yes Bank': { TRANSACTION: { updatedAt:'2026-10-14T11:05:00', updatedBy:'Kavya Rao', defs:[
+    { displayName:'Merchant VPA', keyName:'merchant_vpa', dataType:'STRING', isRequired:true },
+    { displayName:'Cashback Eligible', keyName:'cashback_eligible', dataType:'BOOLEAN', isRequired:false } ] } },
+};
+let cvarUi = { issuer:'IndusInd Bank (IBL)', event:'TRANSACTION' };
+let cvarForm = null;
+function cvarSet(){ const s = (CUSTOM_VARIABLES[cvarUi.issuer]||{})[cvarUi.event]; return s || { defs:[] }; }
+function cvarFmtUpdated(iso){
+  const d = new Date(iso), h = d.getHours()%12||12;
+  return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${String(d.getFullYear()).slice(2)} AT ${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${d.getHours()<12?'AM':'PM'}`;
+}
+function renderCvarList(){
+  const s = cvarSet();
+  document.getElementById('cvarRoot').innerHTML = `
+    <div class="page-header"><div><h1 class="page-title">Transaction Variables</h1><p class="page-sub">Extra transaction fields that offers can use in eligibility conditions.</p></div></div>
+    <div class="filters">
+      <select class="f-input" style="width:250px;" aria-label="Issuer" onchange="cvarUi.issuer=this.value;renderCvarList()">${ISSUERS.map(i=>`<option ${cvarUi.issuer===i.name?'selected':''}>${escIncentiveText(i.name)}</option>`).join('')}</select>
+      <select class="f-input" style="width:250px;" aria-label="Event" onchange="cvarUi.event=this.value;renderCvarList()">${CVAR_EVENTS.map(([k,l])=>`<option value="${k}" ${cvarUi.event===k?'selected':''}>${l}</option>`).join('')}</select>
+      <button class="btn primary" style="margin-left:auto;" onclick="openCvarCreate()">+ Create New Variables</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Variable Name</th><th>Key Name</th><th>Variable Type</th><th>Required</th></tr></thead>
+      <tbody>${s.defs.map(d=>`<tr><td>${escIncentiveText(d.displayName)}</td><td class="mono">${escIncentiveText(d.keyName)}</td><td>${cevLabel(CVAR_TYPES, d.dataType)}</td><td>${d.isRequired?'Yes':'No'}</td></tr>`).join('')
+        || `<tr><td colspan="4"><div class="placeholder">No custom variables yet for this issuer.</div></td></tr>`}</tbody></table></div>
+    ${s.defs.length ? `<div style="font-size:13px;color:var(--gray-400);margin-top:10px;line-height:1.6;">Last updated on: ${cvarFmtUpdated(s.updatedAt)}<br>Last updated by: ${escIncentiveText(s.updatedBy)}</div>` : ''}`;
+}
+function cvarNewRow(){ return { id:cevUuid(), displayName:'', keyName:'', dataType:'', isRequired:false }; }
+function openCvarCreate(){ cvarForm = { tried:false, rows:[cvarNewRow()] }; navSection = null; switchPage('cvar-create'); renderCvarCreate(); }
+// Names and keys must differ from each other and from the variables already saved.
+function cvarValidate(){
+  const existing = cvarSet().defs, errs = cvarForm.rows.map(()=>({}));
+  const seen = { displayName:{}, keyName:{} };
+  existing.forEach(d=>{ seen.displayName[d.displayName.trim().toLowerCase()] = 1; seen.keyName[d.keyName.trim().toLowerCase()] = 1; });
+  cvarForm.rows.forEach((r,i)=>{
+    if(!r.displayName.trim()) errs[i].displayName = 'Please enter a variable name';
+    if(!r.keyName.trim()) errs[i].keyName = 'Please enter a key name';
+    if(!r.dataType) errs[i].dataType = 'Data type is required';
+    ['displayName','keyName'].forEach(f=>{ const k = r[f].trim().toLowerCase(); if(!k) return;
+      if(seen[f][k]) errs[i][f] = f==='displayName' ? 'Please enter a different variable name' : 'Please enter a different key name'; else seen[f][k] = 1; });
+  });
+  return errs;
+}
+function cvarRowSet(i, k, v, rerender){ cvarForm.rows[i][k] = v; if(rerender) renderCvarCreate(); else if(cvarForm.tried){ const e = cvarValidate()[i]; const el = document.getElementById(`cvar-err-${k}-${i}`); if(el) el.textContent = e[k]||''; } }
+function cvarSubmit(){
+  cvarForm.tried = true;
+  const errs = cvarValidate();
+  if(errs.some(e=>Object.keys(e).length)){ renderCvarCreate(); return; }
+  if(!CUSTOM_VARIABLES[cvarUi.issuer]) CUSTOM_VARIABLES[cvarUi.issuer] = {};
+  const s = CUSTOM_VARIABLES[cvarUi.issuer][cvarUi.event] || (CUSTOM_VARIABLES[cvarUi.issuer][cvarUi.event] = { defs:[] });
+  s.defs.push(...cvarForm.rows.map(({id,...r})=>({ ...r, displayName:r.displayName.trim(), keyName:r.keyName.trim() })));
+  s.updatedAt = new Date().toISOString().slice(0,19); s.updatedBy = 'You';
+  cvarForm = null; switchPage('cvar-list');
+}
+function renderCvarCreate(){
+  const errs = cvarForm.tried ? cvarValidate() : cvarForm.rows.map(()=>({}));
+  const E = (id, m)=>`<div class="f-hint" id="${id}" style="color:var(--error-text);">${m||''}</div>`;
+  document.getElementById('cvarCreateRoot').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--gray-200);margin-bottom:20px;">
+      <span style="cursor:pointer;color:var(--gray-500);font-size:16px;" title="Close" onclick="cvarForm=null;switchPage('cvar-list')">✕</span><span style="font-weight:600;font-size:14px;">Create Transaction Variable</span></div>
+    <div style="max-width:900px;padding-bottom:90px;">
+      <h2 style="font-size:18px;font-weight:700;margin:0 0 4px;">${cevLabel(CVAR_EVENTS, cvarUi.event)} Custom Variable</h2>
+      <div class="f-hint" style="margin:0 0 14px;">For ${escIncentiveText(cvarUi.issuer)}.</div>
+      ${cvarForm.rows.map((r,i)=>`<div style="background:var(--gray-25);border:1px solid var(--gray-200);border-radius:14px;padding:10px;margin-bottom:10px;">
+        <div style="background:#fff;border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div><input class="f-input" value="${escIncentiveText(r.displayName)}" placeholder="Enter Variable Name" oninput="cvarRowSet(${i},'displayName',this.value)">${E(`cvar-err-displayName-${i}`, errs[i].displayName)}</div>
+          <div><input class="f-input" value="${escIncentiveText(r.keyName)}" placeholder="Enter Key Name" oninput="cvarRowSet(${i},'keyName',this.value)">${E(`cvar-err-keyName-${i}`, errs[i].keyName)}</div>
+          <div><select class="f-input" onchange="cvarRowSet(${i},'dataType',this.value,true)"><option value="">Select Variable Type</option>${CVAR_TYPES.map(([k,l])=>`<option value="${k}" ${r.dataType===k?'selected':''}>${l}</option>`).join('')}</select>${E('', errs[i].dataType)}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 12px 4px;">
+          <label class="chk-wrap"><input type="checkbox" ${r.isRequired?'checked':''} onchange="cvarRowSet(${i},'isRequired',this.checked)"> Mark as required variable</label>
+          <span class="cond-remove" title="Delete" onclick="cvarForm.rows.splice(${i},1);renderCvarCreate()">✕</span></div></div>`).join('')}
+      <div class="rev-edit-link" style="margin-top:4px;" onclick="cvarForm.rows.push(cvarNewRow());renderCvarCreate()">+ Add more</div>
+    </div>
+    <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;justify-content:flex-end;">
+      <button class="btn primary" ${cvarForm.rows.length?'':'disabled style="opacity:.5;"'} onclick="cvarSubmit()">Submit</button></div>`;
+}
+
+/* =====================================================================
+   NUDGE EVENTS — Communication Hub. Set up by the Hyperface product team:
+   the events an event-based nudge can be sent on, which issuers can use
+   each one, which payload fields nudges can use in conditions and
+   messages, and who receives the message. Every publish is a new
+   version, backward compatible by rule (see nevBreaks).
+   Live events map to quibbler's topics. The transaction and EMI payloads
+   are its test fixtures; the rest are illustrative.
+   Not the same thing as Offer Trigger Events (Offers → Setup).
+   ===================================================================== */
+const NEV_STATUS = { DRAFT:{label:'Draft', badge:'gray'}, ACTIVE:{label:'Active', badge:'success'} };
+const nevEsc = v=>escIncentiveText(String(v==null?'':v));
+const nevKey = s=>String(s||'').trim().replace(/[^A-Za-z0-9]+(.)?/g,(m,c)=>c?c.toUpperCase():'').replace(/^./,c=>c.toLowerCase());
+// key, label, example, who (use as a condition), msg (show in message), personal
+const nevD = (label, example, who, msg, personal)=>({ key:nevKey(label), label, example, who:!!who, msg:!!msg, personal:!!personal });
+const nevDk = (key, label, example, who, msg, personal)=>Object.assign(nevD(label, example, who, msg, personal), { key });
+const NUDGE_EVENTS = [
+  { id:'nev_txn', source:'Transactions', name:'Transaction', what:'A card transaction is posted.', category:'Transaction Events', wizardEvent:'Transaction', status:'ACTIVE',
+    recipient:'The customer who made the transaction.', updatedAt:'2026-11-20T12:05:00+05:30', updatedBy:'Amogh', uses:['transactionType','amount'],
+    details:[nevD('Initiated By','SYSTEM_GENERATED',1), nevD('Transaction Type','SURCHARGE_REVERSAL',1,1), nevD('Transaction Status','SETTLED',1), nevDk('amount','Transaction Amount','19.57',1,1),
+      nevDk('mcc','MCC','5541',1), nevD('EMI Eligible','No',1), nevD('Credit or debit','CREDIT',1), nevD('Transaction date','21 Sep 2026',0,1), nevD('Card last four','3726',0,1)] },
+  { id:'nev_emi', source:'EMI', name:'EMI status changed', what:'An EMI request moves to a new status.', category:'EMI Events', wizardEvent:'EMI_STATUS_CHANGED', status:'ACTIVE',
+    recipient:'The customer whose EMI request it is.', updatedAt:'2026-11-02T16:40:00+05:30', updatedBy:'Amogh', uses:['newStatus','amount'],
+    details:[nevD('New Status','Pending',1), nevD('Product Type','Single-Txn',1), nevD('Source','App journey',1), nevD('Amount','42,251.19',0,1), nevD('Plan code','50004',0,1)] },
+  // Journey events: one source, three definitions, one per kind of journey moment.
+  { id:'nev_jrn_progress', source:'Journeys', sourceKey:'src_jrn', name:'Journey Progress', what:'A customer starts or completes a journey.', category:'Journey Events', wizardEvent:'Journey Progress', status:'ACTIVE',
+    recipient:'The customer going through the journey.', uses:['status'],
+    details:[nevD('Status','In Progress',1), nevD('Journey','EMI conversion',1), nevD('Batch','December cohort',1), nevD('Amount','42,251.19',0,1), nevD('Short link','hf.link/abc',0,1)] },
+  { id:'nev_jrn', source:'Journeys', sourceKey:'src_jrn', name:'Pageload', what:'A customer opens a page in a journey.', category:'Journey Events', wizardEvent:'Pageload', status:'ACTIVE',
+    recipient:'The customer going through the journey.', uses:['pageName'],
+    details:[nevD('Page Name','Landing',1,1), nevD('Journey','EMI conversion',1), nevD('Batch','December cohort',1), nevD('Amount','42,251.19',0,1), nevD('Short link','hf.link/abc',0,1)] },
+  { id:'nev_jrn_button', source:'Journeys', sourceKey:'src_jrn', name:'Button Click', what:'A customer taps a button in a journey.', category:'Journey Events', wizardEvent:'Button Click', status:'ACTIVE',
+    recipient:'The customer going through the journey.', uses:['buttonName'],
+    details:[nevD('Button Name','Start',1), nevD('Page Name','Landing',1), nevD('Journey','EMI conversion',1), nevD('Batch','December cohort',1), nevD('Short link','hf.link/abc',0,1)] },
+  { id:'nev_out', source:'Offers', name:'Offer outcome', what:'A customer earns or is credited a reward from an offer.', category:'Offer Events', wizardEvent:'Outcome Issuance', status:'ACTIVE',
+    recipient:'The customer who earned the reward.', updatedAt:'2026-10-28T14:00:00+05:30', updatedBy:'Amogh', uses:['outcomeStatus','offerName'],
+    details:[nevD('Outcome Status','Posted',1), nevD('Offer type','Milestone',1), nevD('Offer name','Welcome Benefit',1,1), nevD('Reward value','500',0,1), nevD('Reward type','Reward points',1)] },
+  // Connected by Hyperface, not set up yet: offered under "+ Add Event".
+  { id:'nev_app', source:'Onboarding', name:'Application submitted', what:'Someone applies for a card. They do not have an account yet.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The person who applied, on the mobile number and email in the application.', uses:[],
+    details:[nevD('Application stage','KYC pending'), nevD('Product','Credit card'), nevD('Channel','Web'), nevD('First name','',0,0,1), nevD('Mobile number','',0,0,1), nevD('Email address','',0,0,1)] },
+  { id:'nev_card', source:'Cards', name:'Card status changed', what:'A card is blocked, unblocked or replaced.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer whose card it is.', uses:[],
+    details:[nevD('New status','Blocked'), nevD('Reason','Lost'), nevD('Card last four','3726')] },
+  // Rewards and offers. Offer progress updated and Plan renewed are
+  // published by doraemon today (dm_benefit_tracker_posting,
+  // dm_plan_subscription_renewal). No separate
+  // "reward credited": an offer reward being posted is Offer outcome with
+  // status Posted. The points events come from the rewards account, whatever
+  // the source, and need the rewards service to publish them.
+  { id:'nev_pts_cr', source:'Rewards', name:'Points credited', what:'Reward points are added to the customer\'s rewards account.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer who owns the rewards account.', uses:[],
+    details:[nevD('Points','1,200'), nevD('Reason','Spend reward'), nevD('Points balance','8,450'), nevD('Credited on','14 Dec 2026')] },
+  { id:'nev_pts_rd_gyftr', source:'Rewards', sourceKey:'src_pts_rd', name:'points_redeemed_gyftr', what:'Points are redeemed for a GyFTR gift voucher.', category:'', wizardEvent:'points_redeemed_gyftr', status:'ACTIVE',
+    recipient:'The customer who redeemed the points.', uses:[],
+    details:[nevD('Redemption partner','GYFTR',1), nevD('Points redeemed','2,000',1,1), nevD('Voucher brand','Amazon',1,1), nevD('Voucher value','500',1,1), nevD('Card last four','3726',0,1), nevD('Reference number','GY-55102',0,1), nevD('Points balance','6,450',0,1)] },
+  { id:'nev_pts_rd_others', source:'Rewards', sourceKey:'src_pts_rd', name:'points_redeemed_others', what:'Points are redeemed through any other partner, like TWID or Collinson.', category:'', wizardEvent:'points_redeemed_others', status:'ACTIVE',
+    recipient:'The customer who redeemed the points.', uses:['redemptionPartner'],
+    details:[nevD('Redemption partner','TWID',1), nevD('Points redeemed','2,000',1,1), nevD('Merchant name','Swiggy',1,1), nevD('Card last four','3726',0,1), nevD('Reference number','RD-88213',0,1), nevD('Points balance','6,450',0,1)] },
+  { id:'nev_pts_tr', source:'Rewards', name:'Partner points transferred', what:'Reward points are moved to a partner programme, like an airline.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer who made the transfer.', uses:[],
+    details:[nevD('Points','5,000'), nevD('Partner','Air India Maharaja Club'), nevD('Partner points','2,500'), nevD('Reference number','TR-10442')] },
+  { id:'nev_rwacct', source:'Rewards', name:'Rewards account status changed', what:'A rewards account is opened, frozen or closed.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer who owns the rewards account.', uses:[],
+    details:[nevD('Previous status','Active'), nevD('New status','Frozen'), nevD('Points balance','8,450')] },
+  { id:'nev_prog', source:'Offers', name:'Offer progress updated', what:'A customer\'s progress on an offer moves forward.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer making progress.', uses:[],
+    details:[nevD('Offer name','Spend 50K, get 5K'), nevD('Progress','32,000'), nevD('Target','50,000'), nevD('Days left','12')] },
+  { id:'nev_plan', source:'Offers', name:'Plan renewed', what:'A customer\'s subscription plan renews.', category:'', wizardEvent:'', status:'DRAFT',
+    recipient:'The customer on the plan.', uses:[],
+    details:[nevD('Plan name','Lounge Plus'), nevD('Renewed on','14 Dec 2026'), nevD('Next renewal','14 Dec 2027')] },
+  { id:'nev_cardact', source:'Cards', name:'Card Activated', what:'A customer activates their card.', category:'', wizardEvent:'Card Activated', status:'ACTIVE',
+    recipient:'The customer whose card it is.', uses:[],
+    details:[nevD('Card Type','Physical',1), nevD('Card last four','3726',0,1), nevD('Activated on','14 Dec 2026',0,1)] },
+  { id:'nev_cardiss', source:'Cards', name:'Card Issued', what:'A new or replacement card is issued.', category:'', wizardEvent:'Card Issued', status:'ACTIVE',
+    recipient:'The customer whose card it is.', uses:[],
+    details:[nevD('Card Type','Virtual',1), nevD('Reason','New card',1), nevD('Card last four','3726',0,1)] },
+];
+// One sample payload per event, shown read only. Set when Hyperface connects
+// the event; the transaction and EMI ones are quibbler's test fixtures with
+// customer data left out, the rest are illustrative.
+const NEV_SAMPLES = {
+  nev_txn:{baseEvent:{accountId:'acc_ca_HYP1UADIxfEIp3IKHFI',programId:'ccp_HYPuVCrl85BJPj4ZaXb',transactionId:'dc81a321-eeac-496b-b0c1-05b43ca12611',amount:19.57,billingAmount:19.57,mcc:'5541',sovereigntyIndicator:'IN',transactionType:'SURCHARGE_REVERSAL',transactionDate:'2026-09-21T00:00:00+05:30',moneyMovementIndicator:'CREDIT',txnStatus:'SETTLED',txnDescription:'SURCHARGE REVERSAL FUEL',emiConversionEligible:false,metadata:{originalTransactionDate:'20260921',cardLastFour:'3726'}},topic:'dm_transaction_bulk',tenant:'INDUSIND'},
+  nev_emi:{baseEvent:{emiId:'098c2192-aee7-4920-948f-9af8e4e6929a',accountId:'acc_ca_HYPKcI1reawWg5mL7Dn',amount:'42251.19',planCode:'50004',status:'PENDING',type:'EMI_PENDING',emiType:'TRANSACTION',lastUpdatedAt:'2026-09-09T16:55:38+05:30',metadata:{source:'PWA_JOURNEYS'}},topic:'emi_event',tenant:'INDUSIND'},
+  nev_jrn:{id:'je_example_01',eventTimestamp:'2026-12-14T10:05:00+05:30',accountId:'acc_example_01',journeyId:'jrn_example_01',batchId:'bat_example_01',eventAction:{page:'EMI_OFFER',button:'CONVERT_NOW'},eventAttributes:{amount:42251.19,short_url:'https://hf.link/abc'}},
+  nev_out:{eventId:'oo_example_01',eventTimestamp:'2026-12-14T09:30:00+05:30',entityType:'ACCOUNT',entityId:'acc_example_02',benefitId:'ben_example_01',benefitName:'Welcome Benefit',offerType:'MILESTONE',outcomeValue:500,outcomeStatus:'POSTED',outcomePayload:{outcomeType:'REWARD_POINTS'}},
+  nev_app:{eventId:'evt_app_7f3k2',eventType:'application.submitted',occurredAt:'2026-12-14T11:20:05+05:30',applicationId:'app_000123',product:'CREDIT_CARD',channel:'WEB',stage:'KYC_PENDING',applicant:{firstName:'••••',mobile:'••••',email:'••••'}},
+  nev_card:{eventId:'evt_card_01',occurredAt:'2026-12-14T12:00:00+05:30',accountId:'acc_example_03',card:{lastFour:'3726',status:'BLOCKED',reason:'LOST'}},
+  nev_pts_cr:{eventId:'rw_cr_01',accountId:'acc_example_05',points:1200,reason:'SPEND_REWARD',closingBalance:8450,createdAt:'2026-12-14T10:00:00+05:30'},
+  nev_pts_rd_gyftr:{eventId:'rw_rd_02',accountId:'acc_example_05',partner:'GYFTR',points:2000,voucher:{brand:'Amazon',value:500,code:'••••'},cardLastFour:'3726',referenceNumber:'GY-55102',closingBalance:6450,createdAt:'2026-12-14T11:05:00+05:30'},
+  nev_pts_rd_others:{eventId:'rw_rd_01',accountId:'acc_example_05',partner:'TWID',points:2000,merchant:'Swiggy',cardLastFour:'3726',referenceNumber:'RD-88213',closingBalance:6450,createdAt:'2026-12-14T11:00:00+05:30'},
+  nev_pts_tr:{eventId:'rw_tr_01',accountId:'acc_example_05',points:5000,partner:'AIR_INDIA',partnerPoints:2500,referenceNumber:'TR-10442',createdAt:'2026-12-14T12:00:00+05:30'},
+  nev_rwacct:{eventId:'rw_st_01',rewardsAccountId:'rwa_example_01',accountId:'acc_example_05',oldStatus:'ACTIVE',newStatus:'FROZEN',balance:8450,updatedAt:'2026-12-14T12:30:00+05:30'},
+  nev_prog:{trackerId:'trk_example_03',entityId:'acc_example_06',issuerId:'bank_example',userEntity:{type:'ACCOUNT'}},
+  nev_plan:{subscriptionRenewalTrackerId:'srt_example_01'},
+  nev_cardact:{eventId:'cd_act_01',accountId:'acc_example_07',cardLastFour:'3726',cardType:'PHYSICAL',activatedAt:'2026-12-14T09:00:00+05:30'},
+  nev_cardiss:{eventId:'cd_iss_01',accountId:'acc_example_07',cardLastFour:'3726',cardType:'VIRTUAL',reason:'NEW_CARD',issuedAt:'2026-12-14T08:00:00+05:30'},
+};
+// Who gets the message and how each event is identified. Prefilled when
+// Hyperface connects the event; the person setting it up can change it. who: how the person is found; time / id: the fields that
+// give the event's time and make it unique; related: optional field that
+// lets a later event cancel a pending message.
+const NEV_CONN = {
+  nev_txn:{ who:'customer', by:'Account ID', field:'baseEvent.accountId', time:'baseEvent.transactionDate', id:'baseEvent.transactionId', related:'baseEvent.rootReferenceId' },
+  nev_emi:{ who:'customer', by:'Account ID', field:'baseEvent.accountId', time:'baseEvent.lastUpdatedAt', id:'baseEvent.emiId' },
+  nev_jrn:{ who:'customer', by:'Account ID', field:'accountId', time:'eventTimestamp', id:'id' },
+  nev_jrn_progress:{ who:'customer', by:'Account ID', field:'accountId', time:'eventTimestamp', id:'id', related:'userJourneyId' },
+  nev_jrn_button:{ who:'customer', by:'Account ID', field:'accountId', time:'eventTimestamp', id:'id' },
+  nev_out:{ who:'customer', by:'Account ID', field:'entityId', time:'eventTimestamp', id:'eventId' },
+  nev_app:{ who:'contact', mobile:'applicant.mobile', email:'applicant.email', countBy:'applicationId', time:'occurredAt', id:'eventId', related:'applicationId' },
+  nev_card:{ who:'customer', by:'Account ID', field:'accountId', time:'occurredAt', id:'eventId' },
+  nev_pts_cr:{ who:'customer', by:'Account ID', field:'accountId', time:'createdAt', id:'eventId' },
+  nev_pts_rd_gyftr:{ who:'customer', by:'Account ID', field:'accountId', time:'createdAt', id:'eventId', related:'referenceNumber' },
+  nev_pts_rd_others:{ who:'customer', by:'Account ID', field:'accountId', time:'createdAt', id:'eventId', related:'referenceNumber' },
+  nev_pts_tr:{ who:'customer', by:'Account ID', field:'accountId', time:'createdAt', id:'eventId' },
+  nev_rwacct:{ who:'customer', by:'Account ID', field:'accountId', time:'updatedAt', id:'eventId' },
+  nev_prog:{ who:'customer', by:'Account ID', field:'entityId', time:'', id:'trackerId' },
+  nev_plan:{ who:'lookup', lookup:'Plan subscription lookup', field:'subscriptionRenewalTrackerId', time:'', id:'subscriptionRenewalTrackerId' },
+  nev_cardact:{ who:'customer', by:'Account ID', field:'accountId', time:'activatedAt', id:'eventId' },
+  nev_cardiss:{ who:'customer', by:'Account ID', field:'accountId', time:'issuedAt', id:'eventId' },
+};
+const NEV_MODES = [
+  ['customer','A customer','Found by an id in the event.'],
+  ['contact','Contact details in the event','Sent to the mobile or email the event carries. For people without an account.'],
+  ['lookup','Look up in another system','A connector finds the person, using an id from the event.'],
+];
+const NEV_ID_TYPES = ['Account ID','Customer ID','User ID','External ID'];
+// The mapping: each Hyperface field the nudge engine needs, and the payload
+// field that holds it. The rows depend on how the person is found.
+function nevMapRows(c){
+  // Order: Event ID, then who it's for, then event time, then related-event key.
+  const rows = [{ k:'id', label:'Event ID', hint:'The same event is never sent twice.', req:true }];
+  if(c.who==='customer') rows.push({ k:'field', label:'Customer ID', hint:'Who gets the message. Their profile gives name, phone and email.', req:true, type:true });
+  if(c.who==='contact') rows.push(
+    { k:'mobile', label:'Mobile number', hint:'For SMS and WhatsApp.', req:'one', none:'Not in this event' },
+    { k:'email', label:'Email address', hint:'For email.', req:'one', none:'Not in this event' },
+    { k:'countBy', label:'Recipient key', hint:'Message limits and duplicate checks count per this, since there is no account.', req:true },
+    { k:'consent', label:'Consent', hint:'Checked before sending. The DNC list always applies.', none:'Not in this event' });
+  if(c.who==='lookup') rows.push({ k:'field', label:'Lookup ID', hint:'Sent to the connector to find the person.', req:true });
+  rows.push(
+    { k:'time', label:'Event time', hint:'Used for timing and delays.', none:'When it arrives' },
+    { k:'related', label:'Related-event key', hint:'A later event with the same value can cancel a pending message, like a refund cancelling a purchase follow-up.', none:'None' });
+  return rows;
+}
+const nevReqTag = r=>r===true || r==='one' ? `<span style="color:var(--error-text);margin-left:2px;" title="${r==='one'?'Map a mobile number or an email address':'Required'}">*</span>` : '';
+const nevInfo = t=>`<span class="info-tip" tabindex="0" role="note" aria-label="${nevEsc(t)}">ⓘ<span class="info-tip-box" aria-hidden="true">${nevEsc(t)}</span></span>`;
+const nevExample = (sample, p)=>{ if(!p || !sample) return ''; const val = nevSampleAt(sample, p); return `<div class="f-hint" style="margin:4px 0 0;">Example: <span class="mono">${nevEsc(val===''||val==null?'empty':val)}</span></div>`; };
+const NEV_MODE_TEXT = { customer:'A customer, found by an ID in the event', contact:'Contact details in the event', lookup:'Look up in another system' };
+function nevConnRows(c, sample){
+  return nevRows([['How the person is found', NEV_MODE_TEXT[c.who] + (c.who==='lookup' && c.lookup ? ` (${nevEsc(c.lookup)})` : '')]]) +
+    `<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Field in the payload</th><th style="width:32px;"></th><th>Hyperface field</th></tr></thead><tbody>
+    ${nevMapRows(c).map(r=>`<tr><td>${c[r.k] ? `<span class="mono" style="font-size:12px;">${nevEsc(c[r.k])}</span>${nevExample(sample, c[r.k])}` : `<span class="f-hint" style="margin:0;">${r.none||'Not mapped'}</span>`}</td>
+      <td style="color:var(--gray-400);">→</td><td style="font-weight:600;">${r.type ? nevEsc(c.by) : r.label}${nevInfo(r.hint)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function nevFlatPaths(o, pre, out){
+  out = out||[]; pre = pre||'';
+  Object.entries(o||{}).forEach(([k,v])=>{ const p = pre ? pre+'.'+k : k;
+    if(v && typeof v==='object' && !Array.isArray(v)) nevFlatPaths(v, p, out); else out.push(p); });
+  return out;
+}
+function nevSampleAt(o, p){ return p.split('.').reduce((x,k)=>x==null?undefined:x[k], o); }
+function nevPayloadHtml(id){
+  const o = NEV_SAMPLES[id];
+  if(!o) return '';
+  return `<div class="f-hint" style="margin:0 0 8px;">A sample of what this event carries, exactly as it arrives. Read only.</div>
+    <pre style="margin:0;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gray-25);border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto;white-space:pre;user-select:text;">${nevEsc(JSON.stringify(o, null, 2))}</pre>`;
+}
+// Every event belongs to a category; connected events are listed under it.
+const NEV_CATEGORY_OF = { Rewards:'Reward Events', Offers:'Offer Events', Cards:'Card Events', Onboarding:'Onboarding Events', Transactions:'Transaction Events', EMI:'EMI Events', Journeys:'Journey Events' };
+NUDGE_EVENTS.forEach(e=>{ if(!e.category) e.category = NEV_CATEGORY_OF[e.source] || ''; });
+// Where each detail sits in the event, shown read only. A detail with no
+// path is looked up by Hyperface from an id in the event.
+const NEV_PATHS = {
+  nev_txn:{initiatedBy:'baseEvent.txnSourceIndicator',amount:'baseEvent.billingAmount',transactionType:'baseEvent.transactionType',transactionStatus:'baseEvent.txnStatus',creditOrDebit:'baseEvent.moneyMovementIndicator',mcc:'baseEvent.mcc',transactionDate:'baseEvent.transactionDate',emiEligible:'baseEvent.emiConversionEligible',cardLastFour:'baseEvent.metadata.cardLastFour'},
+  nev_emi:{newStatus:'baseEvent.type',productType:'baseEvent.emiType',source:'baseEvent.metadata.source',amount:'baseEvent.amount',planCode:'baseEvent.planCode'},
+  nev_jrn_progress:{status:'eventAction.status',journey:'journeyId',batch:'batchId',amount:'eventAttributes.amount',shortLink:'eventAttributes.short_url'},
+  nev_jrn:{pageName:'eventAction.page',journey:'journeyId',batch:'batchId',amount:'eventAttributes.amount',shortLink:'eventAttributes.short_url'},
+  nev_jrn_button:{buttonName:'eventAction.button',pageName:'eventAction.page',journey:'journeyId',batch:'batchId',shortLink:'eventAttributes.short_url'},
+  nev_out:{outcomeStatus:'outcomeStatus',offerType:'offerType',offerName:'benefitName',rewardValue:'outcomeValue',rewardType:'outcomePayload.outcomeType'},
+  nev_app:{applicationStage:'stage',product:'product',channel:'channel',firstName:'applicant.firstName',mobileNumber:'applicant.mobile',emailAddress:'applicant.email'},
+  nev_card:{newStatus:'card.status',reason:'card.reason',cardLastFour:'card.lastFour'},
+  nev_pts_cr:{points:'points',reason:'reason',pointsBalance:'closingBalance',creditedOn:'createdAt'},
+  nev_pts_rd_gyftr:{redemptionPartner:'partner',pointsRedeemed:'points',voucherBrand:'voucher.brand',voucherValue:'voucher.value',cardLastFour:'cardLastFour',referenceNumber:'referenceNumber',pointsBalance:'closingBalance'},
+  nev_pts_rd_others:{redemptionPartner:'partner',pointsRedeemed:'points',merchantName:'merchant',cardLastFour:'cardLastFour',referenceNumber:'referenceNumber',pointsBalance:'closingBalance'},
+  nev_pts_tr:{points:'points',partner:'partner',partnerPoints:'partnerPoints',referenceNumber:'referenceNumber'},
+  nev_rwacct:{previousStatus:'oldStatus',newStatus:'newStatus',pointsBalance:'balance'},
+  nev_cardact:{cardLastFour:'cardLastFour',cardType:'cardType',activatedOn:'activatedAt'},
+  nev_cardiss:{cardLastFour:'cardLastFour',cardType:'cardType',reason:'reason'},
+};
+// A detail goes in messages when it has a placeholder.
+const NEV_PH = { pointsRedeemed:'pointsRedeemed', voucherBrand:'merchantName', merchantName:'merchantName', cardLastFour:'cardLast4', referenceNumber:'txnRef', pointsBalance:'pointsAvailable' };
+NUDGE_EVENTS.forEach(e=>e.details.forEach(d=>{ d.ph = d.msg ? ((e.id.startsWith('nev_pts_rd') && NEV_PH[d.key]) || d.key) : ''; d.path = (NEV_PATHS[e.id]||{})[d.key] || ''; }));
+function nevFieldCell(d){
+  return `<div style="font-weight:600;">${nevEsc(d.path ? d.path.split('.').pop() : d.key)}</div>
+    ${!d.path ? '<div class="f-hint" style="margin:2px 0 0;">Looked up by Hyperface</div>' : d.path.includes('.') ? `<div class="f-hint" style="margin:2px 0 0;">from <span class="mono">${nevEsc(d.path)}</span></div>` : ''}`;
+}
+function nevNudges(e){ return e.status==='ACTIVE' ? (typeof NUDGES!=='undefined' ? NUDGES : []).filter(n=>n.triggerType==='event-based' && n.eventCategory===e.category && n.eventType===(e.wizardEvent||e.name)) : []; }
+const nevInUse = (e, d)=>e.uses.includes(d.key) && nevNudges(e).length>0;
+
+// Topic, issuer scope, versions, sample and recipient for each event.
+const NEV_SEED = {
+  nev_txn:{ topic:'dm_transaction_bulk, dm_transaction', h:[['2026-06-02T11:00:00+05:30','Sanket'],['2026-09-14T15:20:00+05:30','Sanket'],['2026-11-20T12:05:00+05:30','Amogh']] },
+  nev_emi:{ topic:'emi_event', h:[['2026-08-01T10:00:00+05:30','Sanket'],['2026-11-02T16:40:00+05:30','Amogh']] },
+  nev_jrn:{ topic:'nbs-journey-events', h:[['2026-05-10T12:00:00+05:30','Sanket']] },
+  nev_jrn_progress:{ topic:'nbs-journey-events', h:[['2026-05-10T12:00:00+05:30','Sanket']] },
+  nev_jrn_button:{ topic:'nbs-journey-events', h:[['2026-05-10T12:00:00+05:30','Sanket']] },
+  nev_out:{ topic:'dm_computed_outcome', h:[['2026-10-28T14:00:00+05:30','Amogh']] },
+  nev_app:{ topic:'onboarding-events' },
+  // The redemption topic name is a placeholder until the rewards service publishes it.
+  nev_pts_rd_gyftr:{ topic:'rewards_points_redeemed', h:[['2026-12-14T17:30:00+05:30','Amogh']] },
+  nev_pts_rd_others:{ topic:'rewards_points_redeemed', h:[['2026-12-14T17:30:00+05:30','Amogh']] },
+  nev_prog:{ topic:'dm_benefit_tracker_posting' }, nev_plan:{ topic:'dm_plan_subscription_renewal' },
+  // Card lifecycle topic name is a placeholder; not published to the nudge engine today.
+  nev_cardact:{ topic:'card_lifecycle_event', h:[['2026-12-14T18:00:00+05:30','Amogh']] },
+  nev_cardiss:{ topic:'card_lifecycle_event', h:[['2026-12-14T18:00:00+05:30','Amogh']] },
+};
+NUDGE_EVENTS.forEach(e=>{
+  const s = NEV_SEED[e.id] || {};
+  e.topic = s.topic || ''; e.issuers = s.issuers || ['IndusInd Bank (IBL)','Yes Bank'];
+  e.history = (s.h||[]).map(([at,by],i)=>({ v:i+1, at:new Date(at).toISOString(), by }));
+  e.version = e.history.length; e.pins = {};
+  if(e.history.length){ e.updatedAt = e.history[e.history.length-1].at; e.updatedBy = e.history[e.history.length-1].by; }
+  else e.updatedAt = e.updatedAt || new Date('2026-12-12T10:00:00+05:30').toISOString();
+  if(e.status==='DRAFT') e.status = 'AVAILABLE';   // known to the system, not set up yet
+  e.sample = NEV_SAMPLES[e.id] || null;
+  e.conn = Object.assign({ who:'customer', by:'Account ID', field:'', time:'', id:'', related:'', mobile:'', email:'', countBy:'', consent:'', lookup:'' }, NEV_CONN[e.id]||{});
+});
+
+/* ---- source events and nudge events ----
+   A source event is what arrives on a topic (e.g. Points redeemed). A nudge
+   event is one configuration of a source: its name, the fields nudges can
+   use, and the recipient. A source can have any number of nudge events,
+   and a nudge picks one nudge event. Sources the system knows but nobody
+   has configured are only offered under + Add Event. */
+const NEV_SOURCE_DEFS = {
+  src_jrn:{ name:'Journey event', what:'A customer moves through a journey: starts or completes it, opens a page, taps a button.',
+    sample:{id:'je_example_01',eventTimestamp:'2026-12-14T10:05:00+05:30',userJourneyId:'uj_example_01',accountId:'acc_example_01',journeyId:'jrn_example_01',batchId:'bat_example_01',eventAction:{status:'IN_PROGRESS',page:'LANDING',button:'START'},eventAttributes:{amount:42251.19,short_url:'https://hf.link/abc'}},
+    details:[['Status','IN_PROGRESS','eventAction.status'],['Page Name','LANDING','eventAction.page'],['Button Name','START','eventAction.button'],['Journey','jrn_example_01','journeyId'],['Batch','bat_example_01','batchId'],['Amount','42251.19','eventAttributes.amount'],['Short link','https://hf.link/abc','eventAttributes.short_url']] },
+  src_pts_rd:{ name:'Points redeemed', what:'The customer redeems reward points, through any partner.',
+    sample:{eventId:'rw_rd_02',accountId:'acc_example_05',partner:'GYFTR',points:2000,merchant:'Amazon',voucher:{brand:'Amazon',value:500,code:'••••'},cardLastFour:'3726',referenceNumber:'GY-55102',closingBalance:6450,createdAt:'2026-12-14T11:05:00+05:30'},
+    details:[['Redemption partner','GYFTR','partner'],['Points redeemed','2,000','points'],['Merchant name','Amazon','merchant'],['Voucher brand','Amazon','voucher.brand'],['Voucher value','500','voucher.value'],
+      ['Card last four','3726','cardLastFour'],['Reference number','GY-55102','referenceNumber'],['Points balance','6,450','closingBalance']] },
+};
+const NEV_SOURCES = [];
+NUDGE_EVENTS.forEach(e=>{
+  const key = e.sourceKey || ('src_'+e.id.replace(/^nev_/,''));
+  let src = NEV_SOURCES.find(x=>x.id===key);
+  if(!src){
+    const def = NEV_SOURCE_DEFS[key];
+    src = { id:key, category:e.category, topic:e.topic, conn:JSON.parse(JSON.stringify(e.conn)),
+      name: def ? def.name : e.name, what: def ? def.what : e.what, sample: def ? def.sample : e.sample,
+      details: def ? def.details.map(([label,example,path])=>({ key:nevKey(label), label, example, path, who:false, msg:false, ph:'', personal:false }))
+        : e.details.map(d=>Object.assign({}, d, { who:false, msg:false, ph:'' })) };
+    NEV_SOURCES.push(src);
+  }
+  e.sourceId = key;
+  if(NEV_SOURCE_DEFS[key]) e.sample = src.sample;
+});
+// Only configured events are nudge events; the rest are sources waiting to be set up.
+for(let i=NUDGE_EVENTS.length-1; i>=0; i--) if(NUDGE_EVENTS[i].status==='AVAILABLE') NUDGE_EVENTS.splice(i,1);
+const nevSourceOf = e=>NEV_SOURCES.find(x=>x.id===e.sourceId) || {};
+
+/* ---- the nudge wizard reads published events ----
+   A published event is listed under its category in the event-based nudge
+   wizard, its condition fields become that event's condition attributes,
+   and its placeholders are offered in the template editor's Add Variable
+   list (templateVariableGroups). Curated attribute lists
+   already in ELIGIBILITY_META are left as they are. */
+// The nudge wizard's condition list for an event comes only from its
+// definition: the fields ticked "Use in conditions", under their names in
+// the condition builder. Value pickers (closed lists, number, yes/no) are
+// carried over from the wizard's own lists where the name matches.
+const NEV_CURATED = {};
+function nevEntity(e){ return triggerEntityFor({ eventCategory:e.category, eventType:e.wizardEvent||e.name }); }
+function nevMetaFor(e){
+  const ent = nevEntity(e);
+  if(!NEV_CURATED[ent]) NEV_CURATED[ent] = Object.assign({}, ELIGIBILITY_META[ent]||{});
+  const cur = NEV_CURATED[ent];
+  return Object.fromEntries(e.details.filter(d=>d.who).map(d=>{
+    if(cur[d.label]) return [d.label, cur[d.label]];
+    const closed = typeof EVENT_ATTR_VALUE_OPTIONS!=='undefined' && EVENT_ATTR_VALUE_OPTIONS[d.label];
+    if(closed) return [d.label, { type:'select', options:closed.map(x=>x[1]) }];
+    const ex = String(d.example||'');
+    return [d.label, /^(yes|no|true|false)$/i.test(ex) ? { type:'bool' } : /^[\d,.]+$/.test(ex) ? { type:'number', placeholder:d.label } : { type:'freeText', placeholder:d.label }];
+  }));
+}
+function nevRegister(e){
+  if(e.status!=='ACTIVE') return;
+  const name = e.wizardEvent || e.name;
+  if(!EVENT_CATEGORIES[e.category]) EVENT_CATEGORIES[e.category] = { fields:[], rowConditions:true, events:[] };
+  if(!EVENT_CATEGORIES[e.category].events.includes(name)) EVENT_CATEGORIES[e.category].events.push(name);
+  ELIGIBILITY_META[nevEntity(e)] = nevMetaFor(e);
+}
+// On load, each category's event list in the nudge wizard is exactly its
+// live definitions, and Journey Events use ordinary condition rows.
+function nevSyncWizard(){
+  const live = NUDGE_EVENTS.filter(e=>e.status==='ACTIVE'), byCat = {};
+  live.forEach(e=>{ (byCat[e.category] = byCat[e.category]||[]).push(e.wizardEvent||e.name); });
+  Object.keys(EVENT_CATEGORIES).forEach(k=>{ if(byCat[k]) EVENT_CATEGORIES[k].events = byCat[k]; });
+  if(EVENT_CATEGORIES['Journey Events']) EVENT_CATEGORIES['Journey Events'].rowConditions = true;
+  live.forEach(nevRegister);
+}
+// Template variables grouped for the template editor: the general ones,
+// then each live event's placeholders under the event's name.
+function templateVariableGroups(){
+  const groups = [{ label:'General', vars:TEMPLATE_VARIABLES }];
+  NUDGE_EVENTS.filter(e=>e.status==='ACTIVE').forEach(e=>{
+    const vars = [...new Set(e.details.filter(d=>d.ph).map(d=>d.ph))];
+    if(vars.length) groups.push({ label:`${e.category} · ${e.wizardEvent||e.name}`, vars });
+  });
+  return groups;
+}
+document.addEventListener('DOMContentLoaded', nevSyncWizard);
+
+/* ---- versions: backward compatible by rule ----
+   Publishing a change makes a new version. A nudge moves to it on its own
+   when nothing it uses has changed; if something it uses was removed or
+   renamed, it stays on the version it was built with until it is edited. */
+function nevBreaks(e, details){
+  return e.uses.filter(k=>{ const was = e.details.find(d=>d.key===k), now = details.find(d=>d.key===k);
+    if(!was) return false;
+    if(!now) return true;
+    if(was.who && (!now.who || now.label!==was.label)) return true;
+    if(was.msg && (!now.msg || now.ph!==was.ph)) return true;
+    return false; });
+}
+const nevLabelOf = (e, k)=>{ const d = e.details.find(x=>x.key===k); return d ? d.label : k; };
+function nevPin(e, n){ return e.pins[n.id] || e.version; }
+
+/* ---- list ---- */
+let nevUi = { search:'', statuses:[], cats:[], issuers:[], allNudges:false };
+function nevList(){
+  const q = nevUi.search.trim().toLowerCase();
+  return NUDGE_EVENTS.filter(e=>e.status!=='AVAILABLE' && (!q || (e.name+' '+e.what).toLowerCase().includes(q))
+    && (!nevUi.statuses.length || nevUi.statuses.includes(NEV_STATUS[e.status].label))
+    && (!nevUi.cats.length || nevUi.cats.includes(e.category)));
+}
+function nevToggleFilter(kind, v){ const s = nevUi[kind], i = s.indexOf(v); if(i<0) s.push(v); else s.splice(i,1); listReset('nev'); renderNevList(); }
+function nevFilter(id, label, options, selected, kind){
+  return multiSelectDropdownHtml(id, label, options, selected, o=>`nevToggleFilter('${kind}','${o}')`, 'renderNevList()', true)
+    .replace(`<label class="f-label">${label}</label>`, '').replace(`Select ${label.toLowerCase()}`, label);
+}
+function renderNevList(){
+  const list = nevList(), pg = listPage('nev', list, renderNevList, 10);
+  const cats = [...new Set(NUDGE_EVENTS.filter(e=>e.status!=='AVAILABLE').map(e=>e.category))].sort();
+  const menu = e=>`<div class="dropdown-wrap" onclick="event.stopPropagation()"><div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
+    <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openNevView('${e.id}')">View</div><div class="dropdown-menu-item" onclick="openNevForm('${e.id}')">Edit</div></div></div>`;
+  document.getElementById('nevRoot').innerHTML = `
+    <div class="page-header"><div><h1 class="page-title">Nudge Event Definition</h1>
+      <p class="page-sub">The events an event-based nudge can be sent on. Set up by the Hyperface product team.</p></div>
+      <button class="btn primary" onclick="openNevForm(null)">+ Add Definition</button></div>
+    <div class="filters" style="align-items:flex-start;">
+      <div style="width:170px;">${nevFilter('nev-status','Status', Object.values(NEV_STATUS).map(s=>s.label), nevUi.statuses, 'statuses')}</div>
+      <div style="width:200px;">${nevFilter('nev-cat','Category', cats, nevUi.cats, 'cats')}</div>
+      <div style="margin-left:auto;">${searchBox('nevSearch', nevUi.search, 'Search events', "nevUi.search=this.value;listReset('nev');renderNevList()")}</div>
+    </div>
+    ${!list.length ? `<div class="card"><div class="placeholder">No nudge event definitions found</div></div>` : `
+    <div class="table-wrap"><table><thead><tr><th>Event</th><th>Source Event</th><th>Category</th><th>Nudges</th><th>Status</th><th>Last Updated</th><th style="width:40px;"></th></tr></thead>
+    <tbody>${pg.rows.map(e=>`<tr style="cursor:pointer;" onclick="openNevView('${e.id}')">
+        <td><div style="color:var(--blue-cta);font-weight:600;">${nevEsc(e.name)}</div><div class="f-hint" style="margin:2px 0 0;">${nevEsc(e.what)}</div></td>
+        <td>${nevEsc(nevSourceOf(e).name)}</td><td>${nevEsc(e.category)}</td><td>${nevNudges(e).length}</td>
+        <td><span class="badge ${NEV_STATUS[e.status].badge}">${NEV_STATUS[e.status].label}</span>${e.version?`<div class="f-hint">Version ${e.version}</div>`:''}</td>
+        <td>${cevFmtDate(e.updatedAt)}</td><td onclick="event.stopPropagation()">${menu(e)}</td></tr>`).join('')}</tbody></table></div>
+    ${list.length > 10 ? pg.foot : ''}`}`;
+}
+
+/* ---- shared read-backs ---- */
+const nevRows = rows=>rows.map(([k,val])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${val||'—'}</div></div>`).join('');
+const nevChip = d=>`<span class="badge" style="background:#F3F7FF;color:var(--blue-cta);font-family:ui-monospace,monospace;">{{${nevEsc(d.ph||d.key)}}}</span>`;
+function nevPayloadBlock(sample){
+  return `<pre style="margin:0;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gray-25);border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto;white-space:pre;">${nevEsc(JSON.stringify(sample, null, 2))}</pre>`;
+}
+function nevDetailsReadTable(details){
+  const used = details.filter(d=>d.who||d.msg);
+  if(!used.length) return '<div class="placeholder">No details chosen yet.</div>';
+  return `<div class="table-wrap"><table><thead><tr><th>Field</th><th>Example</th><th>Name in the condition builder</th><th>Placeholder in messages</th></tr></thead>
+    <tbody>${used.map(d=>`<tr><td>${nevFieldCell(d)}${d.personal?'<div><span class="badge gray" style="margin-top:4px;">Personal data</span></div>':''}</td><td>${d.personal?'<span class="f-hint">Hidden</span>':nevEsc(d.example)}</td>
+      <td>${d.who ? nevEsc(d.label) : '<span class="f-hint">Not used</span>'}</td><td>${d.msg ? nevChip(d) : '<span class="f-hint">Not used</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---- view page ---- */
+let nevViewId = null;
+function openNevView(id){ nevViewId = id; nevUi.allNudges = false; navSection = null; switchPage('nev-view'); renderNevView(); }
+function renderNevView(){
+  const e = NUDGE_EVENTS.find(x=>x.id===nevViewId), ns = nevNudges(e), last = e.history[e.history.length-1];
+  document.getElementById('nevViewRoot').innerHTML = `
+    <div class="page-header" style="margin-bottom:8px;"><div style="font-size:12px;color:var(--gray-500);"><button class="cg-back" onclick="switchPage('nev-list')">Nudge Event Definition</button> / <b style="color:var(--neutral-800);">${nevEsc(e.name)}</b></div></div>
+    <div class="view-header-row">
+      <div><span class="badge purple">${nevEsc(e.category)}</span><h1 class="page-title" style="margin-top:8px;">${nevEsc(e.name)}</h1><p class="page-sub">${nevEsc(e.what)}</p></div>
+      <button class="btn secondary" onclick="openNevForm('${e.id}')">Edit</button></div>
+    <div class="view-status-row"><span class="badge ${NEV_STATUS[e.status].badge}">${NEV_STATUS[e.status].label}</span>
+      <span style="font-size:12px;color:var(--gray-500);">${last ? `Version ${e.version}, published ${cevFmtDate(last.at)} by ${nevEsc(last.by)}` : `Last updated ${cevFmtDate(e.updatedAt)}`}</span>
+      ${e.draft ? '<span style="font-size:12px;color:var(--gray-500);">· Unpublished changes saved</span>' : ''}</div>
+    <div style="max-width:980px;">
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Event</div></div>
+        ${nevRows([['Category', nevEsc(e.category)], ['Source Event', nevEsc(nevSourceOf(e).name)], ['Topic', e.topic ? `<span class="mono">${nevEsc(e.topic)}</span>` : 'Not set']])}</div>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Details</div></div>${nevDetailsReadTable(e.details)}</div>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Mapping</div></div>${nevConnRows(e.conn, e.sample)}</div>
+      ${e.sample ? `<div class="rev-section"><details><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span class="rev-section-title">Event Payload</span><span class="rev-edit-link">Show</span></summary><div style="margin-top:12px;">${nevPayloadBlock(e.sample)}</div></details></div>` : ''}
+      ${ns.length ? `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Nudges using this event</div></div>
+        <div class="f-hint" style="margin:-4px 0 10px;">A nudge stays on an older version only when a newer one removed or renamed something it uses.</div>
+        <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Version</th><th>Status</th></tr></thead><tbody>
+        ${ns.slice(0, nevUi.allNudges ? ns.length : 8).map(n=>{ const pin = nevPin(e,n);
+          return `<tr><td><a href="#" style="color:var(--blue-cta);" onclick="event.preventDefault();openNudgeView('${n.id}')">${nevEsc(n.name)}</a></td>
+            <td>${pin}${pin<e.version?' <span class="f-hint">(edit the nudge to move it to the latest)</span>':''}</td>
+            <td>${nevEsc((n.status||'').replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td></tr>`; }).join('')}
+        </tbody></table></div>
+        ${ns.length>8 ? `<div class="rev-edit-link" style="margin-top:8px;" onclick="nevUi.allNudges=!nevUi.allNudges;renderNevView()">${nevUi.allNudges?'Show fewer':`Show all ${ns.length}`}</div>` : ''}</div>` : ''}
+    </div>`;
+}
+
+/* ---- add / edit: Event → Details → Recipient → Review ---- */
+const NEV_STEPS = [{id:'EVENT',label:'Event'},{id:'DETAILS',label:'Details'},{id:'RECIPIENT',label:'Mapping'},{id:'REVIEW',label:'Review'}];
+const NEV_BLANK_CONN = { who:'customer', by:'Account ID', field:'', time:'', id:'', related:'', mobile:'', email:'', countBy:'', consent:'', lookup:'' };
+let nevForm = null;
+function openNevForm(id){
+  const e = id ? NUDGE_EVENTS.find(x=>x.id===id) : null;
+  const src = e ? (e.draft || e) : null;
+  const v = src ? { name:src.name, what:src.what, category:src.category, issuers:src.issuers, topic:src.topic||'', sample:src.sample||null, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn||{}) }
+    : { name:'', what:'', category:'', issuers:[], topic:'', sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) };
+  nevForm = { id, src:e ? e.sourceId : '', cat:e ? e.category : '', step:0, tried:{}, v:JSON.parse(JSON.stringify(v)) };
+  navSection = null; switchPage('nev-form'); nevRender();
+}
+function nevPickEvent(id){
+  const src = NEV_SOURCES.find(x=>x.id===id);
+  nevForm.src = id; nevForm.tried.EVENT = false;
+  if(!src){ nevForm.v = Object.assign(nevForm.v, { topic:'', sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) }); nevRender(); return; }
+  const taken = NUDGE_EVENTS.some(x=>x.name===src.name);
+  const typed = nevForm.v || {};
+  nevForm.v = JSON.parse(JSON.stringify({ name:(typed.name||'').trim() ? typed.name : (taken?'':src.name), what:(typed.what||'').trim() ? typed.what : src.what, category:src.category, issuers:nevForm.v.issuers, topic:src.topic, sample:src.sample, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn) }));
+  nevRender();
+}
+function nevExit(){ const id = nevForm && nevForm.id; nevForm = null; if(id) openNevView(id); else switchPage('nev-list'); }
+function nevStepErrors(step){
+  const v = nevForm.v, c = v.conn, e = {};
+  if(step==='EVENT'){
+    if(!nevForm.cat) e.category = 'Choose a category';
+    else if(!nevForm.src) e.event = 'Choose an event';
+    if(!v.name.trim()) e.name = 'Enter an event name';
+    else if(NUDGE_EVENTS.some(x=>x.id!==nevForm.id && x.name.trim().toLowerCase()===v.name.trim().toLowerCase())) e.name = 'Another definition already has this name';
+  }
+  if(step==='DETAILS'){
+    if(!v.details.some(d=>d.who||d.msg)) e.details = 'Use at least one field in conditions or messages';
+    else if(v.details.some(d=>d.who && !d.label.trim())) e.details = 'Give every field used in conditions a name';
+    else if(v.details.some(d=>d.ph && !/^[A-Za-z][A-Za-z0-9_]*$/.test(d.ph))) e.details = 'Placeholders can use letters, numbers and _ only';
+    else if(v.details.some((d,i)=>nevPhTaken(i))) e.details = 'Some placeholders already exist. Try different ones.';
+  }
+  if(step==='RECIPIENT'){
+    if(c.who==='customer' && !c.field) e.field = 'Choose the field that identifies the customer';
+    if(c.who==='contact'){ if(!c.mobile && !c.email) e.mobile = 'Choose a mobile number or an email address'; if(!c.countBy) e.countBy = 'Choose what to count messages per'; }
+    if(c.who==='lookup'){ if(!c.field) e.field = 'Choose the id the lookup takes'; if(!(c.lookup||'').trim()) e.lookup = 'Enter the connector'; }
+    if(!c.id) e.id = 'Choose the event ID';
+  }
+  return e;
+}
+function nevGoStep(i){
+  for(let s=nevForm.step; s<i; s++){ const id = NEV_STEPS[s].id; if(Object.keys(nevStepErrors(id)).length){ nevForm.tried[id] = true; nevForm.step = s; nevRender(); return; } }
+  nevForm.step = i; nevRender();
+}
+// A placeholder must be new: not a general template variable, not used by
+// another nudge event, and not used twice on this one. Placeholders this
+// event already had when it was saved are its own, so editing doesn't flag them.
+function nevPhTaken(i){
+  const v = nevForm.v, ph = (v.details[i].ph||'').trim(); if(!ph) return false;
+  const lc = ph.toLowerCase(), own = nevForm.id ? NUDGE_EVENTS.find(x=>x.id===nevForm.id) : null;
+  if(own && own.details.some(d=>d.key===v.details[i].key && (d.ph||'').toLowerCase()===lc)) return false;
+  if(v.details.some((d,j)=>j!==i && (d.ph||'').trim().toLowerCase()===lc)) return true;
+  if(TEMPLATE_VARIABLES.some(x=>x.toLowerCase()===lc)) return true;
+  return NUDGE_EVENTS.some(x=>x.id!==nevForm.id && x.details.some(d=>(d.ph||'').toLowerCase()===lc));
+}
+const NEV_PH_TAKEN = 'This placeholder already exists. Try a different one.';
+function nevPh(i, val){
+  const d = nevForm.v.details[i]; d.ph = val.trim(); d.msg = !!d.ph;
+  nevForm.v.details.forEach((x,j)=>{ const el = document.getElementById('nev-ph-err-'+j); if(el) el.textContent = nevPhTaken(j) ? NEV_PH_TAKEN : ''; });
+}
+function nevToggle(i, k, on){ const d = nevForm.v.details[i]; d[k] = on; if(k==='personal' && on) d.who = false; nevRender(); }
+function nevRender(){
+  const f = nevForm, cur = NEV_STEPS[f.step], v = f.v, c = v.conn;
+  const ev = f.id ? NUDGE_EVENTS.find(x=>x.id===f.id) : null;
+  document.getElementById('nevRail').innerHTML = `
+    <div class="wiz-rail-back" onclick="nevExit()">${ic('external')} Back to Nudge Event Definition</div>
+    <div class="wiz-rail-title">${f.id ? 'Edit Definition' : 'New Definition'}</div><div class="wiz-rail-sub">${ev ? nevEsc(ev.name)+(ev.version?` · version ${ev.version}`:'') : 'Event-based nudges'}</div>
+    ${NEV_STEPS.map((s,i)=>{ const st = i<f.step?'done':i===f.step?'current':'upcoming';
+      return `<div class="wiz-step" onclick="nevGoStep(${i})"><div class="wiz-step-dotcol"><div class="wiz-step-dot ${st}">${st==='done'?'✓':i+1}</div>${i<NEV_STEPS.length-1?`<div class="wiz-step-line ${st==='done'?'done':''}"></div>`:''}</div>
+        <div class="wiz-step-body"><div class="wiz-step-label ${st}">${s.label}</div></div></div>`; }).join('')}`;
+  const err = f.tried[cur.id] ? nevStepErrors(cur.id) : {};
+  const E = m=>m ? `<div class="f-hint" style="color:var(--error-text);">${m}</div>` : '';
+  const last = cur.id==='REVIEW';
+  const footer = `<div class="wiz-footer"><button class="btn secondary" onclick="${f.step===0?'nevExit()':'nevForm.step--;nevRender()'}">${f.step===0?'Cancel':'Back'}</button>
+    ${last ? `<div style="display:flex;gap:10px;"><button class="btn secondary" onclick="nevSave('DRAFT')">Save as Draft</button><button class="btn primary" onclick="nevSave('ACTIVE')">Publish${ev&&ev.version?` Version ${ev.version+1}`:''}</button></div>`
+      : `<button class="btn primary" onclick="nevGoStep(${f.step+1})">Continue</button>`}</div>`;
+  let html = '';
+  if(cur.id==='EVENT'){
+    const cats = [...new Set(NEV_SOURCES.map(x=>x.category))].sort();
+    const inCat = NEV_SOURCES.filter(x=>x.category===f.cat).sort((a,b)=>a.name.localeCompare(b.name));
+    const picked = f.src ? NEV_SOURCES.find(x=>x.id===f.src) : null;
+    html = `<h1 class="wiz-heading">Which event is this?</h1><p class="wiz-sub">${ev ? 'The category and source event cannot be changed.' : 'Choose a category, then the source event. A source event can be set up more than once, e.g. once per redemption partner.'}</p>
+      <div class="f-group"><label class="f-label">Event Name</label><input class="f-input" value="${nevEsc(v.name)}" oninput="nevForm.v.name=this.value"><div class="f-hint">As it appears in the nudge wizard. Must be unique.</div>${E(err.name)}</div>
+      <div class="f-group"><label class="f-label">Description</label><input class="f-input" value="${nevEsc(v.what)}" oninput="nevForm.v.what=this.value"></div>
+      ${ev ? nevRows([['Category', nevEsc(ev.category)], ['Source Event', nevEsc(nevSourceOf(ev).name)]]) + '<div style="height:16px;"></div>' : `
+      <div class="f-row2">
+        <div class="f-group"><label class="f-label">Category</label><select class="f-input" onchange="nevForm.cat=this.value;nevForm.tried.EVENT=false;nevPickEvent('')"><option value="">Select category</option>
+          ${cats.map(x=>`<option value="${nevEsc(x)}" ${f.cat===x?'selected':''}>${nevEsc(x)}</option>`).join('')}</select>${E(err.category)}</div>
+        <div class="f-group"><label class="f-label">Source Event</label><select class="f-input" ${f.cat?'':'disabled'} onchange="nevPickEvent(this.value)"><option value="">${f.cat?'Select source event':'Choose a category first'}</option>
+          ${inCat.map(x=>`<option value="${x.id}" ${f.src===x.id?'selected':''}>${nevEsc(x.name)}</option>`).join('')}</select>
+          ${picked?`<div class="f-hint">${nevEsc(picked.what)}</div>`:''}${E(err.event)}</div>
+      </div>`}
+      ${f.src ? `
+      <div class="f-group"><label class="f-label">Topic</label><div style="font-size:13px;">${v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : '<span class="f-hint" style="margin:0;">Not published yet. The sending service has to start publishing this event before nudges can use it.</span>'}</div></div>
+      <div class="f-group"><label class="f-label">Payload</label><div class="f-hint" style="margin:0 0 8px;">A sample of what this event carries, exactly as it arrives. Read only.</div>${v.sample ? nevPayloadBlock(v.sample) : '<div class="placeholder">No sample yet.</div>'}</div>` : ''}`;
+  }
+  if(cur.id==='DETAILS'){
+    const n = ev ? nevNudges(ev).length : 0;
+    html = `<h1 class="wiz-heading">Which fields can nudges use?</h1>
+      <p class="wiz-sub">The fields this event carries. <b>Use in conditions</b>: a nudge can send only when the field matches, e.g. <i>Amount is over 5,000</i>. <b>Placeholder in messages</b>: typed into a template, e.g. <i>"You spent {{amount}}"</i>; leave it empty to keep the field out of messages.</p>
+      ${n ? `<div class="revision-banner"><div>${n} nudge${n>1?'s':''} use this event. Removing or renaming a field they use is fine: they stay on version ${ev.version} until they are edited.</div></div>` : ''}
+      <div class="table-wrap"><table><thead><tr><th>Field</th><th>Example</th><th style="text-align:center;">Use in conditions</th><th>Name in the condition builder</th><th>Placeholder in messages</th><th style="text-align:center;">Personal data</th></tr></thead>
+      <tbody>${v.details.map((d,i)=>`<tr><td>${nevFieldCell(d)}</td><td>${d.personal?'<span class="f-hint">Hidden</span>':nevEsc(d.example)}</td>
+          <td style="text-align:center;"><input type="checkbox" aria-label="Use ${nevEsc(d.label)} in conditions" ${d.who?'checked':''} ${d.personal?'disabled title="Personal data cannot be used in conditions"':''} onchange="nevToggle(${i},'who',this.checked)"></td>
+          <td><input class="f-input" style="min-width:140px;" ${d.who?'':'disabled'} value="${d.who?nevEsc(d.label):''}" oninput="nevForm.v.details[${i}].label=this.value"></td>
+          <td><div style="display:flex;align-items:center;gap:3px;"><span class="mono f-hint" style="margin:0;">{{</span><input class="f-input mono" style="min-width:120px;" value="${nevEsc(d.ph)}" placeholder="Not used" oninput="nevPh(${i},this.value)"><span class="mono f-hint" style="margin:0;">}}</span></div><div class="f-hint" id="nev-ph-err-${i}" style="color:var(--error-text);">${nevPhTaken(i) ? NEV_PH_TAKEN : ''}</div></td>
+          <td style="text-align:center;"><input type="checkbox" aria-label="${nevEsc(d.label)} is personal data" ${d.personal?'checked':''} onchange="nevToggle(${i},'personal',this.checked)"></td></tr>`).join('')}</tbody></table></div>${E(err.details)}`;
+  }
+  if(cur.id==='RECIPIENT'){
+    const sample = v.sample || {}, paths = nevFlatPaths(sample);
+    const opt = (cur, none)=>`<option value="">${none||'Select field'}</option>`+paths.map(p=>`<option value="${nevEsc(p)}" ${cur===p?'selected':''}>${nevEsc(p)}</option>`).join('');
+    const ex = p=>{ if(!p) return '<span class="f-hint" style="margin:0;">—</span>'; const val = nevSampleAt(sample,p); return `<span class="mono" style="font-size:12px;">${nevEsc(val===''||val==null?'empty':val)}</span>`; };
+    const card = ([k,t,d])=>{ const on = c.who===k; return `<div role="radio" aria-checked="${on}" style="border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:12px 14px;cursor:pointer;" onclick="nevForm.v.conn.who='${k}';nevRender()">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${t}</div><div class="f-hint" style="margin-top:4px;">${d}</div></div>`; };
+    html = `<h1 class="wiz-heading">Map the event to Hyperface fields</h1>
+      <p class="wiz-sub">Pick which field in this event's payload holds each thing the nudge engine needs.</p>
+      <h2 style="font-size:15px;font-weight:700;margin:4px 0 10px;">How is the person found?</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;">${NEV_MODES.map(card).join('')}</div>
+      <div class="table-wrap"><table><thead><tr><th>Field in the payload</th><th style="width:32px;"></th><th style="width:40%;">Hyperface field</th></tr></thead><tbody>
+      ${nevMapRows(c).map(r=>`<tr>
+        <td><select class="f-input mono" aria-label="Payload field for ${r.label}" onchange="nevForm.v.conn.${r.k}=this.value;nevRender()">${opt(c[r.k], r.none)}</select>${nevExample(sample, c[r.k])}${E(err[r.k])}</td>
+        <td style="color:var(--gray-400);font-size:16px;">→</td>
+        <td>${r.type ? `<div style="display:flex;align-items:center;"><select class="f-input" style="width:auto;font-weight:600;" aria-label="ID type" onchange="nevForm.v.conn.by=this.value;nevRender()">${NEV_ID_TYPES.map(x=>`<option ${c.by===x?'selected':''}>${x}</option>`).join('')}</select>${nevReqTag(r.req)}${nevInfo(r.hint)}</div>`
+            : `<div style="font-weight:600;">${r.label}${nevReqTag(r.req)}${nevInfo(r.hint)}</div>`}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="f-hint" style="margin-top:8px;"><span style="color:var(--error-text);">*</span> Required</div>
+      ${c.who==='lookup' ? `<div class="f-group" style="margin-top:18px;"><label class="f-label">Connector</label><input class="f-input" value="${nevEsc(c.lookup)}" placeholder="Connector name" oninput="nevForm.v.conn.lookup=this.value"><div class="f-hint">Where to look, and how its answer maps to name, phone and email.</div>${E(err.lookup)}</div>` : ''}`;
+  }
+  if(last){
+    const edit = id=>`<div class="rev-edit-link" onclick="nevForm.step=${NEV_STEPS.findIndex(s=>s.id===id)};nevRender()">Edit</div>`;
+    const ns = ev ? nevNudges(ev) : [], breaks = ev && ev.version ? nevBreaks(ev, v.details) : [];
+    const impact = !ev || !ev.version ? 'This is version 1. Once published, issuers can create nudges on it.'
+      : !ns.length ? `This becomes version ${ev.version+1}. No nudges use the event yet.`
+      : breaks.length ? `This becomes version ${ev.version+1}. It removes or renames <b>${breaks.map(k=>nevEsc(nevLabelOf(ev,k))).join(', ')}</b>, which nudges on this event use, so the ${ns.length} nudge${ns.length>1?'s':''} stay on version ${ev.version} and keep working until each is edited.`
+      : `This becomes version ${ev.version+1}. Nothing that the ${ns.length} nudge${ns.length>1?'s':''} on this event use has changed, so they move to it straight away.`;
+    html = `<h1 class="wiz-heading">Review</h1><p class="wiz-sub">Check the event before publishing.</p>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Version</div></div><div class="rev-sentence">${impact}</div></div>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Event</div>${edit('EVENT')}</div>
+        ${nevRows([['Category', nevEsc(v.category)], ['Event Name', nevEsc(v.name)], ['Description', nevEsc(v.what)], ['Topic', v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : 'Not published yet']])}</div>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Details</div>${edit('DETAILS')}</div>${nevDetailsReadTable(v.details)}</div>
+      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Mapping</div>${edit('RECIPIENT')}</div>${nevConnRows(c, v.sample)}</div>`;
+  }
+  document.getElementById('nevMid').innerHTML = `<div class="wiz-mid-inner">${html}${footer}</div>`;
+}
+function nevSave(status){
+  if(status==='ACTIVE' && !nevForm.v.topic){ showToast('This event is not published by its service yet. Save it as a draft for now.','error'); return; }
+  if(status==='ACTIVE'){ const bad = NEV_STEPS.findIndex(s=>s.id!=='REVIEW' && Object.keys(nevStepErrors(s.id)).length);
+    if(bad>=0){ nevForm.tried[NEV_STEPS[bad].id] = true; nevForm.step = bad; nevRender(); return; } }
+  else if(!nevForm.v.name.trim()){ nevForm.tried.EVENT = true; nevForm.step = 0; nevRender(); return; }
+  const v = JSON.parse(JSON.stringify(nevForm.v));
+  let e = nevForm.id ? NUDGE_EVENTS.find(x=>x.id===nevForm.id) : null;
+  if(!e){ e = { id:'nev_'+Date.now().toString(36), sourceId:nevForm.src, status:'DRAFT', version:0, history:[], pins:{}, uses:[], wizardEvent:'', recipient:'' }; NUDGE_EVENTS.unshift(e); }
+  e.updatedAt = new Date().toISOString(); e.updatedBy = 'You';
+  if(status==='DRAFT'){
+    if(e.status==='ACTIVE') e.draft = v; else { Object.assign(e, v); e.status = 'DRAFT'; }
+    nevForm = null; showToast('Draft saved'); openNevView(e.id); return;
+  }
+  // Publish: nudges whose fields changed keep the version they are on.
+  const breaks = e.version ? nevBreaks(e, v.details) : [];
+  if(breaks.length) nevNudges(e).forEach(n=>{ if(!e.pins[n.id]) e.pins[n.id] = e.version; });
+  Object.assign(e, v); delete e.draft;
+  e.status = 'ACTIVE'; e.version = (e.version||0) + 1; e.history.push({ v:e.version, at:e.updatedAt, by:'You' });
+  e.wizardEvent = e.wizardEvent || e.name;
+  nevRegister(e);
+  nevForm = null; showToast(`Published version ${e.version}`); openNevView(e.id);
+}
+
+/* =========================================================================
    ISSUERS → COMMUNICATION POLICY — Communication-Policy-PRD.md.
 
    One policy per issuer. Template categories down the side, message limits
@@ -12526,7 +13531,7 @@ function renderCommsConfigDrawer(){
       ${(isEmail && isManual) || !isEmail ? `
         <div class="f-group"><label class="f-label">Add Variable</label>
           <select class="f-input" onchange="document.getElementById('commsBodyInput').value += '\${'+this.value+'}'">
-            <option value="">Select variable</option>${TEMPLATE_VARIABLES.map(v=>`<option>${v}</option>`).join('')}
+            <option value="">Select variable</option>${templateVariableGroups().map(g=>`<optgroup label="${escIncentiveText(g.label)}">${g.vars.map(v=>`<option>${v}</option>`).join('')}</optgroup>`).join('')}
           </select>
         </div>` : ''}
       ${d.channelType==='WHATSAPP' ? `
