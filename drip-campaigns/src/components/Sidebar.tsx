@@ -31,7 +31,7 @@ const NAV: NavEntry[] = [
   { type: 'submenu', icon: 'wrench', label: 'Program Tools', children: [{ label: 'Authorization Rule' }, { label: 'Program Simulator' }, { label: 'Transaction Enrichment' }] },
   { type: 'item', icon: 'compass', label: 'OnboardIQ Journeys' },
   { type: 'heading', label: 'Portfolio-growth' },
-  { type: 'submenu', icon: 'gift', label: 'Offers', children: [{ label: 'Manage Offers' }, { label: 'Offer plans' }, { label: 'Voucher Inventory' }, { label: 'Spend Analytics' }] },
+  { type: 'submenu', icon: 'gift', label: 'Offers', children: [{ label: 'Manage Offers' }, { label: 'Offer plans' }, { label: 'Voucher Inventory' }, { label: 'Spend Analytics' }, { label: 'Offer Trigger Events', page: 'cev-list' }, { label: 'Transaction Variables', page: 'cvar-list' }, { label: 'Aggregate Definitions' }, { label: 'Lists' }] },
   { type: 'submenu', icon: 'workflow', label: 'Journeys', children: [{ label: 'Batch Creation', page: 'jb-list' }, { label: 'A/B Experimentation', page: 'ab-list' }] },
   {
     type: 'submenu',
@@ -40,9 +40,10 @@ const NAV: NavEntry[] = [
     open: true,
     children: [
       { label: 'Nudges', page: 'nudges-list' },
+      { label: 'Drip Campaigns', tag: 'NEW', ext: true },
       { label: 'Comms. Templates', page: 'comms-list' },
       { label: 'DNC', page: 'dnc' },
-      { label: 'Drip Campaigns', tag: 'NEW', ext: true },
+      { label: 'Nudge Event Definition', page: 'nev-list', tag: 'NEW' },
     ],
   },
   { type: 'heading', label: 'EMI Management' },
@@ -62,9 +63,6 @@ const NAV: NavEntry[] = [
   { type: 'item', icon: 'tag', label: 'Smart Tag' },
   { type: 'item', icon: 'database', label: 'Query Templates' },
   { type: 'item', icon: 'landmark', label: 'Funding Account' },
-  { type: 'item', icon: 'sigma', label: 'Aggregate Definitions' },
-  { type: 'item', icon: 'list', label: 'Lists' },
-  { type: 'item', icon: 'calc', label: 'Custom Variables' },
 ];
 
 function goTo(page?: string, emi?: boolean) {
