@@ -35,6 +35,7 @@ export function DripView({
   onEditNewVersion: (c: DripCampaign) => void;
   onOpenVersion: (id: string) => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [killConfirmOpen, setKillConfirmOpen] = useState(false);
   const hasRun = ANALYTICS_STATUSES.includes(campaign.status);
   const [tab, setTab] = useState<ViewTab>('basic');
@@ -59,40 +60,53 @@ export function DripView({
   ) : null;
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 32 }}>
       {/* Plain top-to-bottom stack, not .page-header's flex row (that
           class is built for a simple 2-item title+button header, like
           DripList's own — stuffing this view's 6 unrelated pieces into
           it is what caused the scattered, half-right-aligned layout). */}
+      {/* ironbank-face view header: breadcrumb, then the name with the
+          status pill and a ⋯ action menu on the right. */}
       <div className="dv-header">
-        <div className="add-link" onClick={onBack}>
-          ← Back to Drip Campaigns
+        <div className="crumb">
+          Communication Hub / <button type="button" className="crumb-link" onClick={onBack}>Drip Campaigns</button> / <b>{c.name}</b>
         </div>
-        <div className="dv-header-title-row">
-          <h1 className="page-title">{c.name}</h1>
-          <span className={`badge ${sm.badge}`}>{sm.label}</span>
+        <div className="dv-header-row">
+          <div style={{ minWidth: 0 }}>
+            <h1 className="page-title">{c.name}</h1>
+            {c.description && <p className="dv-desc">{c.description}</p>}
+          </div>
+          <div className="dv-header-title-row">
+            <span className={`badge ${sm.badge}`}>{sm.label}</span>
+            {['ACTIVE', 'SCHEDULED'].includes(c.status) && (
+              <div className="dv-actions">
+                <button type="button" className="dv-actions-btn" aria-label="Actions" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+                  ⋯
+                </button>
+                {menuOpen && (
+                  <>
+                    <div className="dl-create-backdrop" onClick={() => setMenuOpen(false)} />
+                    <div className="dv-menu">
+                      <button type="button" onClick={() => { setMenuOpen(false); onEditNewVersion(c); }}>
+                        Edit (new version)
+                      </button>
+                      {/* Ending a campaign early is rare and irreversible: last, in red. */}
+                      <button type="button" className="dv-terminate-link" onClick={() => { setMenuOpen(false); setKillConfirmOpen(true); }}>
+                        Terminate
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
         <p className="page-sub">
           {c.issuer || 'No issuer set'}
           {c.programs?.length ? ' · ' + c.programs.join(', ') : ''} · Goal: {dcGoalLabel(c.goal) ? `${dcGoalLabel(c.goal)} (${c.goal!.eventCategory})` : 'None — independent checkpoints'} · Control Group:{' '}
           {c.controlPct ? c.controlPct + '%' : 'None'} · {c.root ? dcCountSends(c.root) : 0} sends
         </p>
-        {c.description && <p className="page-sub" style={{ marginTop: 4 }}>{c.description}</p>}
         {versionNote}
-        <div className="dv-header-actions">
-          {['ACTIVE', 'SCHEDULED'].includes(c.status) && (
-            <button className="btn secondary" onClick={() => onEditNewVersion(c)}>
-              Edit (new version)
-            </button>
-          )}
-          {/* Ending a campaign early is rare and irreversible, so it is a
-              quiet link rather than a button competing with Edit. */}
-          {['ACTIVE', 'SCHEDULED'].includes(c.status) && (
-            <button className="dv-terminate-link" onClick={() => setKillConfirmOpen(true)}>
-              Terminate
-            </button>
-          )}
-        </div>
       </div>
       <div className="dv-tabs">
         {(['basic', 'campaign', 'analytics'] as const).map((t) => (

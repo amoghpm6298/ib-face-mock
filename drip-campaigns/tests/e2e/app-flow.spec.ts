@@ -50,6 +50,7 @@ test('a live campaign offers only Edit and Terminate — no Pause, no Approve', 
   await page.goto('./');
   await page.locator('table tbody tr', { hasText: 'Active' }).first().click();
   await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Actions' }).click();
   await expect(page.getByRole('button', { name: 'Edit (new version)' })).toBeVisible();
   await expect(page.locator('.dv-terminate-link')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
@@ -61,11 +62,13 @@ test('Terminate requires real confirmation; Cancel leaves it Active, confirming 
   await page.goto('./');
   await page.locator('table tbody tr', { hasText: 'Active' }).first().click();
   await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Actions' }).click();
   await page.locator('.dv-terminate-link').click();
   await expect(page.getByText('every customer currently in the campaign')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.badge:has-text("Active")')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Actions' }).click();
   await page.locator('.dv-terminate-link').click();
   await page.locator('.modal').getByRole('button', { name: 'Terminate' }).click();
   await expect(page.locator('.badge:has-text("Terminated")')).toBeVisible();
