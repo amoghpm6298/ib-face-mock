@@ -1009,6 +1009,294 @@
   .wiz-warn b{font-weight:700;} .wiz-warn code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;}
   .approve-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-100);}
   .approve-avatar{width:26px;height:26px;border-radius:50%;background:var(--indigo);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+  /* ======================================================================
+     ironbank-face alignment. Values taken from the live dashboard pages
+     (nudgesV2, communication-template, offers, customEvents), not CASE
+     defaults. Later rules win, so this block overrides the ones above.
+     ====================================================================== */
+  :root{
+    --blue-cta:#0A66EF; --blue-cta-hover:#0958D0;
+    --hf-text:#344054; --hf-text-dark:#101828; --hf-text-2:#667085;
+    --hf-border:#E4E7EC; --hf-band:#F2F4F7; --hf-card-bg:#F9FAFB;
+    --table-head:#8492A6; --table-cell:#425466;
+    --shadow-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+    --shadow-1:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);
+  }
+  body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;}
+  *{scrollbar-width:none;} ::-webkit-scrollbar{width:0;height:0;}
+
+  /* Side nav */
+  #sidebar{border-right-color:#E5E7EB;}
+  #sidebar .sb-header{padding:0 14px;border-bottom-color:#E5E7EB;}
+  #sidebar .sb-nav{background:#F9FAFB;}
+  .sb-heading{font-size:12px;font-weight:500;letter-spacing:.05em;color:#71717A;padding:16px 8px 4px;}
+  .sb-item{padding:6px 8px;gap:8px;font-size:14px;font-weight:500;color:#262626;border-radius:6px;}
+  .sb-item .sb-icon{color:#667085;}
+  .sb-item:hover{background:#F3F4F6;color:#111827;}
+  .sb-item.active,.sb-item.active:hover{background:#F5F5F5;color:#262626;}
+  .sb-item.active .sb-icon{color:#667085;}
+  .sb-sub{padding-left:26px;}
+  .sb-sub::before{left:20px;width:2px;border-radius:10px;background:#E5E7EB;top:4px;bottom:4px;}
+  .sb-sub-item{padding:8px 10px;font-size:14px;font-weight:500;line-height:1.25;color:#262626;margin-top:2px;}
+  .sb-sub-item:hover{background:#F3F4F6;}
+  .sb-sub-item.active{background:#F5F5F5;color:#262626;font-weight:500;}
+  .sb-sub-group{font-size:12px;font-weight:500;letter-spacing:.05em;color:#71717A;}
+
+  /* Page */
+  .page{padding:32px;max-width:none;}
+  .page-header{margin-bottom:20px;padding:10px 0 0;}
+  .page-title{font-size:24px;line-height:1.25;font-weight:700;color:var(--hf-text-dark);}
+  .page-sub{font-size:14px;color:var(--hf-text-2);margin-top:4px;}
+  .crumb{font-size:14px;color:#9CA3AF;margin-bottom:12px;}
+  .crumb .cg-back{color:#9CA3AF;font-size:14px;}
+  .crumb .cg-back:hover{color:var(--blue-cta);}
+  .crumb b{color:#374151 !important;font-weight:500;}
+
+  /* Tabs: view-page underline tabs */
+  .tabs{gap:20px;border-bottom:1px solid var(--hf-border);margin-bottom:24px;}
+  .tab{padding:12px 0;font-size:14px;font-weight:500;line-height:1.25;color:var(--hf-text);}
+  .tab:hover{color:var(--hf-text-dark);}
+  .tab.active{color:var(--blue-cta);border-bottom-color:var(--blue-cta);}
+  .nlist-tabs{background:none;border-radius:0;padding:0;gap:16px;width:100%;border-bottom:1px solid #E5E7EB;margin-bottom:24px;}
+  .nlist-tab{padding:8px 16px;border-radius:0;font-size:14px;font-weight:600;color:var(--hf-text);border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .nlist-tab.active{background:none;box-shadow:none;color:#0A66F0;font-weight:400;border-bottom-color:#0A66F0;}
+
+  /* Cards: bordered boxes, no shadow */
+  .card{border-color:var(--hf-border);border-radius:16px;box-shadow:none;padding:24px;}
+  .card-title{font-size:16px;font-weight:700;color:var(--hf-text-dark);}
+  .card-sub{font-size:14px;color:var(--hf-text-2);}
+  .kpi-card{border-color:var(--hf-border);border-radius:16px;box-shadow:none;}
+  .kpi-label{font-size:14px;color:var(--hf-text-2);}
+  .kpi-value{font-size:24px;color:var(--hf-text-dark);}
+
+  /* Tables: ListingAccordionTable */
+  table{font-size:14px;}
+  thead th{font-size:11px;font-weight:700;letter-spacing:0;color:var(--table-head);background:var(--hf-band);padding:8px 16px;border-bottom:1px solid #E5E7EB;}
+  thead th:first-child,thead th:last-child{border-radius:0;}
+  tbody td{padding:10px 16px;line-height:20px;color:var(--table-cell);border-bottom:1px solid var(--hf-band);}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:none;}
+  .table-wrap{border-color:var(--hf-border);border-radius:16px;box-shadow:none;}
+  .acc-panel{background:var(--hf-card-bg);}
+  .placeholder{border-color:var(--hf-border);border-radius:16px;color:var(--hf-text-2);font-size:14px;}
+
+  /* Status pills */
+  .badge{padding:4px 8px;border-radius:9999px;font-size:12px;font-weight:500;line-height:16px;}
+  .badge.success{background:#DCFCE7;color:#166534;}
+  .badge.gray{background:#F4F6FA;color:#161F2A;}
+  .badge.error{background:#FEE2E2;color:#991B1B;}
+  .badge.info{background:#F1F4FF;color:#004F94;}
+  .badge.warning{background:#FFFAEB;color:#B54708;}
+  .badge.purple{background:#F3E8FF;color:#6B21A8;}
+  .badge.draft{background:#FFEDD5;color:#9A3412;}
+  .badge.scheduled{background:#FFFAEB;color:#B54708;}
+  .badge.pending{background:#F1F4FF;color:#004F94;}
+  .badge.revision{background:#F8F1FF;color:#452AAF;}
+
+  /* Buttons */
+  .btn{font-size:14px;font-weight:500;line-height:20px;padding:7px 14px;border-radius:8px;box-shadow:none;}
+  .btn.primary{background:var(--blue-cta);border-color:var(--blue-cta);border-radius:10px;}
+  .btn.primary:hover{background:var(--blue-cta-hover);border-color:var(--blue-cta-hover);}
+  .btn.primary:disabled,.btn.primary[disabled]{background:#D4D4D4 !important;border-color:#D4D4D4 !important;opacity:1 !important;}
+  .btn.secondary{border-color:#DCDCDC;color:var(--hf-text);}
+  .btn.secondary:hover{background:var(--hf-card-bg);}
+  .btn.danger{border-color:#FDA29B;color:#D92D20;}
+  .btn.small{padding:6px 10px;font-size:12px;}
+
+  /* Filters and inputs */
+  .filters{gap:8px;margin-bottom:24px;}
+  select,.filters input[type=text],.chk-wrap{font-size:14px;color:#111827;border:1px solid #D1D5DB;border-radius:8px;box-shadow:none;}
+  select{padding:7px 12px;}
+  select:focus{outline:none;border-color:#3B82F6;box-shadow:0 0 0 1px #3B82F6;}
+  .f-group{margin-bottom:20px;}
+  .f-label{font-size:14px;font-weight:600;line-height:1.25;color:var(--hf-text);margin-bottom:8px;}
+  .f-hint{font-size:12px;line-height:18px;color:var(--hf-text-2);}
+  .f-row2{gap:24px;}
+  input[type=text].f-input,input[type=number].f-input,input[type=date].f-input,input[type=search].f-input,input[type=time].f-input,input[type=password].f-input,input:not([type]).f-input,textarea.f-input,select.f-input{
+    font-size:14px;line-height:20px;color:#111827;border:1px solid #D1D5DB;border-radius:8px;padding:7px 12px;box-shadow:none;background-color:#fff;}
+  .f-input:focus{outline:none;border-color:#3B82F6;box-shadow:0 0 0 1px #3B82F6;}
+  .f-input::placeholder,.filters input::placeholder{color:#9CA3AF;}
+  .toggle{width:44px;height:24px;background:#E5E7EB;}
+  .toggle::after{width:20px;height:20px;border:1px solid #D1D5DB;}
+  .toggle.on{background:var(--blue-cta);}
+  .toggle.on::after{left:22px;}
+  .pick-card{border:1px solid #EAECF0;border-radius:8px;padding:16px;}
+  .pick-card.sel{border-color:#0A66F0;background:#F3F7FF;}
+  .pick-card-title{font-size:14px;font-weight:600;color:var(--hf-text);}
+  .pick-card-sub{font-size:12px;color:var(--hf-text-2);}
+
+  /* Pagination: one bordered strip of 40px cells */
+  .pagination{gap:0;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden;width:max-content;}
+  .page-btn{min-width:40px;height:40px;border:0;border-right:1px solid #E5E7EB;border-radius:0;font-size:14px;font-weight:400;color:var(--hf-text);}
+  .page-btn:last-child{border-right:0;}
+  .page-btn:hover{background:var(--hf-card-bg);}
+  .page-btn.active{background:var(--hf-band);color:var(--hf-text-dark);border-color:#E5E7EB;}
+  .page-btn.disabled{opacity:.3;}
+  .page-gap{height:40px;display:flex;align-items:center;padding:0 12px;border-right:1px solid #E5E7EB;}
+
+  /* Menus, toasts, modals, drawer */
+  .dropdown-menu{border-color:#ECECEC;border-radius:8px;box-shadow:var(--shadow-lg);background:#FEFEFF;min-width:160px;padding:0;}
+  .dropdown-menu-item{padding:12px;font-size:14px;font-weight:400;color:var(--hf-text-dark);border-radius:0;}
+  .dropdown-menu-item:hover{background:rgba(44,49,130,.10);}
+  .dropdown-menu-item.danger{color:#D92D20;}
+  .dropdown-menu-item.disabled{opacity:.5;color:var(--hf-text-dark);}
+  #toastStack{top:20px;right:20px;bottom:auto;}
+  .toast{border-left:0;border-radius:8px;box-shadow:var(--shadow-1);padding:16px;font-size:14px;font-weight:400;color:#6B7280;max-width:320px;gap:12px;}
+  .toast > span:first-child{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#DCFCE7;color:#22C55E;font-weight:700;}
+  .toast.error > span:first-child{background:#FEE2E2;color:#EF4444;}
+  #modalOverlay{background:rgba(0,0,0,.31);}
+  .modal-box{border-radius:8px;box-shadow:var(--shadow-1);}
+  .modal-title{font-size:16px;font-weight:600;color:var(--hf-text);}
+  #sideDrawerOverlay{background:rgba(0,0,0,.31);}
+  .sd-head{padding:16px 24px;border-bottom-color:#E5E7EB;}
+  .sd-title{font-size:18px;font-weight:600;color:var(--hf-text);}
+  .sd-body{padding:16px 24px;}
+  .sd-foot{gap:12px;border-top-color:#E5E7EB;}
+
+  /* Wizard (nudgesV2 createLayout + StepperV2) */
+  .wiz-rail{background:#fff;border-right-color:var(--hf-border);padding:20px;}
+  .wiz-rail-title{font-size:16px;font-weight:600;color:var(--hf-text);}
+  .wiz-rail-sub{font-size:12px;color:var(--hf-text-2);}
+  .wiz-step-label{font-size:14px;font-weight:400;color:var(--hf-text-2);}
+  .wiz-step-label.current{font-weight:600;color:var(--hf-text-dark);}
+  .wiz-step-label.upcoming{color:var(--hf-text-2);font-weight:400;}
+  .wiz-step-dot.done{background:#039855;border-color:#039855;}
+  .wiz-step-dot.current{border-color:var(--blue-cta);color:var(--blue-cta);}
+  .wiz-step-dot.upcoming{border-color:var(--hf-border);color:var(--hf-text-2);}
+  .wiz-step-line{width:1px;background:none;border-left:1px dashed var(--hf-border);}
+  .wiz-step-line.done{background:none;border-left:1px solid #039754;}
+  .wiz-mid{padding:32px 32px 100px;}
+  .wiz-heading{font-size:20px;line-height:28px;font-weight:700;color:var(--hf-text);}
+  .wiz-sub{font-size:14px;color:var(--hf-text-2);margin-bottom:24px;}
+  .wiz-preview{background:var(--hf-card-bg);border-left-color:var(--hf-border);}
+  .wiz-preview-label{font-size:11px;color:var(--table-head);}
+  .wiz-footer{justify-content:flex-end;gap:12px;padding:16px 36px;border-top-color:var(--hf-border);}
+
+  /* Review and view sections: title + rule, key/value two per row */
+  .rev-section{border:0;border-radius:0;padding:0;margin-bottom:32px;background:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:16px;}
+  .rev-section > *{grid-column:1 / -1;}
+  .rev-section > .rev-field-row{grid-column:auto;}
+  .rev-section-head{margin:0;padding-bottom:8px;border-bottom:1px solid var(--hf-border);}
+  .rev-section-title{font-size:18px;line-height:28px;font-weight:700;color:var(--hf-text-dark);}
+  .rev-edit-link{font-size:14px;font-weight:500;color:var(--blue-cta);}
+  .rev-field-row{flex-direction:column;justify-content:flex-start;gap:4px;padding:0;border:0;font-size:14px;line-height:1.25;}
+  .rev-field-key{font-weight:700;color:var(--hf-text);}
+  .rev-field-val{font-weight:400;color:var(--hf-text);text-align:left;}
+  .rev-sentence{font-size:14px;color:var(--hf-text);}
+
+  /* List details */
+  .filters .btn.secondary.small{border:0;background:none;color:#0A66F0;font-size:14px;font-weight:600;padding:0 8px;}
+  .filters .btn.secondary.small:hover{text-decoration:underline;background:none;}
+  tbody td > b{font-weight:500;color:var(--hf-text-dark);}
+  tbody tr[onclick]:hover td > b{color:var(--blue-cta);}
+  .dropdown-trigger{width:32px;height:32px;font-size:18px;color:#667085;border-radius:10px;}
+
+  /* View header: 20px name, 32px status pill with a dot, bordered actions button */
+  .view-header-row .page-title{font-size:20px;line-height:30px;}
+  .view-header-row .dropdown-trigger{border:1px solid #D0D5DD !important;border-radius:10px !important;box-shadow:var(--shadow-1);background:#fff;}
+  .view-status-row .badge{height:32px;padding:6px 10px;gap:8px;font-size:14px;font-weight:500;color:#0F1728;}
+  .view-status-row .badge::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;}
+  .view-status-row .badge.success{background:#D0FADF;} .view-status-row .badge.success::before{background:#12B669;}
+  .view-status-row .badge.draft{background:#FFF2CC;} .view-status-row .badge.draft::before{background:#B54707;}
+  .view-status-row .badge.gray{background:#F2F4F7;} .view-status-row .badge.gray::before{background:#667085;}
+  .view-status-row .badge.scheduled,.view-status-row .badge.warning{background:#FBF6CF;} .view-status-row .badge.scheduled::before,.view-status-row .badge.warning::before{background:#EBD613;}
+  .view-status-row .badge.pending,.view-status-row .badge.info{background:#F1F4FF;} .view-status-row .badge.pending::before,.view-status-row .badge.info::before{background:#452AAF;}
+  .view-status-row .badge.revision{background:#F8F1FF;} .view-status-row .badge.revision::before{background:#452AAF;}
+  .view-status-row .badge.error{background:#FEE2E2;} .view-status-row .badge.error::before{background:#F04437;}
+  thead th{white-space:nowrap;}
+  .filters select{min-width:0;}
+  .filters input[type=date].f-input{width:140px !important;}
+  tbody td > b[onclick]:hover{color:var(--blue-cta);}
+
+  /* ---- ironbank-face list layout ----
+     Lists: title only (no subtitle); filter pills on the left, search and
+     the create button at the right end of the filter row. ibListLayout()
+     moves the header's create button into the filter row after each render. */
+  .page-header:first-child .page-sub{display:none;}
+  .filters select,.filters input[type=date],.filters input[type=date].f-input{
+    -webkit-appearance:none;appearance:none;width:auto !important;min-width:0;height:28px;
+    background:#F2F4F7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23667085' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/10px;
+    border:0;border-radius:20px;padding:4px 28px 4px 12px;font-size:12px;font-weight:500;line-height:20px;color:#667085;box-shadow:none;cursor:pointer;}
+  .filters input[type=date],.filters input[type=date].f-input{background-image:none;padding-right:10px;}
+  .filters select:not(:has(option[value=""]:checked)){color:#0A66F0;}
+  .filters select:focus,.filters input[type=date]:focus{outline:none;box-shadow:0 0 0 1px #3B82F6;}
+  .filters > input[type=search],.filters > input[type=text]{order:50;margin-left:auto;width:340px !important;max-width:40%;flex:0 1 340px;height:36px;padding:7px 12px;}
+  .filters .chk-wrap{background:#F2F4F7;border:0;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;color:#667085;}
+  .filters-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;}
+  .filters-row > .filters{flex:1;min-width:0;margin-bottom:0;flex-wrap:wrap;row-gap:8px;}
+  .filters-row > .filters > input[type=search],.filters-row > .filters > input[type=text]{flex:0 1 340px;min-width:160px;max-width:340px;}
+  .filters-cta{flex-shrink:0;position:relative;}
+  .filters-cta.btn.primary,.filters-cta > .btn.primary{height:40px;padding:0 20px;}
+
+  /* ---- Wizard stepper: 44px rings (StepperV2) ---- */
+  .wiz-step{gap:12px;}
+  .wiz-step-dot{width:44px;height:44px;margin-top:0;border:4px solid #E4E7EC;background:#fff !important;font-size:14px;font-weight:600;color:#667085;}
+  .wiz-step-dot.done{border-color:#039855;color:#039855;}
+  .wiz-step-dot.current{border-color:#0A66EF #0A66EF #E4E7EC #E4E7EC;color:#0A66EF;}
+  .wiz-step-line{min-height:14px;margin:2px 0;}
+  .wiz-step-body{padding:12px 0 18px;}
+  .wiz-group-label{padding-left:56px;}
+  .filters > select,.filters > input[type=date],.filters > .btn,.filters > .chk-wrap{flex-shrink:0;white-space:nowrap;}
+  .filters input[type=date].f-input{width:132px !important;}
+
+  /* Line charts */
+  .lc{position:relative;overflow-x:auto;}
+  .lc svg{display:block;}
+  .lc-tick{font-size:11px;fill:#667085;}
+  .lc-end{font-size:12px;font-weight:600;fill:#344054;}
+  .lc-key{display:inline-block;width:12px;height:2px;border-radius:1px;margin-right:6px;vertical-align:middle;}
+  .lc-tip{display:none;position:absolute;pointer-events:none;background:#fff;border:1px solid #E4E7EC;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);padding:8px 10px;font-size:12px;color:#667085;white-space:nowrap;z-index:5;}
+  .lc-tip-head{font-size:12px;color:#667085;margin-bottom:4px;}
+  .lc-tip-row{display:flex;align-items:center;gap:6px;}
+  .lc-tip-row b{font-size:13px;color:#101828;}
+
+  /* Wizard rail rings (StepperV2) */
+  .rr-sec{position:relative;}
+  .rr-row{display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .rr-ring{flex-shrink:0;display:block;}
+  .rr-label{font-size:14px;line-height:20px;color:#667085;}
+  .rr-sec.current > .rr-row .rr-label{font-weight:600;color:#101828;}
+  .rr-line{width:0;height:20px;margin:4px 0 4px 21.5px;border-left:1px dashed #E4E7EC;}
+  .rr-line.done{border-left:1px solid #039754;}
+  .rr-subs{margin:12px 0 4px 56px;}
+  .rr-sub{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;line-height:20px;color:#667085;cursor:pointer;}
+  .rr-sub.current{color:#0A66EF;}
+  .rr-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#E4E7EC;}
+  .rr-dot.done{background:#039855;}
+  .rr-dot.current{background:#fff;box-shadow:inset 0 0 0 3.5px #0A66F0;}
+  .wiz-rail .wiz-rail-sub{margin-bottom:24px;}
+
+  /* Channel rows (ironbank-face Communication step) and 32px icon buttons */
+  .comm-tile{border:0;border-radius:0;padding:8px 0;margin-bottom:4px;background:none;}
+  .comm-tile-left{gap:10px;}
+  .comm-tile-icon{width:36px;height:36px;border-radius:8px;background:#E7F0FE;color:#0A66EF;}
+  .comm-tile-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#344054;}
+  .comm-tile-sub{font-size:12px;line-height:18px;color:#667085;}
+  .comm-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:26px;background:#ECFDF3;color:#039855;font-size:12px;font-weight:500;line-height:16px;}
+  .comm-config-btn{display:inline-flex;align-items:center;gap:6px;border-color:#D0D5DD;border-radius:10px;padding:8px 14px;}
+  .comm-config-btn .ic{width:13px;height:13px;}
+  .icon-btn{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid #D4D4D4;border-radius:10px;color:#344054;cursor:pointer;flex-shrink:0;}
+  .icon-btn .ic{width:14px;height:14px;}
+  .icon-btn:hover{background:#F9FAFB;}
+
+  .ch-icon{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid #D0D5DD;border-radius:10px;box-shadow:0 1px 3px rgba(129,129,129,.15);flex-shrink:0;}
+  .ch-icon svg{display:block;}
+  .send-test-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;box-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);color:#344054;cursor:pointer;}
+  .send-test-btn .ic{width:12px;height:12px;}
+  .send-test-btn:hover{background:#F9FAFB;}
+
+  .rs-rule-title{font-size:14px;font-weight:700;color:#344054;margin-bottom:8px;}
+  .rs-hide-label > .f-label{display:none;}
+
+  /* Page-level filter pills: "Issuer Name: IndusInd Bank (IBL)" */
+  .filters .viewing-as.pill-filter{display:inline-flex;align-items:center;gap:0;background:#F2F4F7;border-radius:20px;height:28px;padding:0 0 0 12px;flex-shrink:0;}
+  .filters .viewing-as.pill-filter label{font-size:12px;font-weight:500;color:#667085;margin:0;white-space:nowrap;}
+  .filters .viewing-as.pill-filter > label:first-child::after{content:':';}
+  .filters .viewing-as.pill-filter select{padding-left:4px;color:#0A66F0;}
+  .filters .viewing-as.pill-filter input[type=date]{height:24px;background:#fff;border:0;border-radius:12px;font-size:12px;color:#0A66F0;padding:0 8px;margin:0 6px;}
+  .filters .viewing-as.pill-filter#conversionsCustomRangeWrap,.filters .viewing-as.pill-filter#analyticsCustomRangeWrap{padding-right:6px;}
+  .page-filters{margin-bottom:24px;}
 </style>
 </head>
 <body>
@@ -1066,7 +1354,7 @@
           </select>
         </div>
         <div class="viewing-as">
-          <label for="viewingAs">Issuer</label>
+          <label for="viewingAs">Issuer Name</label>
           <select id="viewingAs" onchange="setEmiIssuer(this.value)">
             <option value="IBL">IndusInd Bank (IBL)</option>
             <option value="YES">Yes Bank</option>
@@ -1098,7 +1386,7 @@
         </select>
         <input type="text" id="fSearch" placeholder="Search Request ID, customer, or bank transaction ref" oninput="onRequestsFilterChange()">
         <label class="chk-wrap"><input type="checkbox" id="fStuck" onchange="onRequestsFilterChange()"> Stuck &gt; 24h</label>
-        <button class="btn secondary small" onclick="clearFilters()">Clear filters</button>
+        <button class="btn secondary small" onclick="clearFilters()">Clear Filters</button>
       </div>
 
       <div class="table-wrap">
@@ -1290,7 +1578,7 @@
           </select>
         </div>
         <div class="viewing-as">
-          <label for="viewingAsAnalytics">Issuer</label>
+          <label for="viewingAsAnalytics">Issuer Name</label>
           <select id="viewingAsAnalytics" onchange="setEmiIssuer(this.value)">
             <option value="IBL">IndusInd Bank (IBL)</option>
             <option value="YES">Yes Bank</option>
@@ -1352,25 +1640,18 @@
     By Channel/Nudge→Conversion below), not the auth-path-only cases the
     funnel/timing cards above use. ===== -->
     <div class="section-heading">Nudge Performance</div>
-    <div class="card" style="margin-bottom:20px;" id="nudgesSentTrendCard">
-      <p class="card-title">Nudges Sent<span id="nudgesSentTrendProductLabel"></span></p>
-      <p class="card-sub">Nudges sent per day, this product</p>
-      <div class="trend-chart" id="nudgesSentTrend"></div>
-    </div>
     <div class="card" style="margin-bottom:20px;" id="nudgesSentVsConversionCard">
-      <p class="card-title">Nudge Funnel by Day<span id="nudgesSentVsConversionProductLabel"></span></p>
-      <p class="card-sub">Nudges sent and landing page visits, each day.</p>
+      <p class="card-title">Nudges Sent and Landing Page Visits<span id="nudgesSentVsConversionProductLabel"></span></p>
       <div class="trend-legend">
-        <span><span class="trend-legend-dot" style="background:var(--blue-cta);"></span>Nudges Sent</span>
-        <span><span class="trend-legend-dot" style="background:var(--warning-border);"></span>Landing Page Visited</span>
+        <span><span class="lc-key" style="background:#0A66EF;"></span>Nudges Sent</span>
+        <span><span class="lc-key" style="background:#DC6803;"></span>Landing Page Visited</span>
       </div>
-      <div class="trend-chart" id="nudgesSentVsConversionTrend"></div>
-      <!-- Converted intentionally isn't a third bar sharing Sent/Visited's
-      scale — real EMI conversion is well under 5% end-to-end, so a bar
-      for it would round to invisible next to volume in the thousands.
-      Shown as its own rate trend, own scale, right below. -->
-      <p class="card-sub" style="margin-top:18px;margin-bottom:6px;"><b>Conversion Rate</b> — of those who visited, day by day</p>
-      <div class="trend-chart" id="nudgeConversionRateTrend" style="height:70px;"></div>
+      <div class="lc" id="nudgesSentVsConversionTrend"></div>
+    </div>
+    <div class="card" style="margin-bottom:20px;" id="nudgeConversionRateCard">
+      <p class="card-title">Conversion Rate</p>
+      <p class="card-sub">Of those who visited the landing page, each day.</p>
+      <div class="lc" id="nudgeConversionRateTrend"></div>
     </div>
 
     <div class="card">
@@ -1629,8 +1910,9 @@
 <div class="page-view" id="page-incentives-list"><div class="page" id="incListRoot"></div></div>
 <div class="page-view" id="page-enudges-list"><div class="page" id="enRoot"></div></div>
 <div class="page-view" id="page-plans-list"><div class="page" id="plansRoot"></div></div>
-<div class="page-view" id="page-plan-create"><div class="page" id="planCreateRoot" style="max-width:760px;"></div></div>
+<div class="page-view" id="page-plan-create"><div class="page" id="planCreateRoot" style="padding-bottom:80px;"></div></div>
 <div class="page-view" id="page-rules-emi"><div class="page" id="rulesRoot"></div></div>
+<div class="page-view" id="page-rs-create"><div class="wiz-shell no-preview"><div class="wiz-rail" id="rsRail"></div><div class="wiz-mid" id="rsMid" style="flex:1;"></div></div></div>
 <div class="page-view" id="page-reports-emi"><div class="page" id="repRoot"></div></div>
 
 <!-- ============ JOURNEYS: BATCH CREATION — CREATE WIZARD ============ -->
@@ -1926,7 +2208,7 @@ const NAV = [
   {type:'submenu', icon:'chart', label:'Analytics', children:[
     {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', page:'reports-emi', emi:true}]},
   {type:'submenu', icon:'sliders', label:'Setup', children:[
-    {label:'EMI Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
+    {label:'EMI Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', pages:['rules-emi','rs-create'], emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
   {type:'submenu', icon:'workflow', label:'Campaigns', children:[
     {label:'Cohorts', page:'jb-list', emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
     {label:'Nudges', page:'enudges-list', pages:['enudges-list','nudges-create','nudges-view','comms-view'], emi:true}]},
@@ -1960,7 +2242,7 @@ function pageMatches(navPage, current){
 // Cohorts, incentive create, nudge create/view and template view are shared
 // with Journeys and Communication Hub. navSection remembers which side of
 // the nav the user is on, so the right item stays highlighted.
-const EMI_ONLY_PAGES = ['reports-emi','analytics','emi','emi-exceptions','emi-recon','incentives-list','enudges-list','plans-list','plan-create','rules-emi'];
+const EMI_ONLY_PAGES = ['reports-emi','analytics','emi','emi-exceptions','emi-recon','incentives-list','enudges-list','plans-list','plan-create','rules-emi','rs-create'];
 const SHARED_PAGES = ['jb-list','jb-view','jb-create','incentive-create','nudges-create','nudges-view','comms-view'];
 let navSection = 'emi';
 // Set while an incentive or nudge is being created from inside a cohort, so
@@ -4338,6 +4620,59 @@ function deriveEventTimestamp(stamps, seed){
 // barMaxHeight/labelRowHeight must match whatever the bar-rendering code
 // for that chart actually uses, so ticks land at the same pixel scale the
 // bars are drawn against.
+/* Line chart (SVG): continuous x, round y ticks, hairline grid, 2px lines,
+   end dots with a value label, and a crosshair tooltip listing every series.
+   A null value is a gap (e.g. a rate on a day with no visits). */
+function lcNiceStep(max, n){ const raw = max/n, mag = Math.pow(10, Math.floor(Math.log10(raw||1))), f = raw/mag; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag; }
+function lcCompact(v){ return v>=1e7 ? (v/1e7).toFixed(v%1e7?1:0)+'Cr' : v>=1e5 ? (v/1e5).toFixed(v%1e5?1:0)+'L' : v>=1000 ? (v/1000).toFixed(v%1000?1:0)+'K' : String(v); }
+function lineChart(id, o){
+  const el = document.getElementById(id); if(!el) return;
+  const n = o.labels.length;
+  if(!n || o.series.every(s=>s.values.every(v=>!v))){ el.innerHTML = `<p class="card-sub" style="margin:0;">${o.empty||'No data.'}</p>`; return; }
+  const W = Math.max(480, el.clientWidth || 960), H = o.height || 220, padL = 52, padR = 64, padT = 12, padB = 28;
+  const max = Math.max(...o.series.flatMap(s=>s.values.filter(v=>v!=null)), 0);
+  const step = lcNiceStep(max || 1, 4), top = Math.max(step, Math.ceil(max/step)*step);
+  const ticks = []; for(let t=0; t<=top+1e-9; t+=step) ticks.push(+t.toFixed(6));
+  const x = i=>padL + (n===1 ? (W-padL-padR)/2 : i*(W-padL-padR)/(n-1));
+  const y = v=>padT + (H-padT-padB)*(1 - v/top);
+  const tickFmt = o.tickFmt || lcCompact;
+  const every = Math.max(1, Math.ceil(n/10));
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.series.map(s=>s.name).join(' and ')} by day">`;
+  ticks.forEach(t=>{ svg += `<line x1="${padL}" x2="${W-padR}" y1="${y(t)}" y2="${y(t)}" stroke="#F2F4F7" stroke-width="1"/><text x="${padL-8}" y="${y(t)+4}" text-anchor="end" class="lc-tick">${tickFmt(t)}</text>`; });
+  o.labels.forEach((l,i)=>{ if((i%every===0 && n-1-i>=Math.ceil(every*0.7)) || i===n-1) svg += `<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="lc-tick">${l}</text>`; });
+  o.series.forEach(s=>{
+    const segs = []; let cur = [];
+    s.values.forEach((v,i)=>{ if(v==null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push([x(i), y(v)]); });
+    if(cur.length) segs.push(cur);
+    segs.forEach(seg=>{
+      const d = seg.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+      if(s.area && seg.length>1) svg += `<path d="${d} L${seg[seg.length-1][0].toFixed(1)} ${y(0)} L${seg[0][0].toFixed(1)} ${y(0)} Z" fill="${s.color}" opacity=".1"/>`;
+      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+    let li = s.values.length-1; while(li>=0 && s.values[li]==null) li--;
+    if(li>=0) svg += `<circle cx="${x(li)}" cy="${y(s.values[li])}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/><text x="${x(li)+8}" y="${y(s.values[li])+4}" class="lc-end">${o.fmt(s.values[li])}</text>`;
+  });
+  svg += `<line class="lc-cross" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="#98A2B3" stroke-width="1" style="display:none"/>`;
+  svg += `<rect x="${padL}" y="${padT}" width="${W-padL-padR}" height="${H-padT-padB}" fill="transparent" class="lc-hit"/></svg>`;
+  el.innerHTML = svg + '<div class="lc-tip" role="status"></div>';
+  const svgEl = el.querySelector('svg'), cross = el.querySelector('.lc-cross'), tip = el.querySelector('.lc-tip'), hit = el.querySelector('.lc-hit');
+  hit.addEventListener('pointermove', e=>{
+    const r = svgEl.getBoundingClientRect(), px = e.clientX - r.left;
+    const i = Math.max(0, Math.min(n-1, Math.round((px-padL)/((W-padL-padR)/Math.max(1,n-1)))));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = '';
+    tip.textContent = '';
+    const head = document.createElement('div'); head.className = 'lc-tip-head'; head.textContent = o.labels[i]; tip.appendChild(head);
+    o.series.forEach(s=>{ const row = document.createElement('div'); row.className = 'lc-tip-row';
+      const k = document.createElement('span'); k.className = 'lc-key'; k.style.background = s.color;
+      const v = document.createElement('b'); v.textContent = s.values[i]==null ? '—' : o.fmt(s.values[i]);
+      const nm = document.createElement('span'); nm.textContent = s.name;
+      row.append(k, v, nm); tip.appendChild(row); });
+    tip.style.display = 'block';
+    const left = Math.min(x(i)+12, W - tip.offsetWidth - 4);
+    tip.style.left = left + 'px'; tip.style.top = padT + 'px';
+  });
+  hit.addEventListener('pointerleave', ()=>{ cross.style.display = 'none'; tip.style.display = 'none'; });
+}
 function trendYAxisHtml(max, barMaxHeight, labelRowHeight, unit){
   barMaxHeight = barMaxHeight || 130;
   labelRowHeight = labelRowHeight || 16;
@@ -4595,7 +4930,6 @@ function renderAnalytics(){
   // Nudges Sent, and Nudges Sent vs. Conversion — daily counts off
   // filteredCases, so this works for every product (including Outstanding
   // — OS-to-EMI cross-sell nudges are real nudges, not just Single/Multi's).
-  document.getElementById('nudgesSentTrendProductLabel').textContent = ' — ' + TYPE_META[productFilter].label;
   document.getElementById('nudgesSentVsConversionProductLabel').textContent = ' — ' + TYPE_META[productFilter].label;
   const MONTH_ABBR4 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   // Landing Page Visited = clicked the nudge — that's literally what
@@ -4622,48 +4956,22 @@ function renderAnalytics(){
       if(d){ const k = d.getMonth()+'-'+d.getDate(); convByDay[k] = (convByDay[k]||0)+1; }
     }
   });
-  const sentDayKeys = Object.keys(sentByDay).map(k=>{
-    const [mo,da] = k.split('-').map(Number);
-    return {date:new Date(2026,mo,da), sent:sentByDay[k]};
-  }).sort((a,b)=>a.date-b.date);
-  const sentMax = Math.max(1, ...sentDayKeys.map(d=>d.sent));
-  document.getElementById('nudgesSentTrend').innerHTML = sentDayKeys.length ? trendYAxisHtml(sentMax) + sentDayKeys.map(d=>`
-    <div class="trend-bar-col">
-      <div class="trend-tooltip">${d.sent} sent · ${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-      <div class="trend-bar" style="height:${Math.max(4,Math.round((d.sent/sentMax)*130))}px;"></div>
-      <div class="trend-label">${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-    </div>`).join('') : '<p class="card-sub">No nudges sent for this product in this range.</p>';
-
-  const bothDayKeys = [...new Set([...Object.keys(sentByDay), ...Object.keys(visitByDay), ...Object.keys(convByDay)])].map(k=>{
-    const [mo,da] = k.split('-').map(Number);
-    return {date:new Date(2026,mo,da), sent:sentByDay[k]||0, visit:visitByDay[k]||0, conv:convByDay[k]||0};
-  }).sort((a,b)=>a.date-b.date);
-  // Sent/Visited only — comparable magnitudes (~3x apart), a shared linear
-  // scale reads correctly. Converted stays out of this scale entirely
-  // (see the rate trend below) rather than rounding to an invisible sliver.
-  const bothMax = Math.max(1, ...bothDayKeys.map(d=>Math.max(d.sent,d.visit)));
-  document.getElementById('nudgesSentVsConversionTrend').innerHTML = bothDayKeys.length ? trendYAxisHtml(bothMax) + bothDayKeys.map(d=>`
-    <div class="trend-bar-col">
-      <div class="trend-tooltip">${d.sent.toLocaleString('en-IN')} sent · ${d.visit.toLocaleString('en-IN')} visited · ${d.conv} converted (${d.visit?((d.conv/d.visit)*100).toFixed(1):'0'}%) · ${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-      <div class="trend-bar-pair">
-        <div style="width:8px;border-radius:3px 3px 0 0;background:var(--blue-cta);height:${Math.max(3,Math.round((d.sent/bothMax)*130))}px;"></div>
-        <div style="width:8px;border-radius:3px 3px 0 0;background:var(--warning-border);height:${Math.max(3,Math.round((d.visit/bothMax)*130))}px;"></div>
-      </div>
-      <div class="trend-label">${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-    </div>`).join('') : '<p class="card-sub">No activity for this product in this range.</p>';
-
-  // Conversion Rate — its own scale entirely, not forced onto Sent/
-  // Visited's axis. Real EMI conversion is under 5% end-to-end, so this
-  // reads the actual daily percentage rather than an invisible bar.
-  const rateMax = Math.max(1, ...bothDayKeys.map(d=>d.visit?(d.conv/d.visit)*100:0));
-  document.getElementById('nudgeConversionRateTrend').innerHTML = bothDayKeys.length ? trendYAxisHtml(rateMax, 45, 16, '%') + bothDayKeys.map(d=>{
-    const rate = d.visit ? (d.conv/d.visit)*100 : 0;
-    return `<div class="trend-bar-col">
-      <div class="trend-tooltip">${rate.toFixed(1)}% converted (${d.conv} of ${d.visit.toLocaleString('en-IN')} visited) · ${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-      <div class="trend-bar" style="width:8px;background:var(--purple-text);height:${Math.max(3,Math.round((rate/rateMax)*45))}px;"></div>
-      <div class="trend-label">${d.date.getDate()} ${MONTH_ABBR4[d.date.getMonth()]}</div>
-    </div>`;
-  }).join('') : '';
+  // Every day in the range, including days with nothing, so the x-axis is
+  // continuous time rather than a list of the days that happened to have data.
+  const allKeys = [...new Set([...Object.keys(sentByDay), ...Object.keys(visitByDay), ...Object.keys(convByDay)])]
+    .map(k=>{ const [mo,da] = k.split('-').map(Number); return new Date(2026,mo,da); }).sort((x,y)=>x-y);
+  const days = [];
+  if(allKeys.length){ for(let d = new Date(allKeys[0]); d <= allKeys[allKeys.length-1]; d.setDate(d.getDate()+1)) days.push(new Date(d)); }
+  const keyOf = d=>d.getMonth()+'-'+d.getDate();
+  const dayLabel = d=>`${d.getDate()} ${MONTH_ABBR4[d.getMonth()]}`;
+  const sentArr = days.map(d=>sentByDay[keyOf(d)]||0), visitArr = days.map(d=>visitByDay[keyOf(d)]||0);
+  const rateArr = days.map((d,i)=>visitArr[i] ? ((convByDay[keyOf(d)]||0)/visitArr[i])*100 : null);
+  lineChart('nudgesSentVsConversionTrend', { labels:days.map(dayLabel), height:240, empty:'No nudges sent for this product in this range.',
+    series:[{ name:'Nudges Sent', color:'#0A66EF', values:sentArr }, { name:'Landing Page Visited', color:'#DC6803', values:visitArr }],
+    fmt:v=>Math.round(v).toLocaleString('en-IN') });
+  lineChart('nudgeConversionRateTrend', { labels:days.map(dayLabel), height:180, empty:'No landing page visits in this range.',
+    series:[{ name:'Conversion Rate', color:'#0A66EF', values:rateArr, area:true }],
+    fmt:v=>v.toFixed(1)+'%', tickFmt:v=>v+'%' });
 
   // By-channel — donut of share of nudges sent, conv. rate in the legend
   // (a rate can't be a pie slice, it doesn't sum to a whole).
@@ -5150,12 +5458,12 @@ function deliveryStatusOptionsAll(){
   return [...all];
 }
 const NUDGE_STATUS_META = {
-  DRAFT:            {label:'Draft',             badge:'gray'},
-  SCHEDULED:        {label:'Scheduled',          badge:'info'},
+  DRAFT:            {label:'Draft',             badge:'draft'},
+  SCHEDULED:        {label:'Scheduled',          badge:'scheduled'},
   ACTIVE:           {label:'Active',             badge:'success'},
   EXPIRED:          {label:'Expired',            badge:'gray'},
-  PENDING_REVIEW:   {label:'Pending Approval',   badge:'warning'},
-  CHANGES_REQUESTED:{label:'Revision Required',  badge:'error'},
+  PENDING_REVIEW:   {label:'Pending Approval',   badge:'pending'},
+  CHANGES_REQUESTED:{label:'Revision Required',  badge:'revision'},
   INACTIVE:         {label:'Inactive',           badge:'gray'},
   DELETED:          {label:'Delete',             badge:'gray'},
 };
@@ -5619,7 +5927,7 @@ function renderNudgesList(){
     </select>` : ''}
     <input type="date" class="f-input" style="width:150px;" onchange="nlOnFilterChange('start',this.value)" title="Nudge Start Date">
     <input type="date" class="f-input" style="width:150px;" onchange="nlOnFilterChange('end',this.value)" title="Nudge End Date">
-    <button class="btn secondary small" onclick="nlState={tab:nlState.tab,expanded:null,openDropdown:null,status:'',name:'',scope:'',program:'',issuerName:'',start:'',end:'',nudgeType:''};renderNudgesList();">Clear filters</button>`;
+    <button class="btn secondary small" onclick="nlState={tab:nlState.tab,expanded:null,openDropdown:null,status:'',name:'',scope:'',program:'',issuerName:'',start:'',end:'',nudgeType:''};renderNudgesList();">Clear Filters</button>`;
 
   const list = nlFilteredList(), pg = listPage('nl', list, renderNudgesList);
   document.getElementById('nudgeListCount').innerHTML = pg.foot;
@@ -5636,7 +5944,7 @@ function renderNudgesList(){
       <td><span class="badge ${sm.badge}">${sm.label}</span></td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" onclick="toggleRowDropdown('${n.id}')">⋮</div>
+          <div class="dropdown-trigger" onclick="toggleRowDropdown('${n.id}')">⋯</div>
           <div class="dropdown-menu ${nlState.openDropdown===n.id?'open':''}">
             <div class="dropdown-menu-item" onclick="handleNudgeAction('${n.id}','duplicate')">Duplicate</div>
             <div class="dropdown-menu-item ${n.status==='PENDING_REVIEW'?'disabled':''}" onclick="handleNudgeAction('${n.id}','edit')">Edit</div>
@@ -5758,6 +6066,38 @@ function nudgesHome(){ return inEmi() ? 'enudges-list' : 'nudges-list'; }
 function wizBack(){ if(wiz.stepIdx>0){ wiz.stepIdx--; renderWizard(); } else { nudgeExit(); } }
 function wizCancel(){ nudgeExit(); }
 
+/* Wizard rail, as ironbank-face's StepperV2: one 44px ring per section. A
+   section is a run of steps sharing a group (e.g. Basic Details) or a single
+   step. The ring's blue arc is the share of that section's sub-steps done;
+   a finished section is a full green ring with a tick. The active section
+   lists its sub-steps with 14px dots. */
+function stepRail(steps, idx, go, useGroups){
+  const secs = [];
+  steps.forEach((s,i)=>{ const g = useGroups ? s.group : null, last = secs[secs.length-1];
+    if(g && last && last.group===g) last.items.push(i); else secs.push({ group:g||null, label:g||s.label, items:[i] }); });
+  const C = 2*Math.PI*20;
+  return secs.map((sec,k)=>{
+    const first = sec.items[0], lastI = sec.items[sec.items.length-1];
+    const state = lastI < idx ? 'done' : (first <= idx && idx <= lastI) ? 'current' : 'upcoming';
+    const pct = state==='done' ? 100 : state==='current' && sec.items.length>1 ? (idx-first)/sec.items.length : 0;
+    const frac = state==='done' ? 1 : pct;
+    const color = state==='done' ? '#039855' : '#0A66EF';
+    const ring = `<svg class="rr-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#fff" stroke="#E4E7EC" stroke-width="4"/>
+        ${frac>0 ? `<circle cx="22" cy="22" r="20" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 22 22)"/>` : ''}
+        ${state==='done' ? `<path d="M15 22.5l4.5 4.5 9-9" fill="none" stroke="#039855" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
+          : `<text x="22" y="26.5" text-anchor="middle" font-size="14" font-weight="600" fill="${state==='current'?'#0A66EF':'#667085'}">${k+1}</text>`}
+      </svg>`;
+    const subs = state==='current' && sec.items.length>1 ? `<div class="rr-subs">${sec.items.map(i=>{
+        const st = i<idx ? 'done' : i===idx ? 'current' : 'upcoming';
+        return `<div class="rr-sub ${st}" onclick="event.stopPropagation();${go}(${i})"><span class="rr-dot ${st}">${st==='done'?'<svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 4.2l1.7 1.6 3.3-3.4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>${steps[i].label}</div>`; }).join('')}</div>` : '';
+    return `<div class="rr-sec ${state}">
+      <div class="rr-row" onclick="${go}(${first})">${ring}<span class="rr-label">${sec.label}</span></div>
+      ${subs}
+      ${k<secs.length-1 ? `<div class="rr-line ${state==='done'?'done':''}"></div>` : ''}
+    </div>`;
+  }).join('');
+}
 function renderWizard(){
   const steps = wizSteps();
   const cur = steps[wiz.stepIdx];
@@ -5766,21 +6106,7 @@ function renderWizard(){
     <div class="wiz-rail-back" onclick="nudgeExit()">${ic('external')} Back to ${wiz.cohortCtx ? escIncentiveText(cohortName(wiz.cohortCtx)) : 'Nudges'}</div>
     <div class="wiz-rail-title">${wiz.isEdit ? 'Edit Nudge' : (wiz.triggerType==='event-based' ? 'New Event-Based Nudge' : 'New Nudge')}</div>
     <div class="wiz-rail-sub">${wiz.cohortCtx ? `Cohort: ${escIncentiveText(cohortName(wiz.cohortCtx))}` : wiz.emi ? 'EMI Nudge' : wiz.triggerType==='event-based' ? 'Event-Based Nudge' : 'Batch Nudge'}</div>`;
-  let lastGroup = undefined;
-  steps.forEach((s,i)=>{
-    // EMI flows list their steps without section headings.
-    if(s.group !== lastGroup && s.group && !wiz.emi){ railHtml += `<div class="wiz-group-label">${s.group}</div>`; lastGroup = s.group; }
-    else if(s.group !== lastGroup){ lastGroup = s.group; }
-    const state = i < wiz.stepIdx ? 'done' : i===wiz.stepIdx ? 'current' : 'upcoming';
-    railHtml += `
-      <div class="wiz-step" onclick="wizGoStep(${i})">
-        <div class="wiz-step-dotcol">
-          <div class="wiz-step-dot ${state}">${state==='done'?'✓':i+1}</div>
-          ${i<steps.length-1?`<div class="wiz-step-line ${state==='done'?'done':''}"></div>`:''}
-        </div>
-        <div class="wiz-step-body"><div class="wiz-step-label ${state}">${s.label}</div></div>
-      </div>`;
-  });
+  railHtml += stepRail(steps, wiz.stepIdx, 'wizGoStep', !wiz.emi);
   document.getElementById('wizRail').innerHTML = railHtml;
 
   document.getElementById('wizMid').innerHTML = `<div class="wiz-mid-inner" id="wizStepBody"></div>`;
@@ -7800,9 +8126,9 @@ function renderWizStep(stepId){
           <label class="f-label">Channels</label>
           ${COMM_CHANNELS.map(ch=>`
             <div class="comm-tile">
-              <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${CHANNEL_LABELS[ch]}</div>${b.configured[ch]?`<div class="f-hint" style="margin-top:2px;">${b.configured[ch].templateName}</div>`:''}</div></div>
-              ${b.configured[ch] ? `<div style="display:flex;gap:6px;"><span class="badge success">Configured</span><button class="btn secondary small" onclick="openNudgeCommConfigModal(${bi},'${ch}')">Edit</button><button class="btn danger small" onclick="delete wiz.draft.commBlocks[${bi}].configured['${ch}'];renderWizStep('${stepId}')">✕</button></div>`
-                : `<button class="btn primary small" onclick="openNudgeCommConfigModal(${bi},'${ch}')">Configure</button>`}
+              <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${CHANNEL_LABELS[ch]}${b.configured[ch]?'<span class="comm-tag">Configured</span>':''}</div><div class="comm-tile-sub">${b.configured[ch] ? escIncentiveText(b.configured[ch].templateName||'') : `Configure the ${CHANNEL_LABELS[ch]} template to be sent`}</div></div></div>
+              ${b.configured[ch] ? `<div style="display:flex;gap:12px;"><button class="icon-btn" aria-label="Edit channel" title="Edit" onclick="openNudgeCommConfigModal(${bi},'${ch}')">${ic('pencil')}</button><button class="icon-btn" aria-label="Delete channel" title="Delete" onclick="delete wiz.draft.commBlocks[${bi}].configured['${ch}'];renderWizStep('${stepId}')">${ic('trash')}</button></div>`
+                : `<button class="btn secondary comm-config-btn" onclick="openNudgeCommConfigModal(${bi},'${ch}')">${ic('sliders')} Configure</button>`}
             </div>`).join('')}
           ${testCommChannels(b).length ? `<button class="btn secondary small" style="margin-top:10px;" onclick="openTestComm(${bi})">${ic('send')} Send Test Comm.</button>` : ''}
         </div>`).join('')}
@@ -8716,16 +9042,25 @@ document.addEventListener('DOMContentLoaded', ()=>{
 // left, when it sends (event: "Send SMS immediately after event"; batch:
 // the trigger name and "Send on 1st Sep 2026 at 10:00 without repeat");
 // right, one icon per channel, then the send-icon test button.
+// ironbank-face's channel icons (public/assets/icons/benefitIcons/level1:
+// email_black, SMS_black, whatsapp_outline_new, rcs_outline_new), glyph only;
+// the 32px tile around them is .ch-icon.
+const CHANNEL_GLYPHS = {
+  EMAIL:'<svg width="32" height="32" viewBox="3 2 32 32" fill="none"><path d="M24.83 14.5c0-.64-.52-1.17-1.16-1.17h-9.34c-.64 0-1.16.53-1.16 1.17m11.66 0v7c0 .64-.52 1.17-1.16 1.17h-9.34c-.64 0-1.16-.53-1.16-1.17v-7m11.66 0L19 18.58l-5.83-4.08" stroke="#344054" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  SMS:'<svg width="32" height="32" viewBox="3 2 32 32" fill="none"><path d="M24.25 19.75c0 .31-.12.6-.34.82-.22.22-.52.35-.83.35h-7l-2.33 2.33v-9.33c0-.31.12-.61.34-.83.22-.21.52-.34.83-.34h8.16c.31 0 .61.13.83.34.22.22.34.52.34.83v5.83z" stroke="#344054" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  WHATSAPP:'<svg width="32" height="32" viewBox="3 2 32 32" fill="none"><path d="M19 23.99c3.29 0 5.99-2.7 5.99-5.99S22.29 12.01 19 12.01 13.01 14.71 13.01 18c0 1.17.39 2.27.99 3.21.1.16.12.35.06.52l-.67 1.89 1.91-.66c.18-.06.36-.04.52.06.94.6 2.01.97 3.18.97z" stroke="#344054" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.31 15.38c-.59.58-.4 2.78 1.06 4.25 1.47 1.46 3.67 1.65 4.25 1.06l.27-.27c.15-.15.15-.38 0-.53l-1.06-1.06a.38.38 0 0 0-.53 0l-.27.26c-.29.3-.77.3-1.06 0l-1.06-1.06c-.3-.29-.3-.77 0-1.06l.26-.27c.15-.15.15-.38 0-.53l-1.06-1.06a.38.38 0 0 0-.53 0l-.27.27z" stroke="#344054" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  RCS:'<svg width="32" height="32" viewBox="3 2 32 32" fill="none"><path d="M13.4 11.5h11.2c.25 0 .45.08.64.26.18.19.26.39.26.64v8.4c0 .25-.08.45-.26.64-.19.18-.39.26-.64.26H14.59l-2.09 2.09V12.4c0-.25.08-.45.26-.64.19-.18.39-.26.64-.26z" stroke="#344054" stroke-linejoin="round"/><path d="M19 17.8c.78 0 1.36.15 1.77.4.35.21.49.44.52.7h-4.58c.03-.26.17-.49.52-.7.41-.25.99-.4 1.77-.4zm0-3.5c.25 0 .45.08.63.26.19.18.27.39.27.64s-.08.45-.27.64c-.18.18-.38.26-.63.26s-.45-.08-.63-.26c-.19-.19-.27-.39-.27-.64s.08-.46.27-.64c.18-.18.38-.26.63-.26z" fill="#344054"/></svg>',
+};
 function reviewCommHtml(d, isEvent){
   const blocks = (d.commBlocks||[]).filter(b=>isEvent || b.name || testCommChannels(b).length);
   if(!blocks.length) return `<div class="f-hint" style="margin:0 0 8px;">No communication configured.</div>`;
   const ord = n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
   const day = iso=>{ const dt = new Date(iso+'T00:00:00'); return isNaN(dt) ? '' : `${ord(dt.getDate())} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()]} ${dt.getFullYear()}`; };
   const when = d.delayType==='Immediate' || !d.delay ? 'immediately' : `${d.delay} ${d.delayUnit||'minutes'}`;
-  const chIcon = ch=>`<span title="${CHANNEL_CONFIG_LABELS[ch]||ch}" style="width:32px;height:32px;border:1px solid var(--gray-200);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gray-600);">${{SMS:'SMS',EMAIL:ic('message'),WHATSAPP:'WA',RCS:'RCS'}[ch]||ch}</span>`;
+  const chIcon = ch=>`<span class="ch-icon" title="${CHANNEL_CONFIG_LABELS[ch]||ch}" aria-label="${CHANNEL_CONFIG_LABELS[ch]||ch}">${CHANNEL_GLYPHS[ch]||''}</span>`;
   return `<div style="margin-bottom:8px;">${blocks.map((b,i)=>{ const chs = testCommChannels(b), bi = (d.commBlocks||[]).indexOf(b);
     return `${i ? '<div style="height:1px;background:var(--gray-200);margin:12px 0;"></div>' : ''}
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:13px;color:var(--neutral-800);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--hf-text);">
         <div style="display:flex;flex-direction:column;gap:4px;">
           ${isEvent ? (chs.length ? chs.map(ch=>`<div>Send ${CHANNEL_CONFIG_LABELS[ch]||ch} ${when} after event</div>`).join('') : '<div class="f-hint" style="margin:0;">No channels configured</div>')
             : `<div style="font-weight:700;">${escIncentiveText(b.name||'Untitled')}</div>
@@ -8737,7 +9072,7 @@ function reviewCommHtml(d, isEvent){
 }
 // The send-icon button on a communication row (review and nudge page), shown
 // only when that communication has channels, as in ironbank-face.
-function testSendBtn(b, i){ return testCommChannels(b).length ? `<button style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--gray-200);border-radius:8px;box-shadow:var(--shadow-sm);cursor:pointer;color:var(--neutral-800);" title="Send test" aria-label="Send test communication" onclick="openTestComm(${i})">${ic('send')}</button>` : ''; }
+function testSendBtn(b, i){ return testCommChannels(b).length ? `<button class="send-test-btn" title="Send test" aria-label="Send test communication" onclick="openTestComm(${i})">${ic('send')}</button>` : ''; }
 function testCommParts(){
   const t = testComm;
   const part = (ch, name, text, tpl)=>{ const zip = !!(tpl && tpl.contentUrl && !tpl.body && !text);
@@ -9144,7 +9479,7 @@ function renderNudgeView(){
 
   document.getElementById('nudgeViewRoot').innerHTML = `
     <div class="page-header" style="margin-bottom:8px;">
-      <div style="font-size:12px;color:var(--gray-500);">${d.emi ? `EMI Management / <button class="cg-back" onclick="switchPage('enudges-list')">Nudges</button>` : `Nudges / ${wiz.triggerType==='event-based'?'Event-Based Nudges':'Batch Nudges'}`} / <b style="color:var(--neutral-800);">${d.name}</b></div>
+      <div class="crumb" style="margin:0;">${d.emi ? `EMI Management / <button class="cg-back" onclick="switchPage('enudges-list')">Nudges</button>` : `Nudges / ${wiz.triggerType==='event-based'?'Event-Based Nudges':'Batch Nudges'}`} / <b style="color:var(--neutral-800);">${d.name}</b></div>
     </div>
     <div style="display:flex;gap:28px;align-items:flex-start;">
       <div style="flex:1;min-width:0;">
@@ -9155,7 +9490,7 @@ function renderNudgeView(){
             <p class="page-sub">${d.description||''}</p>
           </div>
           <div class="dropdown-wrap">
-            <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
+            <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
             <div class="dropdown-menu">
               <div class="dropdown-menu-item" onclick="handleNudgeAction('${d.id}','duplicate')">Duplicate</div>
               <div class="dropdown-menu-item ${d.status==='PENDING_REVIEW'?'disabled':''}" onclick="openNudgeEdit('${d.id}')">Edit</div>
@@ -9789,8 +10124,8 @@ const JOURNEY_VARIANTS_BY_TYPE = {
   CARD_ACTIVATION:['7-Day Activation Push'], REACTIVATION:['60-Day Dormant Win-back'],
 };
 const BATCH_STATUS_META = {
-  ACTIVE:{label:'Active', badge:'success'}, SCHEDULED:{label:'Scheduled', badge:'info'},
-  COMPLETED:{label:'Completed', badge:'gray'}, TERMINATED:{label:'Terminated', badge:'error'}, DRAFT:{label:'Draft', badge:'gray'},
+  ACTIVE:{label:'Active', badge:'success'}, SCHEDULED:{label:'Scheduled', badge:'scheduled'},
+  COMPLETED:{label:'Completed', badge:'success'}, TERMINATED:{label:'Terminated', badge:'gray'}, DRAFT:{label:'Draft', badge:'draft'},
 };
 
 // Incentive-Control-Group-PRD.md. Sample results for one incentive: test and
@@ -9932,7 +10267,7 @@ function renderJbList(){
       <td><span class="badge ${sm.badge}">${sm.label}</span></td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" onclick="jbState.openDropdown=jbState.openDropdown==='${b.id}'?null:'${b.id}';renderJbList()">⋮</div>
+          <div class="dropdown-trigger" onclick="jbState.openDropdown=jbState.openDropdown==='${b.id}'?null:'${b.id}';renderJbList()">⋯</div>
           <div class="dropdown-menu ${jbState.openDropdown===b.id?'open':''}">
             <div class="dropdown-menu-item" onclick="showToast('\\'' + '${b.name}'.replace(/'/g,'') + '\\' duplicated as a new draft.');jbState.openDropdown=null;renderJbList()">Duplicate</div>
             ${b.status!=='TERMINATED'?`<div class="dropdown-menu-item" onclick="jbState.openDropdown=null;openBatchEdit('${b.id}')">Edit</div>`:''}
@@ -9986,15 +10321,7 @@ function renderBatchWizard(){
   let rail = `<div class="wiz-rail-back" onclick="switchPage('jb-list')">${ic('external')} Back to ${inEmi()?'Cohorts':'Journeys'}</div>
     <div class="wiz-rail-title">${bwiz.isEdit?'Edit Batch':'New Batch'}</div>
     <div class="wiz-rail-sub">${bwiz.draft.journeyTitle || 'Batch Creation'}</div>`;
-  BATCH_STEPS.forEach((s,i)=>{
-    if(s.group!==lastGroup && s.group && !inEmi()){ rail+=`<div class="wiz-group-label">${s.group}</div>`; }
-    lastGroup=s.group;
-    const state = i<bwiz.stepIdx?'done':i===bwiz.stepIdx?'current':'upcoming';
-    rail += `<div class="wiz-step" onclick="bwizGoStep(${i})">
-      <div class="wiz-step-dotcol"><div class="wiz-step-dot ${state}">${state==='done'?'✓':i+1}</div>${i<BATCH_STEPS.length-1?`<div class="wiz-step-line ${state==='done'?'done':''}"></div>`:''}</div>
-      <div class="wiz-step-body"><div class="wiz-step-label ${state}">${s.label}</div></div>
-    </div>`;
-  });
+  rail += stepRail(BATCH_STEPS, bwiz.stepIdx, 'bwizGoStep', !inEmi());
   document.getElementById('jbWizRail').innerHTML = rail;
   document.getElementById('jbWizMid').innerHTML = `<div class="wiz-mid-inner" id="jbWizStepBody" style="max-width:680px;"></div>`;
   renderBatchWizStep(cur.id);
@@ -10406,7 +10733,7 @@ function renderIncentiveView(d, i, opts){
   const row = ([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
   const elig = (i.eligibility||[]).map(formatEligibilityCriteria).filter(Boolean).map(x=>x.replace(/ [<>=]+ (?=[A-Z])/,' ').replace(/(Equals|Greater|Lesser)/,w=>w.toLowerCase()));
   document.getElementById(opts.root||'jbViewRoot').innerHTML = `
-    ${opts.bare ? '' : `<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">${opts.crumb || `Journeys / <button class="cg-back" onclick="closeIncentiveView()">${escIncentiveText(d.name)}</button> / Incentives`} / <b style="color:var(--neutral-800);">${escIncentiveText(i.name)}</b></div>`}
+    ${opts.bare ? '' : `<div class="crumb">${opts.crumb || `Journeys / <button class="cg-back" onclick="closeIncentiveView()">${escIncentiveText(d.name)}</button> / Incentives`} / <b style="color:var(--neutral-800);">${escIncentiveText(i.name)}</b></div>`}
     <h1 class="page-title">${escIncentiveText(i.name)}</h1>
     ${i.description?`<p class="page-sub">${escIncentiveText(i.description)}</p>`:''}
     <div class="view-status-row" style="justify-content:space-between;"><div style="display:flex;gap:10px;align-items:center;"><span class="badge ${sm.badge}">${sm.label}</span><span class="mono" style="font-size:12px;">${i.id}</span></div>
@@ -10529,7 +10856,7 @@ function renderReports(){
 function renderReportView(root, x){
   const row = (k,v)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
   root.innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="repUi.id='';renderReports()">Reports</button> / <b style="color:var(--neutral-800);">${repEsc(x.name)}</b></div>
+    <div class="crumb">EMI Management / <button class="cg-back" onclick="repUi.id='';renderReports()">Reports</button> / <b style="color:var(--neutral-800);">${repEsc(x.name)}</b></div>
     <div class="page-header"><div><h1 class="page-title">${repEsc(x.name)}</h1>${x.description?`<p class="page-sub">${repEsc(x.description)}</p>`:''}</div>
       <div style="display:flex;gap:8px;flex-shrink:0;"><button class="btn secondary" onclick="repOpenForm('${x.id}')">Edit</button><button class="btn secondary" onclick="repUi.ask=true;renderReports()">Delete</button></div></div>
     ${repUi.ask ? `<div class="wiz-warn" role="alert" style="margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;"><div><b>Delete ${repEsc(x.name)}?</b> No more files will be sent.</div>
@@ -10620,7 +10947,7 @@ function renderReportForm(root){
   const pick = (on, title, sub, click)=>`<div class="pick-card ${on?'sel':''}" role="button" tabindex="0" onclick="${click}" onkeydown="if(event.key==='Enter'){${click}}"><div><div class="pick-card-title">${title}</div><div class="pick-card-sub">${sub}</div></div></div>`;
   const cohorts = emiCohorts().filter(b=>b.status!=='DRAFT');
   root.innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="repUi.form=null;repUi.id='';renderReports()">Reports</button> / <b style="color:var(--neutral-800);">${ed?`Edit ${repEsc(f.name)}`:'Create Report'}</b></div>
+    <div class="crumb">EMI Management / <button class="cg-back" onclick="repUi.form=null;repUi.id='';renderReports()">Reports</button> / <b style="color:var(--neutral-800);">${ed?`Edit ${repEsc(f.name)}`:'Create Report'}</b></div>
     <h1 class="page-title" style="margin-bottom:4px;">${ed?`Edit ${repEsc(f.name)}`:'Create Report'}</h1><p class="page-sub" style="margin-bottom:20px;">A CSV file of the fields you choose, sent on a schedule.</p>
     ${f.error ? `<div class="wiz-warn cp-error" role="alert" style="margin-bottom:16px;max-width:860px;">${repEsc(f.error)}</div>` : ''}
     <div style="display:grid;gap:20px;max-width:860px;">
@@ -10790,7 +11117,7 @@ const ISSUER_NAMES = { IBL:'IndusInd Bank (IBL)', YES:'Yes Bank' };
 let emiIssuer = (()=>{ try{ return localStorage.getItem('emiIssuer')==='YES' ? 'YES' : 'IBL'; }catch(e){ return 'IBL'; } })();
 const issuerName = ()=>ISSUER_NAMES[emiIssuer];
 const issuerProgs = ()=>PROGRAM_OPTIONS[issuerName()] || [];
-const issuerPick = ()=>`<div class="viewing-as"><label for="issuerPick-${currentPage}">Issuer</label><select id="issuerPick-${currentPage}" onchange="setEmiIssuer(this.value)">${Object.entries(ISSUER_NAMES).map(([k,v])=>`<option value="${k}" ${emiIssuer===k?'selected':''}>${v}</option>`).join('')}</select></div>`;
+const issuerPick = ()=>`<div class="viewing-as"><label for="issuerPick-${currentPage}">Issuer Name</label><select id="issuerPick-${currentPage}" onchange="setEmiIssuer(this.value)">${Object.entries(ISSUER_NAMES).map(([k,v])=>`<option value="${k}" ${emiIssuer===k?'selected':''}>${v}</option>`).join('')}</select></div>`;
 function setEmiIssuer(v){
   emiIssuer = v; viewingAs = v; viewingAsAnalytics = v;
   try{ localStorage.setItem('emiIssuer', v); }catch(e){}
@@ -10806,12 +11133,17 @@ function setEmiIssuer(v){
 let PLAN_SEQ = 101;
 const PLAN_MASTER = [12,13,14,16,17,18,21].map((roi,i)=>({ id:`PLN-${PLAN_SEQ++}`, code:`IBLT2E${String(i+1).padStart(2,'0')}`, product:'Txn-to-EMI', allPrograms:true, programs:[], tenures:'3, 6, 9, 12', roi, fee:'1% (min ₹199)', min:2000, max:500000 }))
   .concat([{ id:`PLN-${PLAN_SEQ++}`, code:'IBLOS01', product:'OS-to-EMI', programs:['Signature Rewards'], tenures:'6, 12, 18, 24', roi:16, fee:'1.5% (min ₹299)', min:2000, max:1000000 }]);
-let planState = { program:'', menu:false, search:'' };
+let planState = { program:'', product:'', tenure:'', roi:'', menu:false, search:'' };
 let PLAN_UPLOADS = [{ file:'ibl_plan_master_aug.csv', by:'Ananya Iyer', on:'31 Jul 2026, 18:20', plans:8 }];
 function renderPlans(){
   const progs = issuerProgs();
   const q = (planState.search||'').trim().toLowerCase();
-  const list = PLAN_MASTER.filter(p=>(p.issuer||'IBL')===emiIssuer).filter(p=>(!planState.program || p.allPrograms || p.programs.includes(planState.program)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
+  const mine = PLAN_MASTER.filter(p=>(p.issuer||'IBL')===emiIssuer), ps = planState;
+  const tens = p=>p.tenures.split(',').map(x=>x.trim());
+  const tenOpts = [...new Set(mine.flatMap(tens))].sort((a,b)=>a-b), roiOpts = [...new Set(mine.map(p=>p.roi))].sort((a,b)=>a-b);
+  const list = mine.filter(p=>(!ps.program || p.allPrograms || p.programs.includes(ps.program)) && (!ps.product || p.product===ps.product) && (!ps.tenure || tens(p).includes(ps.tenure)) && (ps.roi==='' || p.roi===Number(ps.roi)) && (!q || p.code.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
+  const filtered = ps.program || ps.product || ps.tenure || ps.roi!=='' || q;
+  const sel = (key,label,opts,fmt=x=>x)=>`<select id="planFilter-${key}" style="min-width:0;width:150px;" aria-label="${label}" onchange="planState.${key}=this.value;listReset('plans');renderPlans()"><option value="">All ${label.toLowerCase()}</option>${opts.map(x=>`<option value="${escIncentiveText(String(x))}" ${String(ps[key])===String(x)?'selected':''}>${escIncentiveText(fmt(x))}</option>`).join('')}</select>`;
   const pg = listPage('plans', list, renderPlans);
   document.getElementById('plansRoot').innerHTML = `
     <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Plans</h1><p class="page-sub">The EMI plans the bank can book, and the programs each one applies to.</p></div>
@@ -10823,10 +11155,10 @@ function renderPlans(){
             <button type="button" onclick="openPlanCreate('upload')"><strong>Upload plan master</strong><span>Upload the bank’s full plan master as a CSV file.</span></button>
           </div>` : ''}
       </div></div></div>
-    <div class="filters">${searchBox('planSearch', planState.search, 'Search plan code or ID', "planState.search=this.value;listReset('plans');renderPlans()")}<select id="planProgramFilter" aria-label="Program" onchange="planState.program=this.value;listReset('plans');renderPlans()"><option value="">All programs</option>${progs.map(x=>`<option ${planState.program===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="filters">${searchBox('planSearch', planState.search, 'Search plan code or ID', "planState.search=this.value;listReset('plans');renderPlans()").replace('max-width:320px;','width:240px;')}<select id="planProgramFilter" aria-label="Program" onchange="planState.program=this.value;listReset('plans');renderPlans()"><option value="">All programs</option>${progs.map(x=>`<option ${planState.program===x?'selected':''}>${x}</option>`).join('')}</select>${sel('product','Products',['Txn-to-EMI','Multi-Txn-to-EMI','OS-to-EMI'])}${sel('tenure','Tenures',tenOpts,x=>`${x} months`)}${sel('roi','Interest rates',roiOpts,x=>`${x}%`)}${filtered ? `<button class="btn secondary small" onclick="Object.assign(planState,{program:'',product:'',tenure:'',roi:'',search:''});listReset('plans');renderPlans()">Clear Filters</button>` : ''}</div>
     <div class="table-wrap"><table><thead><tr><th>Plan Code</th><th>Plan ID</th><th>Product</th><th>Programs</th><th>Tenures (months)</th><th>Interest Rate</th><th>Processing Fee</th><th>Minimum Amount</th><th>Maximum Amount</th><th style="width:48px;"></th></tr></thead>
     <tbody>${pg.rows.map(p=>`<tr style="cursor:default;"><td class="mono">${escIncentiveText(p.code)}</td><td class="mono" style="color:var(--gray-500);font-size:12px;white-space:nowrap;">${p.id}</td><td>${p.product}</td><td>${p.allPrograms?'All programs':p.programs.length>1?`${escIncentiveText(p.programs[0])} +${p.programs.length-1} more`:escIncentiveText(p.programs[0]||'—')}</td><td>${escIncentiveText(p.tenures)}</td><td>${p.roi}%</td><td>${escIncentiveText(p.fee)}</td><td>₹${p.min.toLocaleString('en-IN')}</td><td>₹${p.max.toLocaleString('en-IN')}</td><td style="padding:6px 8px;"><button type="button" class="cp-act" aria-label="Edit ${escIncentiveText(p.code)}" onclick="openPlanEdit('${p.id}')">${ic('pencil')}<span class="cp-tip">Edit</span></button></td></tr>`).join('')
-      || `<tr><td colspan="10"><div class="placeholder">${q ? 'No plan matches.' : 'No plans for this program yet.'}</div></td></tr>`}</tbody></table></div>
+      || `<tr><td colspan="10"><div class="placeholder">${filtered ? 'No plan matches these filters.' : 'No plans yet.'}</div></td></tr>`}</tbody></table></div>
     ${pg.foot}
     <p class="card-sub" style="margin-top:10px;">An incentive’s rate only works if a plan for that program has that rate.</p>`;
 }
@@ -10873,7 +11205,7 @@ function renderPlanCreate(){
   if(!planDraft) planDraft = { mode:'one', uploadTab:'upload', file:'', code:'', product:'Txn-to-EMI', programs:[], tenures:'', roi:'', feePct:'', feeMin:'', min:'', max:'', error:'' };
   const d = planDraft, progs = issuerProgs();
   const root = document.getElementById('planCreateRoot');
-  const crumb = last=>`<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="switchPage('plans-list')">EMI Plans</button> / <b style="color:var(--neutral-800);">${last}</b></div>`;
+  const crumb = last=>`<div class="crumb">EMI Management / <button class="cg-back" onclick="switchPage('plans-list')">EMI Plans</button> / <b style="color:var(--neutral-800);">${last}</b></div>`;
   if(d.mode==='upload'){
     const tab = (id,label)=>`<div class="tab ${d.uploadTab===id?'active':''}" onclick="planDraft.uploadTab='${id}';renderPlanCreate()">${label}</div>`;
     root.innerHTML = `${crumb('Upload Plan Master')}
@@ -10882,7 +11214,7 @@ function renderPlanCreate(){
       ${d.uploadTab==='upload' ? `
         <div class="card"><p class="card-sub" style="margin-top:0;">Upload the bank’s full plan master as a CSV file.</p>
           <div class="upload-box" role="button" tabindex="0" onclick="planDraft.file='ibl_plan_master_dec.csv';renderPlanCreate()">${ic('file')}<div>${d.file||'Click to choose a .csv file'}</div></div></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;"><button class="btn secondary" onclick="switchPage('plans-list')">Cancel</button>
+        <div class="wiz-footer" style="left:256px;"><button class="btn secondary" onclick="switchPage('plans-list')">Cancel</button>
           <button class="btn primary" ${d.file?'':'disabled style="opacity:.5;cursor:not-allowed;"'} onclick="if(planDraft.file){PLAN_UPLOADS.unshift({file:planDraft.file,by:'Ananya Iyer',on:'Today',plans:PLAN_MASTER.length});switchPage('plans-list');showToast('Plan master uploaded.')}">Upload</button></div>`
       : `<div class="table-wrap"><table><thead><tr><th>File</th><th>Uploaded By</th><th>Uploaded On</th></tr></thead>
           <tbody>${PLAN_UPLOADS.map(u=>`<tr style="cursor:default;"><td class="mono">${u.file}</td><td>${u.by}</td><td>${u.on}</td></tr>`).join('')}</tbody></table></div>`}`;
@@ -10893,19 +11225,18 @@ function renderPlanCreate(){
   const ed = !!d.editing;
   const was = ed && PLAN_MASTER.find(p=>p.id===d.editing);
   root.innerHTML = `${crumb(ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch')}
-    <h1 class="page-title" style="margin-bottom:4px;">${ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch'}</h1>${ed ? `<div class="mono" style="font-size:12px;color:var(--gray-500);margin-bottom:6px;">${d.editing}</div>` : ''}<p class="page-sub" style="margin-bottom:20px;">${ed ? 'Changes apply to new requests only. EMIs already booked keep their terms.' : 'Add one EMI plan and choose the programs it applies to.'}</p>
+    <h1 class="page-title" style="margin-bottom:4px;">${ed ? `Edit ${escIncentiveText(was.code)}` : 'Create from scratch'}</h1><p class="page-sub" style="margin-bottom:20px;">${ed ? 'Changes apply to new requests only.' : 'Add one EMI plan and choose the programs it applies to.'}</p>
     ${d.error ? `<div class="wiz-warn cp-error" role="alert" style="margin-bottom:16px;">${escIncentiveText(d.error)}</div>` : ''}
-    <div class="card">
+    <div style="max-width:640px;">
       ${input('code','Plan Code','The bank’s code for this plan','e.g. IBLT2E08')}
       <div class="f-group"><label class="f-label" for="plan-product">Product</label>
         <select class="f-input" id="plan-product" onchange="planDraft.product=this.value">${['Txn-to-EMI','Multi-Txn-to-EMI','OS-to-EMI'].map(x=>`<option ${d.product===x?'selected':''}>${x}</option>`).join('')}</select></div>
       ${planProgramsHtml(d, progs)}
-      ${input('tenures','Tenures (months)','Separate with commas','e.g. 3, 6, 9, 12')}
-      <div class="f-row2">${input('roi','Interest Rate (%)','','e.g. 14','inputmode="decimal"')}${input('feePct','Processing Fee (%)','','e.g. 1','inputmode="decimal"')}</div>
-      <div class="f-row2">${input('feeMin','Minimum Processing Fee (₹)','','e.g. 199','inputmode="numeric"')}<div></div></div>
+      <div class="f-row2">${input('tenures','Tenures (months)','','e.g. 3, 6, 9, 12')}${input('roi','Interest Rate (%)','','e.g. 14','inputmode="decimal"')}</div>
+      <div class="f-row2">${input('feePct','Processing Fee (%)','','e.g. 1','inputmode="decimal"')}${input('feeMin','Minimum Processing Fee (₹)','','e.g. 199','inputmode="numeric"')}</div>
       <div class="f-row2">${input('min','Minimum Amount (₹)','','e.g. 2000','inputmode="numeric"')}${input('max','Maximum Amount (₹)','','e.g. 500000','inputmode="numeric"')}</div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;"><button class="btn secondary" onclick="switchPage('plans-list')">Cancel</button><button class="btn primary" onclick="savePlan()">${ed ? 'Save Changes' : 'Create Plan'}</button></div>`;
+    <div class="wiz-footer" style="left:256px;"><button class="btn secondary" onclick="switchPage('plans-list')">Cancel</button><button class="btn primary" onclick="savePlan()">${ed ? 'Save Changes' : 'Create Plan'}</button></div>`;
 }
 function savePlan(){
   const d = planDraft, num = v=>v!=='' && !isNaN(Number(v)) && Number(v)>=0;
@@ -11106,11 +11437,12 @@ function rulesEditor(id){
   if(id==='merchants') return `<label class="f-label" for="rule-merchants">Merchant IDs to leave out</label><div class="f-hint" style="margin:0 0 6px;">One shop or brand each, separate with commas. To leave out a whole type of business, use merchant categories.</div><input class="f-input" id="rule-merchants" value="${escIncentiveText(d.merchants)}" placeholder="None" oninput="rulesUi.draft.merchants=this.value">`;
   const left = Object.keys(MCC_NAMES).filter(m=>!d.mccs.includes(m));
   return `<span class="f-label">Merchant categories to leave out</span>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;">${d.mccs.map(m=>`<span class="msel-chip" style="background:var(--gray-100);color:var(--neutral-800);">${MCC_NAMES[m]||'MCC'} (${m}) <button aria-label="Remove ${MCC_NAMES[m]||m}" style="border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:14px;padding:0 0 0 4px;" onclick="rulesUi.draft.mccs=rulesUi.draft.mccs.filter(x=>x!=='${m}');renderRulesDrawer()">✕</button></span>`).join('') || '<span class="f-hint" style="margin:0;">None left out</span>'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;">${d.mccs.map(m=>`<span class="msel-chip" style="background:var(--gray-100);color:var(--neutral-800);">${MCC_NAMES[m]||'MCC'} (${m}) <button aria-label="Remove ${MCC_NAMES[m]||m}" style="border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:14px;padding:0 0 0 4px;" onclick="rulesUi.draft.mccs=rulesUi.draft.mccs.filter(x=>x!=='${m}');rulesRerender()">✕</button></span>`).join('') || '<span class="f-hint" style="margin:0;">None left out</span>'}</div>
     <div style="display:flex;gap:8px;max-width:420px;"><select class="f-input" id="rule-mcc" aria-label="Add a merchant category"><option value="">Add a merchant category</option>${left.map(m=>`<option value="${m}">${MCC_NAMES[m]} (${m})</option>`).join('')}</select>
-    <button class="btn secondary small" onclick="const v=document.getElementById('rule-mcc').value;if(v){rulesUi.draft.mccs=[...rulesUi.draft.mccs,v];renderRulesDrawer()}">Add</button></div>`;
+    <button class="btn secondary small" onclick="const v=document.getElementById('rule-mcc').value;if(v){rulesUi.draft.mccs=[...rulesUi.draft.mccs,v];rulesRerender()}">Add</button></div>`;
 }
 // Each rule is edited in a side panel.
+function rulesRerender(){ if(rulesUi.editing) renderRulesDrawer(); else rsRender(); }
 function rulesStartEdit(id){ rulesUi.editing = id; rulesUi.draft = JSON.parse(JSON.stringify(ruleSet(rulesUi.setId).rules)); renderRulesDrawer(); }
 function rulesCloseEdit(){ rulesUi.editing = null; rulesUi.draft = null; closeSideDrawer(); }
 function renderRulesDrawer(){
@@ -11139,12 +11471,11 @@ function rulesAppliesTo(set){
 }
 function renderEmiRules(){
   const root = document.getElementById('rulesRoot');
-  if(rulesUi.create) return renderRuleSetCreate(root);
   const set = rulesUi.setId && ruleSet(rulesUi.setId);
   if(set) return renderRuleSet(root, set);
   root.innerHTML = `
     <div class="page-header"><div style="min-width:0;"><h1 class="page-title">EMI Rules</h1><p class="page-sub">Which transactions and outstanding amounts customers can convert to EMI. Each program follows one rule set.</p></div>
-      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="rulesUi.create={name:'',programs:[],search:'',error:''};renderEmiRules()">+ Create Rule Set</button></div></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="rsStart()">+ Create Rule Set</button></div></div>
     <div class="filters"><input class="f-input" id="rulesSearch" type="search" placeholder="Search rule sets or programs" aria-label="Search rule sets or programs" style="max-width:360px;" value="${escIncentiveText(rulesUi.search||'')}" oninput="rulesUi.search=this.value;listReset('rulesets');rulesListBody()"></div>
     <div class="table-wrap"><table><thead><tr><th>Rule Set</th><th>Programs</th><th>Last Updated</th></tr></thead><tbody id="rulesListBody"></tbody></table></div><div id="rulesListFoot"></div>
 `;
@@ -11162,7 +11493,7 @@ function rulesListBody(){
     return { x, progs, byProg, show: !q || x.name.toLowerCase().includes(q) || byProg.length };
   }).filter(h=>h.show);
   const pg = listPage('rulesets', hits, rulesListBody);
-  document.getElementById('rulesListBody').innerHTML = pg.rows.map(({x,progs,byProg})=>`<tr tabindex="0" onclick="rulesUi.setId='${x.id}';rulesUi.tab='txn';renderEmiRules()" onkeydown="if(event.key==='Enter'){rulesUi.setId='${x.id}';renderEmiRules()}">
+  document.getElementById('rulesListBody').innerHTML = pg.rows.map(({x,progs,byProg})=>`<tr tabindex="0" onclick="rulesUi.setId='${x.id}';rulesUi.tab='txn';rulesUi.progSearch='';listReset('rsprogs');renderEmiRules()" onkeydown="if(event.key==='Enter'){rulesUi.setId='${x.id}';renderEmiRules()}">
       <td><b>${escIncentiveText(x.name)}</b>${x.isDefault?'<div class="f-hint" style="margin:2px 0 0;">Every program not in another set</div>':''}</td>
       <td>${progs.length} program${progs.length===1?'':'s'}${byProg.length ? `<div class="f-hint" style="margin:2px 0 0;">Includes ${byProg.slice(0,3).map(escIncentiveText).join(', ')}${byProg.length>3?` and ${byProg.length-3} more`:''}</div>` : ''}</td>
       <td>${x.updated}</td></tr>`).join('')
@@ -11170,51 +11501,108 @@ function rulesListBody(){
   document.getElementById('rulesListFoot').innerHTML = pg.foot;
 }
 function renderRuleSet(root, set){
-  const rows = RULE_DEFS[rulesUi.tab].map(r=>`<div class="rule-row">
+  const rows = (RULE_DEFS[rulesUi.tab]||[]).map(r=>`<div class="rule-row">
       <div class="rule-label">${r.label}</div><div class="rule-body">${r.read(set.rules)}</div>
       <div><button type="button" class="cp-act" aria-label="Edit ${r.label}" onclick="rulesStartEdit('${r.id}')">${ic('pencil')}<span class="cp-tip">Edit</span></button></div></div>`).join('');
   const tab = (id,label)=>`<div class="tab ${rulesUi.tab===id?'active':''}" onclick="rulesUi.tab='${id}';renderEmiRules()">${label}</div>`;
+  // Programs: Default covers every program not in another set.
+  const taken = new Set(rsAll().filter(x=>!x.isDefault).flatMap(x=>x.programs));
+  const progs = set.isDefault ? issuerProgs().filter(x=>!taken.has(x)) : set.programs;
+  let body = '';
+  if(rulesUi.tab==='programs'){
+    const q = (rulesUi.progSearch||'').trim().toLowerCase(), shown = progs.filter(x=>x.toLowerCase().includes(q));
+    const pg = listPage('rsprogs', shown, renderEmiRules);
+    body = `<div class="filters">${searchBox('rsProgSearch', rulesUi.progSearch, 'Search programs', "rulesUi.progSearch=this.value;listReset('rsprogs');renderEmiRules()")}</div>
+      <div class="table-wrap"><table><thead><tr><th>Program</th></tr></thead><tbody>${pg.rows.map(x=>`<tr style="cursor:default;"><td>${escIncentiveText(x)}</td></tr>`).join('')
+        || `<tr><td><div class="placeholder">${q ? 'No program matches.' : 'No programs.'}</div></td></tr>`}</tbody></table></div>${pg.foot}`;
+  } else body = `<div class="card" style="padding-top:6px;padding-bottom:6px;">${rows}</div>`;
   root.innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="rulesUi.setId='';renderEmiRules()">EMI Rules</button> / <b style="color:var(--neutral-800);">${escIncentiveText(set.name)}</b></div>
+    <div class="crumb">EMI Management / <button class="cg-back" onclick="rulesUi.setId='';renderEmiRules()">EMI Rules</button> / <b style="color:var(--neutral-800);">${escIncentiveText(set.name)}</b></div>
     <div class="page-header"><div style="min-width:0;"><h1 class="page-title">${escIncentiveText(set.name)}</h1>
       <p class="page-sub">${set.isDefault ? 'Applies to every program that isn’t in another rule set.' : `Applies to ${set.programs.length} program${set.programs.length===1?'':'s'}.`}</p></div>
       ${set.isDefault ? '' : `<div style="display:flex;gap:8px;flex-shrink:0;"><button class="btn secondary" onclick="rulesEditPrograms('${set.id}')">Edit Programs</button><button class="btn secondary" onclick="rulesDeleteAsk('${set.id}')">Delete</button></div>`}</div>
     <div id="rulesDeleteAsk"></div>
-    ${set.isDefault ? '' : `<div class="card" style="margin-bottom:16px;"><p class="card-title" style="margin-bottom:8px;">Programs</p><div style="display:flex;flex-wrap:wrap;gap:6px;">${set.programs.map(x=>`<span class="msel-chip" style="background:var(--gray-100);color:var(--neutral-800);">${escIncentiveText(x)}</span>`).join('')}</div></div>`}
-    <div class="tabs">${tab('txn','Transaction to EMI')}${tab('os','Outstanding to EMI')}</div>
-    <div class="card" style="padding-top:6px;padding-bottom:6px;">${rows}</div>`;
+    <div class="tabs">${tab('txn','Transaction to EMI')}${tab('os','Outstanding to EMI')}${tab('programs',`Programs (${progs.length})`)}</div>
+    ${body}`;
 }
-// Programs already in another set are shown but can't be picked, with the set they're in.
-function rulesProgramPicker(c, selfId){
-  const q = (c.search||'').toLowerCase(), progs = issuerProgs().filter(x=>x.toLowerCase().includes(q));
-  return progs.map(x=>{ const other = rsAll().find(s=>!s.isDefault && s.id!==selfId && s.programs.includes(x));
-    return `<label ${other?'style="color:var(--gray-400);"':''}><input type="checkbox" ${c.programs.includes(x)?'checked':''} ${other?'disabled':''} onchange="rulesUi.create.programs=this.checked?[...rulesUi.create.programs,${JSON.stringify(x).replace(/"/g,'&quot;')}]:rulesUi.create.programs.filter(p=>p!==${JSON.stringify(x).replace(/"/g,'&quot;')});document.getElementById('rsCount').textContent=rulesUi.create.programs.length+' selected'"> ${escIncentiveText(x)}${other?` <span class="f-hint" style="margin:0;">(in ${escIncentiveText(other.name)})</span>`:''}</label>`; }).join('') || '<div class="f-hint">No programs match.</div>';
+/* Create Rule Set: a wizard. Name and programs, then the two sets of rules
+   (filled in from Default and editable here, so what the rule set does is
+   visible before it exists), then a review. Edit Programs reuses step one. */
+const RS_STEPS = [{id:'BASICS',label:'Basic Details'},{id:'TXN',label:'Transaction to EMI'},{id:'OS',label:'Outstanding to EMI'},{id:'REVIEW',label:'Review'}];
+function rsSteps(){ return rulesUi.create.editId ? [{id:'BASICS',label:'Programs'}] : RS_STEPS; }
+function rsStart(){ rulesUi.create = { name:'', programs:[], search:'', step:0, tried:{} }; rulesUi.editing = null; rulesUi.draft = JSON.parse(JSON.stringify(rsDefault().rules)); switchPage('rs-create'); rsRender(); }
+function rulesEditPrograms(id){ const s = ruleSet(id); rulesUi.create = { editId:id, name:s.name, programs:[...s.programs], search:'', step:0, tried:{} }; rulesUi.editing = null; switchPage('rs-create'); rsRender(); }
+function rsExit(){ const id = rulesUi.create && rulesUi.create.editId; rulesUi.create = null; rulesUi.draft = null; rulesUi.setId = id || rulesUi.setId; switchPage('rules-emi'); }
+function rsAvailable(c){ const taken = new Set(rsAll().filter(x=>!x.isDefault && x.id!==c.editId).flatMap(x=>x.programs)); return issuerProgs().filter(x=>!taken.has(x)); }
+function rsErrors(id){
+  const c = rulesUi.create, d = rulesUi.draft, e = {};
+  if(id==='BASICS'){
+    if(!c.editId && !c.name.trim()) e.name = 'Enter a name.';
+    else if(!c.editId && rsAll().some(x=>x.name.toLowerCase()===c.name.trim().toLowerCase())) e.name = 'Another rule set already has this name.';
+    if(!c.programs.length) e.programs = 'Choose at least one program.';
+  }
+  const whole = k=>d[k]!=='' && !/^\d+$/.test(String(d[k]).trim());
+  if(id==='TXN'){ if(whole('txnMin')||whole('txnMax')) e.amount = 'Enter whole rupees.'; else if(d.txnMin && d.txnMax && +d.txnMin >= +d.txnMax) e.amount = 'The maximum must be more than the minimum.';
+    if(whole('ageDays')) e.age = 'Enter a whole number of days.'; }
+  if(id==='OS'){ if(whole('osMin')||whole('osMax')) e.osAmount = 'Enter whole rupees.'; else if(d.osMin && d.osMax && +d.osMin >= +d.osMax) e.osAmount = 'The maximum must be more than the minimum.'; }
+  return e;
 }
-function renderRuleSetCreate(root){
-  const c = rulesUi.create, editing = c.editId && ruleSet(c.editId);
-  root.innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">EMI Management / <button class="cg-back" onclick="rulesUi.create=null;renderEmiRules()">EMI Rules</button> / <b style="color:var(--neutral-800);">${editing?`Edit ${escIncentiveText(editing.name)}`:'Create Rule Set'}</b></div>
-    <h1 class="page-title" style="margin-bottom:4px;">${editing?'Edit Programs':'Create Rule Set'}</h1><p class="page-sub" style="margin-bottom:20px;">${editing?'Choose the programs this rule set applies to.':'Name the rule set and choose its programs. Its rules start as a copy of Default.'}</p>
-    ${c.error ? `<div class="wiz-warn cp-error" role="alert" style="margin-bottom:16px;">${escIncentiveText(c.error)}</div>` : ''}
-    <div class="card" style="max-width:760px;">
-      ${editing ? '' : `<div class="f-group"><label class="f-label" for="rsName">Name</label><input class="f-input" id="rsName" value="${escIncentiveText(c.name)}" placeholder="e.g. Premium cards" oninput="rulesUi.create.name=this.value"></div>`}
-      <div class="f-group"><span class="f-label">Programs</span><div class="prog-pick">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;"><input class="f-input" type="search" placeholder="Search programs" aria-label="Search programs" value="${escIncentiveText(c.search)}" oninput="rulesUi.create.search=this.value;document.getElementById('rsList').innerHTML=rulesProgramPicker(rulesUi.create, rulesUi.create.editId)" style="max-width:320px;">
-        <span class="f-hint" id="rsCount" style="margin:0;">${c.programs.length} selected</span></div>
-        <div class="prog-list" id="rsList">${rulesProgramPicker(c, c.editId)}</div></div></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:20px;max-width:760px;justify-content:flex-end;"><button class="btn secondary" onclick="rulesUi.create=null;renderEmiRules()">Cancel</button><button class="btn primary" onclick="rulesSaveSet()">${editing?'Save':'Create Rule Set'}</button></div>`;
+function rsGoStep(i){
+  const c = rulesUi.create, steps = rsSteps();
+  for(let k=c.step; k<i; k++){ if(Object.keys(rsErrors(steps[k].id)).length){ c.tried[steps[k].id] = true; c.step = k; rsRender(); return; } }
+  c.step = i; rsRender();
 }
-function rulesEditPrograms(id){ const s = ruleSet(id); rulesUi.create = { editId:id, name:s.name, programs:[...s.programs], search:'', error:'' }; renderEmiRules(); }
-function rulesSaveSet(){
-  const c = rulesUi.create;
-  c.error = !c.editId && !c.name.trim() ? 'Enter a name.'
-    : !c.editId && rsAll().some(x=>x.name.toLowerCase()===c.name.trim().toLowerCase()) ? 'Another rule set already has this name.'
-    : !c.programs.length ? 'Choose at least one program.' : '';
-  if(c.error){ renderEmiRules(); return; }
-  if(c.editId){ const s = ruleSet(c.editId); s.programs = c.programs; s.updated = 'Today'; rulesUi.create = null; rulesUi.setId = s.id; renderEmiRules(); showToast('Programs saved.'); return; }
-  const s = { id:`RS-${Math.max(++RULE_SET_SEQ, ...EMI_RULE_SETS.map(x=>+x.id.split('-')[1]+1))}`, issuer:emiIssuer, name:c.name.trim(), programs:c.programs, rules: JSON.parse(JSON.stringify(rsDefault().rules)), updated:'Today' };
-  EMI_RULE_SETS.push(s); rulesUi.create = null; rulesUi.setId = s.id; rulesUi.tab = 'txn'; renderEmiRules(); showToast('Rule set created.');
+function rsProgList(){
+  const c = rulesUi.create, q = (c.search||'').toLowerCase(), list = rsAvailable(c).filter(x=>x.toLowerCase().includes(q));
+  return list.map(x=>{ const v = JSON.stringify(x).replace(/"/g,'&quot;');
+    return `<label><input type="checkbox" ${c.programs.includes(x)?'checked':''} onchange="rulesUi.create.programs=this.checked?[...rulesUi.create.programs,${v}]:rulesUi.create.programs.filter(p=>p!==${v});document.getElementById('rsCount').textContent=rulesUi.create.programs.length+' selected'"> ${escIncentiveText(x)}</label>`; }).join('') || '<div class="f-hint">No programs match.</div>';
+}
+function rsRender(){
+  const c = rulesUi.create; if(!c) return;
+  const steps = rsSteps(), cur = steps[c.step], err = c.tried[cur.id] ? rsErrors(cur.id) : {}, d = rulesUi.draft;
+  const E = m=>m ? `<div class="f-hint" style="color:var(--error-text);">${m}</div>` : '';
+  document.getElementById('rsRail').innerHTML = `
+    <div class="wiz-rail-back" onclick="rsExit()">${ic('external')} Back to ${c.editId ? escIncentiveText(c.name) : 'EMI Rules'}</div>
+    <div class="wiz-rail-title">${c.editId ? 'Edit Programs' : 'New Rule Set'}</div><div class="wiz-rail-sub">EMI Rules</div>
+    ${stepRail(steps, c.step, 'rsGoStep', false)}`;
+  const rule = (tab,id,errKey)=>{ const r = RULE_DEFS[tab].find(x=>x.id===id); return `<div class="f-group ${['mccs','merchants','billing','osType'].includes(id)?'rs-hide-label':''}"><div class="rs-rule-title">${r.label}</div>${rulesEditor(id)}${E(err[errKey||id])}</div>`; };
+  let html = '';
+  if(cur.id==='BASICS'){
+    const avail = rsAvailable(c), elsewhere = issuerProgs().length - avail.length;
+    html = `<h1 class="wiz-heading">${c.editId ? 'Programs' : 'Name and programs'}</h1>
+      <p class="wiz-sub">${c.editId ? 'Choose the programs this rule set applies to.' : 'These programs follow this rule set instead of Default.'}</p>
+      ${c.editId ? '' : `<div class="f-group"><label class="f-label" for="rsName">Name</label><input class="f-input" id="rsName" value="${escIncentiveText(c.name)}" placeholder="e.g. Premium cards" oninput="rulesUi.create.name=this.value">${E(err.name)}</div>`}
+      <div class="f-group"><span class="f-label">Programs</span>
+        ${elsewhere ? `<div class="f-hint" style="margin:0 0 8px;">${elsewhere} program${elsewhere===1?' is':'s are'} already in another rule set and ${elsewhere===1?'is':'are'} not listed.</div>` : ''}
+        <div class="prog-pick"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+          <input class="f-input" type="search" placeholder="Search programs" aria-label="Search programs" value="${escIncentiveText(c.search)}" oninput="rulesUi.create.search=this.value;document.getElementById('rsList').innerHTML=rsProgList()" style="max-width:320px;">
+          <span class="f-hint" id="rsCount" style="margin:0;">${c.programs.length} selected</span></div>
+        <div class="prog-list" id="rsList">${rsProgList()}</div></div>${E(err.programs)}</div>`;
+  } else if(cur.id==='TXN'){
+    html = `<h1 class="wiz-heading">Transaction to EMI</h1><p class="wiz-sub">Which transactions customers can convert. Filled in from Default; change what is different.</p>
+      ${rule('txn','amount')}${rule('txn','mccs')}${rule('txn','merchants')}${rule('txn','age')}${rule('txn','billing')}`;
+  } else if(cur.id==='OS'){
+    html = `<h1 class="wiz-heading">Outstanding to EMI</h1><p class="wiz-sub">How much of the outstanding customers can convert. Filled in from Default; change what is different.</p>
+      ${rule('os','osType')}${rule('os','osAmount')}`;
+  } else {
+    const progs = c.programs.length > 3 ? `${c.programs.slice(0,3).map(escIncentiveText).join(', ')} and ${c.programs.length-3} more` : c.programs.map(escIncentiveText).join(', ');
+    const sec = (title, step, rows)=>`<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">${title}</div><div class="rev-edit-link" onclick="rsGoStep(${step})">Edit</div></div>${rows.map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>`;
+    html = `<h1 class="wiz-heading">Review</h1><p class="wiz-sub">${escIncentiveText(c.name)}</p>
+      ${sec('Basic Details', 0, [['Name', escIncentiveText(c.name)], [`Programs (${c.programs.length})`, progs]])}
+      ${sec('Transaction to EMI', 1, RULE_DEFS.txn.map(r=>[r.label, r.read(d)]))}
+      ${sec('Outstanding to EMI', 2, RULE_DEFS.os.map(r=>[r.label, r.read(d)]))}`;
+  }
+  const last = c.step === steps.length-1;
+  const footer = `<div class="wiz-footer"><button class="btn secondary" onclick="${c.step===0?'rsExit()':'rulesUi.create.step--;rsRender()'}">${c.step===0?'Cancel':'Back'}</button>
+    <button class="btn primary" onclick="${last?'rsSave()':`rsGoStep(${c.step+1})`}">${last ? (c.editId ? 'Save' : 'Create Rule Set') : 'Continue'}</button></div>`;
+  document.getElementById('rsMid').innerHTML = `<div class="wiz-mid-inner">${html}${footer}</div>`;
+}
+function rsSave(){
+  const c = rulesUi.create, steps = rsSteps();
+  for(let k=0; k<steps.length; k++){ if(Object.keys(rsErrors(steps[k].id)).length){ c.tried[steps[k].id] = true; c.step = k; rsRender(); return; } }
+  if(c.editId){ const s = ruleSet(c.editId); s.programs = c.programs; s.updated = 'Today'; rsExit(); showToast('Programs saved.'); return; }
+  const s = { id:`RS-${Math.max(++RULE_SET_SEQ, ...EMI_RULE_SETS.map(x=>+x.id.split('-')[1]+1))}`, issuer:emiIssuer, name:c.name.trim(), programs:c.programs, rules:JSON.parse(JSON.stringify(rulesUi.draft)), updated:'Today' };
+  EMI_RULE_SETS.push(s); rulesUi.create = null; rulesUi.draft = null; rulesUi.setId = s.id; rulesUi.tab = 'txn'; switchPage('rules-emi'); showToast('Rule set created.');
 }
 // Deleting moves its programs back to Default, so it asks first.
 function rulesDeleteAsk(id){
@@ -11265,7 +11653,7 @@ function renderBatchView(){
   const sm = BATCH_STATUS_META[d.status];
   const showComms = ['ACTIVE','COMPLETED'].includes(d.status);
   document.getElementById('jbViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">${inEmi()?`EMI Management / <button class="cg-back" onclick="switchPage('jb-list')">Cohorts</button>`:'Journeys / Batch Creation'} / <b style="color:var(--neutral-800);">${d.name}</b></div>
+    <div class="crumb">${inEmi()?`EMI Management / <button class="cg-back" onclick="switchPage('jb-list')">Cohorts</button>`:'Journeys / Batch Creation'} / <b style="color:var(--neutral-800);">${d.name}</b></div>
     <div class="view-header-row">
       <div>
         <h1 class="page-title">${d.name} ${d.mode?`<span class="badge gray" style="vertical-align:middle;">${d.mode}</span>`:''}</h1>
@@ -11274,7 +11662,7 @@ function renderBatchView(){
       <div style="display:flex;gap:8px;align-items:center;">
         <button class="btn secondary" onclick="${inEmi()?`openEmiNudgeCreate('${d.id}',true)`:`switchPage('nudges-list')`}">🚀 Boost</button>
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
+          <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="showToast('Duplicated as a new draft.')">Duplicate</div>
             <div class="dropdown-menu-item ${d.status==='TERMINATED'?'disabled':''}" onclick="const b=JOURNEY_BATCHES.find(x=>x.id==='${d.id}');b.status='TERMINATED';renderBatchView()">Terminate</div>
@@ -11395,13 +11783,7 @@ function renderIncentiveWizard(){
   const sub = inEmi() ? (iwiz.batchId ? `Cohort: ${escIncentiveText(cohortName(iwiz.batchId))}` : 'Choose a cohort') : `Batch: ${iwiz.batchId}`;
   let rail = `<div class="wiz-rail-back" onclick="iwizExit()">${ic('external')} ${back}</div>
     <div class="wiz-rail-title">New Incentive</div><div class="wiz-rail-sub">${sub}</div>`;
-  INCENTIVE_STEPS.forEach((s,i)=>{
-    const state = i<iwiz.stepIdx?'done':i===iwiz.stepIdx?'current':'upcoming';
-    rail += `<div class="wiz-step" onclick="iwizGoStep(${i})">
-      <div class="wiz-step-dotcol"><div class="wiz-step-dot ${state}">${state==='done'?'✓':i+1}</div>${i<INCENTIVE_STEPS.length-1?`<div class="wiz-step-line ${state==='done'?'done':''}"></div>`:''}</div>
-      <div class="wiz-step-body"><div class="wiz-step-label ${state}">${s.label}</div></div>
-    </div>`;
-  });
+  rail += stepRail(INCENTIVE_STEPS, iwiz.stepIdx, 'iwizGoStep', false);
   document.getElementById('incWizRail').innerHTML = rail;
   document.getElementById('incWizMid').innerHTML = `<div class="wiz-mid-inner" id="incWizStepBody" style="max-width:640px;"></div>`;
   renderIncentiveStep(INCENTIVE_STEPS[iwiz.stepIdx].id);
@@ -11755,8 +12137,11 @@ function renderAbList(){
       <td>${a.issuer}</td>
       <td><span class="badge ${a.status==='ACTIVE'?'success':'gray'}">${a.status==='ACTIVE'?'Active':'Inactive'}</span></td>
       <td onclick="event.stopPropagation()">
-        <button class="btn secondary small" onclick="openAbEdit('${a.id}')" ${a.status==='INACTIVE'?'disabled style="opacity:.4;"':''}>Edit</button>
-        <button class="btn danger small" onclick="AB_EXPERIMENTS.find(x=>x.id==='${a.id}').status='INACTIVE';renderAbList()" ${a.status==='INACTIVE'?'disabled style="opacity:.4;"':''}>Terminate</button>
+        <div class="dropdown-wrap"><div class="dropdown-trigger" aria-label="Actions" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
+          <div class="dropdown-menu">
+            <div class="dropdown-menu-item ${a.status==='INACTIVE'?'disabled':''}" onclick="openAbEdit('${a.id}')">Edit</div>
+            <div class="dropdown-menu-item danger ${a.status==='INACTIVE'?'disabled':''}" onclick="AB_EXPERIMENTS.find(x=>x.id==='${a.id}').status='INACTIVE';renderAbList()">Terminate</div>
+          </div></div>
       </td>
     </tr>`).join('') || `<tr><td colspan="5"><div class="placeholder">No experiments match these filters.</div></td></tr>`;
 }
@@ -11785,16 +12170,7 @@ function awizFooter(){ return `<div class="wiz-footer"><button class="btn second
 function renderAbWizard(){
   let rail = `<div class="wiz-rail-back" onclick="switchPage('ab-list')">${ic('external')} Back to A/B Experimentation</div>
     <div class="wiz-rail-title">${awiz.isEdit?'Edit Experiment':'New Experiment'}</div><div class="wiz-rail-sub">A/B Experimentation</div>`;
-  let lastGroup;
-  AB_STEPS.forEach((s,i)=>{
-    if(s.group!==lastGroup && s.group){ rail+=`<div class="wiz-group-label">${s.group}</div>`; }
-    lastGroup=s.group;
-    const state = i<awiz.stepIdx?'done':i===awiz.stepIdx?'current':'upcoming';
-    rail += `<div class="wiz-step" onclick="awizGoStep(${i})">
-      <div class="wiz-step-dotcol"><div class="wiz-step-dot ${state}">${state==='done'?'✓':i+1}</div>${i<AB_STEPS.length-1?`<div class="wiz-step-line ${state==='done'?'done':''}"></div>`:''}</div>
-      <div class="wiz-step-body"><div class="wiz-step-label ${state}">${s.label}</div></div>
-    </div>`;
-  });
+  rail += stepRail(AB_STEPS, awiz.stepIdx, 'awizGoStep', true);
   document.getElementById('abWizRail').innerHTML = rail;
   document.getElementById('abWizMid').innerHTML = `<div class="wiz-mid-inner" id="abWizStepBody" style="max-width:680px;"></div>`;
   renderAbStep(AB_STEPS[awiz.stepIdx].id);
@@ -11879,7 +12255,7 @@ function openAbView(id){ awiz = { stepIdx:0, isEdit:true, draft: JSON.parse(JSON
 function renderAbViewPage(){
   const d = awiz.draft;
   document.getElementById('abViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Journeys / A/B Experimentation / <b style="color:var(--neutral-800);">${d.name}</b></div>
+    <div class="crumb">Journeys / A/B Experimentation / <b style="color:var(--neutral-800);">${d.name}</b></div>
     <h1 class="page-title">${d.name}</h1>
     <p class="page-sub">${d.description||'—'}</p>
     <div class="view-status-row"><span class="badge ${d.status==='ACTIVE'?'success':'gray'}">${d.status==='ACTIVE'?'Active':'Inactive'}</span><span class="mono" style="font-size:12px;">${d.id}</span></div>
@@ -11995,7 +12371,7 @@ function renderCevList(){
     <tbody>${pg.rows.map(e=>{ const open = !!cevUi.open[e.id];
       return `<tr onclick="cevUi.open['${e.id}']=!cevUi.open['${e.id}'];renderCevList()" style="cursor:pointer;">
         <td style="color:var(--gray-400);">${open?'▾':'▸'}</td>
-        <td><a href="#" style="color:var(--blue-cta);font-weight:600;" onclick="event.preventDefault();event.stopPropagation();openCevForm('${e.id}','view')">${escIncentiveText(e.name)}</a></td>
+        <td><b style="cursor:pointer;" onclick="event.stopPropagation();openCevForm('${e.id}','view')">${escIncentiveText(e.name)}</b></td>
         <td>${escIncentiveText(e.issuer)}</td><td>${cevFmtDate(e.createdAt)}</td><td>${cevFmtDate(e.updatedAt)}</td>
         <td><span class="badge ${CEV_STATUS[e.status].badge}">${CEV_STATUS[e.status].label}</span></td><td onclick="event.stopPropagation()">${menu(e)}</td></tr>
       ${open ? `<tr style="background:var(--gray-25);"><td></td><td colspan="6"><div style="display:flex;gap:48px;font-size:12.5px;padding:4px 0;">
@@ -12604,7 +12980,7 @@ function renderNevList(){
     ${!list.length ? `<div class="card"><div class="placeholder">No nudge event definitions found</div></div>` : `
     <div class="table-wrap"><table><thead><tr><th>Event</th><th>Source Event</th><th>Category</th><th>Nudges</th><th>Status</th><th>Last Updated</th><th style="width:40px;"></th></tr></thead>
     <tbody>${pg.rows.map(e=>`<tr style="cursor:pointer;" onclick="openNevView('${e.id}')">
-        <td><div style="color:var(--blue-cta);font-weight:600;">${nevEsc(e.name)}</div><div class="f-hint" style="margin:2px 0 0;">${nevEsc(e.what)}</div></td>
+        <td><b>${nevEsc(e.name)}</b><div class="f-hint" style="margin:2px 0 0;">${nevEsc(e.what)}</div></td>
         <td>${nevEsc(nevSourceOf(e).name)}</td><td>${nevEsc(e.category)}</td><td>${nevNudges(e).length}</td>
         <td><span class="badge ${NEV_STATUS[e.status].badge}">${NEV_STATUS[e.status].label}</span>${e.version?`<div class="f-hint">Version ${e.version}</div>`:''}</td>
         <td>${cevFmtDate(e.updatedAt)}</td><td onclick="event.stopPropagation()">${menu(e)}</td></tr>`).join('')}</tbody></table></div>
@@ -12631,7 +13007,7 @@ function openNevView(id){ nevViewId = id; nevUi.allNudges = false; navSection = 
 function renderNevView(){
   const e = NUDGE_EVENTS.find(x=>x.id===nevViewId), ns = nevNudges(e), last = e.history[e.history.length-1];
   document.getElementById('nevViewRoot').innerHTML = `
-    <div class="page-header" style="margin-bottom:8px;"><div style="font-size:12px;color:var(--gray-500);"><button class="cg-back" onclick="switchPage('nev-list')">Nudge Event Definition</button> / <b style="color:var(--neutral-800);">${nevEsc(e.name)}</b></div></div>
+    <div class="page-header" style="margin-bottom:8px;"><div class="crumb" style="margin:0;"><button class="cg-back" onclick="switchPage('nev-list')">Nudge Event Definition</button> / <b style="color:var(--neutral-800);">${nevEsc(e.name)}</b></div></div>
     <div class="view-header-row">
       <div><span class="badge purple">${nevEsc(e.category)}</span><h1 class="page-title" style="margin-top:8px;">${nevEsc(e.name)}</h1><p class="page-sub">${nevEsc(e.what)}</p></div>
       <button class="btn secondary" onclick="openNevForm('${e.id}')">Edit</button></div>
@@ -12727,9 +13103,7 @@ function nevRender(){
   document.getElementById('nevRail').innerHTML = `
     <div class="wiz-rail-back" onclick="nevExit()">${ic('external')} Back to Nudge Event Definition</div>
     <div class="wiz-rail-title">${f.id ? 'Edit Definition' : 'New Definition'}</div><div class="wiz-rail-sub">${ev ? nevEsc(ev.name)+(ev.version?` · version ${ev.version}`:'') : 'Event-based nudges'}</div>
-    ${NEV_STEPS.map((s,i)=>{ const st = i<f.step?'done':i===f.step?'current':'upcoming';
-      return `<div class="wiz-step" onclick="nevGoStep(${i})"><div class="wiz-step-dotcol"><div class="wiz-step-dot ${st}">${st==='done'?'✓':i+1}</div>${i<NEV_STEPS.length-1?`<div class="wiz-step-line ${st==='done'?'done':''}"></div>`:''}</div>
-        <div class="wiz-step-body"><div class="wiz-step-label ${st}">${s.label}</div></div></div>`; }).join('')}`;
+    ${stepRail(NEV_STEPS, f.step, 'nevGoStep', false)}`;
   const err = f.tried[cur.id] ? nevStepErrors(cur.id) : {};
   const E = m=>m ? `<div class="f-hint" style="color:var(--error-text);">${m}</div>` : '';
   const last = cur.id==='REVIEW';
@@ -12976,7 +13350,7 @@ function renderIssuerView(){
   const i = ISSUERS.find(x=>x.id===issuerState.id);
   if(!i) return;
   document.getElementById('issuerViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('issuers-list')">Issuers</span> / ${i.name}</div>
+    <div class="crumb"><span style="cursor:pointer;" onclick="switchPage('issuers-list')">Issuers</span> / ${i.name}</div>
     <h1 class="page-title" style="margin-bottom:16px;">${i.name}</h1>
     <div class="tabs cp-tabs">${ISSUER_TABS.map(t=>ISSUER_TABS_BUILT.includes(t)
       ? `<div class="tab ${issuerState.tab===t?'active':''}" onclick="issuerState.tab='${t}';renderIssuerView()">${t}${t==='Communication Policy'?' <span class="sb-new-tag">NEW</span>':''}</div>`
@@ -13538,7 +13912,7 @@ function renderCustomer(){
   const c = custCurrent(), entries = custEntries(c);
   const channels = CP_CHANNELS.filter(ch=>entries.some(e=>e.channel===ch));
   document.getElementById('custViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / ${c.name}</div>
+    <div class="crumb"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / ${c.name}</div>
     <h1 class="page-title" style="margin-bottom:16px;">Account Details</h1>
     <div class="card">${[['Customer Name',c.name],['Customer ID',c.customerId],['Account Number',c.account],['Issuer',c.issuer]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`).join('')}</div>
     <div class="card">
@@ -13570,7 +13944,7 @@ function renderCustomerComms(){
       <td>${cpDate(e.due, true)}</td><td><span class="badge ${CUST_OUTCOMES[e.outcome]}">${e.outcome}</span>${note?`<div class="f-hint">${note}</div>`:''}</td></tr>`;
   };
   document.getElementById('custCommsRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / <span style="cursor:pointer;" onclick="switchPage('customers-view');renderCustomer()">${c.name}</span> / External Communications</div>
+    <div class="crumb"><span style="cursor:pointer;" onclick="switchPage('customers-list')">Customers</span> / <span style="cursor:pointer;" onclick="switchPage('customers-view');renderCustomer()">${c.name}</span> / External Communications</div>
     <h1 class="page-title" style="margin-bottom:4px;">External Communications</h1>
     <p class="card-sub" style="margin:0 0 16px;">${c.name} · ${c.account} · Last ${custState.days} days</p>
     <div class="nlist-tabs">${CHANNEL_TABS.filter(t=>all.some(e=>e.channel===t.v)).map(t=>`<div class="nlist-tab ${tab===t.v?'active':''}" onclick="custCommsSet('tab','${t.v}')">${t.l}</div>`).join('')}</div>
@@ -13618,7 +13992,7 @@ function renderCommsList(){
       <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
+          <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="openCommsEdit('${t.id}')">Edit</div>
             <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${t.id}'))">Send Test</div>
@@ -13667,7 +14041,7 @@ function renderCommsCreate(){
   const d = cwiz.draft;
   const ch = CHANNEL_CONFIG_LABELS[d.channelType];
   document.getElementById('commsCreateRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Communication Template / ${ch} / ${cwiz.isEdit?'Edit Template':'New Template'}</div>
+    <div class="crumb">Communication Template / ${ch} / ${cwiz.isEdit?'Edit Template':'New Template'}</div>
     <h1 class="page-title" style="margin-bottom:20px;">${cwiz.isEdit?'Edit Template':'New Template'}</h1>
     <div style="max-width:640px;padding-bottom:90px;">
       <div class="f-group"><label class="f-label">Issuer</label><div class="f-hint" style="margin:0 0 6px;">Select the Issuer</div>
@@ -13683,9 +14057,9 @@ function renderCommsCreate(){
       </div>` : ''}
       ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" onchange="renderCommsCreate()" placeholder="Enter Template Name"></div>` : ''}
       ${d.name ? `
-        <div class="comm-tile" style="padding:16px;">
-          <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${ch}</div><div class="f-hint" style="margin-top:2px;">Configure the ${ch} template to be sent</div></div></div>
-          ${d.configured ? `<span class="badge success">Configured</span>` : `<button class="btn primary small" onclick="openCommsConfigModal()">Configure</button>`}
+        <div class="comm-tile">
+          <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${ch}${d.configured?'<span class="comm-tag">Configured</span>':''}</div><div class="comm-tile-sub">Configure the ${ch} template to be sent</div></div></div>
+          ${d.configured ? `<button class="icon-btn" aria-label="Edit channel" title="Edit" onclick="openCommsConfigModal()">${ic('pencil')}</button>` : `<button class="btn secondary comm-config-btn" onclick="openCommsConfigModal()">${ic('sliders')} Configure</button>`}
         </div>
         ${commsMessageLimitsHtml(d)}` : ''}
     </div>
@@ -13806,11 +14180,11 @@ function openCommsView(id){
   const d = COMMS_TEMPLATES.find(t=>t.id===id);
   const ch = CHANNEL_CONFIG_LABELS[d.channelType];
   document.getElementById('commsViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Communication Template / ${ch} / ${d.name}</div>
+    <div class="crumb">Communication Template / ${ch} / ${d.name}</div>
     <div class="view-header-row">
       <div><span class="badge info">${d.channelType}</span> ${tplStatusBadge(d)}<h1 class="page-title" style="margin-top:8px;">${d.name}</h1><p class="page-sub">ID: ${d.id}</p></div>
       <div class="dropdown-wrap">
-        <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
+        <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
         <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openCommsEdit('${d.id}')">Edit</div>
         <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${d.id}'))">Send Test</div>
         ${tplToggleItem(d,'view')}
@@ -13925,7 +14299,7 @@ function renderQtList(){
       <td>${t.createdOn}</td><td>${t.updatedOn}</td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋮</div>
+          <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
           <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openQtView('${t.id}')">View</div></div>
         </div>
       </td>
@@ -14016,7 +14390,7 @@ function renderQtVariables(){
 function renderQtCreate(){
   const d = qt.draft;
   document.getElementById('qtCreateRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Manage Query / Create New Query Template</div>
+    <div class="crumb">Manage Query / Create New Query Template</div>
     <h1 class="page-title" style="margin-bottom:20px;">Create Query Template</h1>
     <div class="card" style="max-width:760px;">
       <div class="f-group"><label class="f-label">Query Scope (Issuer)</label>
@@ -14176,7 +14550,7 @@ function openQtView(id){
   if(!t) return;
   const row = (k, v) => `<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v||'—'}</div></div>`;
   document.getElementById('qtViewRoot').innerHTML = `
-    <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Manage Query / ${escIncentiveText(t.name)}</div>
+    <div class="crumb">Manage Query / ${escIncentiveText(t.name)}</div>
     <h1 class="page-title" style="margin-bottom:16px;">${escIncentiveText(t.name)}</h1>
     <div class="card" style="max-width:760px;">
       ${row('Query Template ID', t.id)}
@@ -14504,11 +14878,11 @@ const DRIP_CAMPAIGNS = [
 // continue-editing paths — actually operates on.
 DRIP_CAMPAIGNS.forEach(c=>{ if(c.root) c.root = dcTreeToGraph(c.root); });
 const DRIP_STATUS_META = {
-  DRAFT:   {label:'Draft',            badge:'gray'},
-  PENDING_REVIEW: {label:'Pending Approval', badge:'warning'},
+  DRAFT:   {label:'Draft',            badge:'draft'},
+  PENDING_REVIEW: {label:'Pending Approval', badge:'pending'},
   ACTIVE:  {label:'Active',           badge:'success'},
-  SCHEDULED:{label:'Scheduled',       badge:'info'},
-  PAUSED:  {label:'Paused',           badge:'info'},
+  SCHEDULED:{label:'Scheduled',       badge:'scheduled'},
+  PAUSED:  {label:'Paused',           badge:'warning'},
   COMPLETED:{label:'Completed',       badge:'gray'},
   KILLED:  {label:'Killed',           badge:'error'},
 };
@@ -14534,7 +14908,7 @@ function renderDripList(){
       <td><span class="badge ${sm.badge}">${sm.label}</span></td>
       <td onclick="event.stopPropagation()">
         <div class="dropdown-wrap">
-          <div class="dropdown-trigger" onclick="alert('Duplicate / Pause / Archive — wired up once the builder ships.')">⋮</div>
+          <div class="dropdown-trigger" onclick="alert('Duplicate / Pause / Archive — wired up once the builder ships.')">⋯</div>
         </div>
       </td>
     </tr>`;
@@ -16126,6 +16500,57 @@ renderRequests();
     }
     return out;
   };
+})();
+
+// ironbank-face list layout: the create button sits at the right end of the
+// filter row, not beside the title. Runs after any render in #main.
+function ibListLayout(){
+  // Page-level filters (issuer, and on dashboards date range and product)
+  // leave the header and become pills at the start of the filter row, as in
+  // ironbank-face's lists. One issuer is always selected; there is no "All".
+  document.querySelectorAll('#main .page-header').forEach(h=>{
+    const pickers = [...h.querySelectorAll('.viewing-as')].filter(el=>!el.closest('.page-header > div:first-child'));
+    if(!pickers.length) return;
+    let n = h.nextElementSibling, filters = null;
+    for(let k=0; n && k<4 && !filters; k++, n=n.nextElementSibling){
+      if(n.matches('.filters')) filters = n;
+      else if(n.matches('.table-wrap, table, .card, .tabs')) break;
+      else filters = n.querySelector(':scope > .filters');
+    }
+    if(!filters){ filters = document.createElement('div'); filters.className = 'filters page-filters'; h.after(filters); }
+    pickers.reverse().forEach(el=>{
+      const sel = el.querySelector('select, input'), id = sel && sel.id;
+      if(id) filters.querySelectorAll(':scope > .viewing-as').forEach(x=>{ const xs = x.querySelector('select, input'); if(xs && xs!==sel && xs.id===id) x.remove(); });
+      el.classList.add('pill-filter');
+      filters.prepend(el);
+    });
+  });
+  document.querySelectorAll('#main .page-header').forEach(h=>{
+    const cta = [...h.querySelectorAll('.btn.primary, .dl-create')].find(el=>!el.closest('.page-header > div:first-child') && !el.closest('.dl-create .dl-create-menu') && !(el.classList.contains('btn') && el.closest('.dl-create')));
+    if(!cta) return;
+    let n = h.nextElementSibling, filters = null;
+    for(let k=0; n && k<4 && !filters; k++, n=n.nextElementSibling){
+      if(n.matches('.filters')) filters = n;
+      else if(n.matches('.table-wrap, table, .card')) break;
+      else filters = n.querySelector(':scope > .filters');
+    }
+    if(!filters) return;
+    // Wrap the filter row so the button survives the filters re-rendering.
+    let row = filters.parentElement.classList.contains('filters-row') ? filters.parentElement : null;
+    if(!row){ row = document.createElement('div'); row.className = 'filters-row'; filters.before(row); row.appendChild(filters); }
+    row.querySelectorAll(':scope > .filters-cta').forEach(x=>x.remove());
+    cta.classList.add('filters-cta');
+    row.appendChild(cta);
+  });
+}
+(function(){
+  let queued = false;
+  const run = ()=>{ queued = false; ibListLayout(); };
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const main = document.getElementById('main'); if(!main) return;
+    new MutationObserver(()=>{ if(!queued){ queued = true; requestAnimationFrame(run); } }).observe(main, {childList:true, subtree:true});
+    run();
+  });
 })();
 </script>
 </body>

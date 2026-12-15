@@ -2298,3 +2298,23 @@ longer eligible". It is written as a proposal for engineering to push back
 on. Nothing in the prototype models it.
 
 Verified: 519 unit, 64 e2e, clean typecheck, clean build.
+
+## 2026-12-15 — Aligned to ironbank-face
+
+The app now follows ironbank-face's live pages (nudgesV2, communication-template, offers, customEvents), the same as the main prototype. All of it is in `src/ibface.css`, imported after `index.css`. Every rule is scoped under `#root` so it outranks the component stylesheets, which load later and redeclare `.btn`, `.badge` and `.f-input`.
+
+- **Tokens:** one blue (#0A66EF), ironbank-face's greys, and the system font. Inter is no longer loaded.
+- **Tables:** #F2F4F7 header band, 11px uppercase #8492A6 headers, 14px #425466 cells, no row hover, 16px corners.
+- **Status pills:** Draft is orange and Scheduled amber, with new `draft`/`scheduled` classes in `statusMeta.ts`. The view header uses the 32px pill with a dot.
+- **Buttons:** #0A66EF primary with 10px corners; secondary has a #DCDCDC border and #344054 text.
+- **Lists:**
+  - No subtitle.
+  - Filters are pills.
+  - The search box and the create button sit at the right end of the filter row.
+  - "Clear Filters" is a text link.
+- **Campaign view:**
+  - Header: a breadcrumb, then the name with the status pill and a ⋯ menu holding Edit (new version) and Terminate. `app-flow.spec.ts` now opens that menu first.
+  - Basic Details uses 18px section titles with a rule, and labels above values.
+- **Wizard:** 44px step rings, green when done.
+
+Verified: 519 unit, 64 e2e, clean build.

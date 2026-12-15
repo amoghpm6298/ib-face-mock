@@ -1,5 +1,4 @@
-/* Inter, self-hosted. Loaded, not merely named — see the note on --font. */
-@import '@fontsource-variable/inter';
+/* The typeface is the system stack, as in ironbank-face; ibface.css sets --font. */
 
 /* The design tokens, derived from the Hyperface brand rather than picked ad hoc.
  *

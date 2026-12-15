@@ -74,38 +74,10 @@ export function DripList({
   }
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 32 }}>
       <div className="page-header">
         <div>
           <h1 className="page-title">Drip Campaigns</h1>
-          <p className="page-sub">
-            {hasActiveFilters ? `${filtered.length} of ${campaigns.length} campaigns` : `${campaigns.length} campaigns`}
-          </p>
-        </div>
-        <div className="dl-create">
-          <button className="btn primary" onClick={() => setCreateOpen((o) => !o)} id="newCampaignBtn" aria-expanded={createOpen}>
-            + Create Drip Campaign
-          </button>
-          {createOpen && (
-            <>
-              {/* Clicking anywhere else closes it, which is what a menu does. */}
-              <div className="dl-create-backdrop" onClick={() => setCreateOpen(false)} />
-              {/* Plain buttons, deliberately: role="menu"/"menuitem" would
-                  override their implicit button role, and "the thing you
-                  click to create from scratch" is a button to everything
-                  that reads this page. */}
-              <div className="dl-create-menu">
-                <button type="button" onClick={() => { setCreateOpen(false); onCreate('scratch'); }}>
-                  <strong>Create from scratch</strong>
-                  <span>Basic details, goal, then the canvas.</span>
-                </button>
-                <button type="button" onClick={() => { setCreateOpen(false); onCreate('import'); }}>
-                  <strong>Import</strong>
-                  <span>Paste or upload JSON from the campaign designer.</span>
-                </button>
-              </div>
-            </>
-          )}
         </div>
       </div>
 
@@ -169,10 +141,35 @@ export function DripList({
           <option value="none">No goal</option>
         </select>
         {hasActiveFilters && (
-          <div className="add-link quiet" onClick={clearFilters}>
-            Clear filters
-          </div>
+          <button type="button" className="clear-filters" onClick={clearFilters}>
+            Clear Filters
+          </button>
         )}
+        <div className="dl-create filters-cta">
+          <button className="btn primary" onClick={() => setCreateOpen((o) => !o)} id="newCampaignBtn" aria-expanded={createOpen}>
+            + Create Drip Campaign
+          </button>
+          {createOpen && (
+            <>
+              {/* Clicking anywhere else closes it, which is what a menu does. */}
+              <div className="dl-create-backdrop" onClick={() => setCreateOpen(false)} />
+              {/* Plain buttons, deliberately: role="menu"/"menuitem" would
+                  override their implicit button role, and "the thing you
+                  click to create from scratch" is a button to everything
+                  that reads this page. */}
+              <div className="dl-create-menu">
+                <button type="button" onClick={() => { setCreateOpen(false); onCreate('scratch'); }}>
+                  <strong>Create from scratch</strong>
+                  <span>Basic details, goal, then the canvas.</span>
+                </button>
+                <button type="button" onClick={() => { setCreateOpen(false); onCreate('import'); }}>
+                  <strong>Import</strong>
+                  <span>Paste or upload JSON from the campaign designer.</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="table-wrap">
