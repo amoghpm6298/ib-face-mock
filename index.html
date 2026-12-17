@@ -1602,6 +1602,80 @@
   #page-analytics .dropoff-callout{display:block;}
   .pagination:empty{display:none;}
   #page-analytics .table-wrap{overflow-x:auto;}
+  .ac-table td{vertical-align:middle;}
+  .ac-name{display:flex;align-items:center;gap:8px;}
+  .ac-tog{width:24px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#667085;flex-shrink:0;}
+  .ac-tog svg{transition:transform .15s;} .ac-tog.open svg{transform:rotate(90deg);}
+  .ac-tog-gap{width:24px;flex-shrink:0;}
+  .ac-strong{font-weight:600;color:#101828;}
+  .ac-kind{font-size:12px;color:#667085;margin-top:2px;}
+  .ac-l0 td{background:#FCFCFD;}
+  .ac-conv{display:flex;align-items:center;gap:10px;white-space:nowrap;}
+  .ac-pct{width:44px;font-variant-numeric:tabular-nums;color:#344054;font-weight:500;}
+  .ac-track{width:90px;height:6px;background:#F2F4F7;border-radius:3px;overflow:hidden;flex-shrink:0;}
+  .ac-fill{display:block;height:100%;background:#0A66EF;border-radius:3px;}
+  .ac-trend{font-size:12px;color:#667085;} .ac-trend.up{color:#067647;} .ac-trend.down{color:#B42318;}
+  .an-tree{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 0;}
+  .an-step{flex:1 1 0;min-width:140px;border:1px solid var(--gray-200);border-radius:12px;padding:14px 16px;position:relative;}
+  .an-step.drag{border-color:#B42318;box-shadow:inset 0 0 0 1px #B42318;}
+  .an-step-label{font-size:12px;font-weight:600;color:#667085;text-transform:uppercase;letter-spacing:.04em;}
+  .an-step-n{font-size:22px;font-weight:600;color:#101828;margin:6px 0 2px;font-variant-numeric:tabular-nums;}
+  .an-step-rate{font-size:12.5px;color:#425466;margin-bottom:4px;}
+  .an-step-tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:#B42318;background:#FEF3F2;border-radius:10px;padding:2px 8px;}
+  .an-arrow{align-self:center;color:#98A2B3;font-size:18px;}
+  .an-panel > :first-child > .section-heading:first-child{margin-top:4px;padding-top:0;border-top:none;}
+  /* Growth already shows bookings, value and the funnel; Journey Health keeps what happens after a request. */
+  .an-panel[data-tab="Journey Health"] #funnelCard{display:none;}
+  .an-panel [data-part="Nudge Performance"]{display:none;}
+  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero{grid-template-columns:repeat(2,1fr);}
+  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero > .kpi-card:nth-child(2),
+  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero > .kpi-card:nth-child(4){display:none;}
+  /* EMI audiences: results bars, cohort filters and SQL, timeline */
+  .cr-bars{display:flex;flex-direction:column;gap:10px;}
+  .cr-row{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;align-items:center;gap:12px;font-size:13px;color:#425466;}
+  .cr-track{height:8px;background:#F2F4F7;border-radius:4px;overflow:hidden;}
+  .cr-fill{display:block;height:100%;background:#0A66EF;border-radius:4px;}
+  .cr-val{text-align:right;font-variant-numeric:tabular-nums;color:#344054;font-weight:500;}
+  .cr-segs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .cr-seg{height:32px;padding:0 14px;border-radius:16px;border:1px solid #DCDCDC;background:#fff;color:#344054;font:500 13px/1 inherit;cursor:pointer;}
+  .cr-seg.on{background:#EEF4FF;border-color:#0A66EF;color:#0A66EF;}
+  .cw-group{border:1px solid var(--gray-200);border-radius:12px;padding:14px;}
+  .cw-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .cw-row > select.f-input:first-child{flex:1 1 220px;min-width:0;}
+  .cw-row > .icon-btn{margin-left:auto;}
+  .cw-days{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#425466;}
+  textarea.f-input.cw-sql{min-height:260px;height:260px;font-size:12.5px;line-height:1.6;white-space:pre;}
+  .row-flex > .card{align-content:start;}
+  .cw-sql-view{background:#F9FAFB;border:1px solid var(--gray-200);border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;color:#344054;margin:8px 0 12px;max-height:280px;overflow:auto;}
+  .cw-views summary{cursor:pointer;font-size:13px;color:#0A66EF;}
+  .binary-pick.cw-three > *{flex:1 1 0;min-width:0;}
+  .cr-timeline{display:flex;flex-direction:column;gap:14px;}
+  .cr-tl-item{display:flex;gap:12px;font-size:14px;color:#344054;}
+  .cr-tl-dot{width:10px;height:10px;border-radius:50%;background:#0A66EF;margin-top:5px;flex-shrink:0;}
+  .cr-tl-date{font-size:12px;color:#667085;}
+  @media (max-width:720px){ .cr-row{grid-template-columns:100px minmax(0,1fr) 70px;} .binary-pick.cw-three{flex-direction:column;} }
+
+  /* EMI analytics charts — chrome follows Analytics Studio's chart rules */
+  svg.av{display:block;max-width:100%;overflow:visible;}
+  .av text{font-family:inherit;}
+  .av .av-val{font-size:12px;font-weight:600;fill:#101828;} .av .av-lbl{font-size:12px;fill:#475467;} .av .av-sub{font-size:11.5px;fill:#667085;}
+  .av .av-big{font-size:20px;font-weight:600;fill:#101828;}
+  .av .av-cell{font-size:12.5px;font-weight:600;fill:#101828;} .av .av-cell2{font-size:11.5px;fill:#344054;} .av .on-dark{fill:#fff;}
+  .av [data-tip]{outline:none;cursor:default;} .av [data-tip]:hover .m,.av [data-tip]:focus .m,.av-stack>span[data-tip]:hover{opacity:.82;}
+  .av [data-tip]:focus-visible .m{stroke:#101828;stroke-width:2;}
+  .av-tip{position:fixed;z-index:10000;display:none;background:#fff;border:1px solid #E4E7EC;border-radius:8px;padding:8px 12px;font-size:12px;color:#101828;pointer-events:none;min-width:150px;max-width:280px;box-shadow:0 4px 6px -2px rgba(16,24,40,.03),0 12px 16px -4px rgba(16,24,40,.08);}
+  .av-tip-h{font-weight:600;margin-bottom:4px;} .av-tip-r{display:flex;align-items:center;gap:8px;line-height:20px;} .av-tip-r i{width:10px;height:10px;border-radius:3px;flex:none;}
+  .av-tip-r span{color:#475467;} .av-tip-r b{margin-left:auto;padding-left:16px;font-weight:600;} .av-tip-f{color:#667085;margin-top:6px;padding-top:6px;border-top:1px solid #EAECF0;}
+  .av-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#475467;margin-top:10px;}
+  .av-legend-lg{font-size:13px;gap:8px 24px;} .av-legend b{font-weight:600;color:#101828;margin-left:4px;} .av-legend em{font-style:normal;color:#667085;margin-left:4px;}
+  .av-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+  .av-ramp i{display:inline-block;width:14px;height:10px;vertical-align:-1px;} .av-ramp i:first-of-type{margin-left:6px;border-radius:3px 0 0 3px;} .av-ramp i:last-of-type{margin-right:6px;border-radius:0 3px 3px 0;}
+  .av-stack{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden;} .av-stack>span{display:block;min-width:3px;outline:none;}
+  .av-donut{display:flex;align-items:center;gap:28px;flex-wrap:wrap;} .av-donut svg.av{width:170px;height:170px;flex:none;}
+  .av-tbl{flex:1;min-width:200px;max-width:420px;border-collapse:collapse;font-size:12.5px;} .av-tbl th{background:none !important;border:0 !important;font-size:11px;font-weight:600;color:#667085;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:0 0 6px;}
+  .av-tbl td{padding:5px 0;color:#344054;border-top:1px solid #F2F4F7;} .av-tbl .num{text-align:right;}
+  .an-nd-table .ac-track{width:48px;} .an-nd-table td,.an-nd-table th{padding-left:12px;padding-right:12px;} .an-nd-table .ac-trend{white-space:nowrap;} .an-nd-table{table-layout:fixed;width:100%;min-width:980px;} .an-nd-table td{overflow:hidden;} .an-nd-table td b{overflow-wrap:anywhere;} .an-nd-src,.an-nd-src .ac-kind{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .av-kpi{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;} svg.av.av-spark{width:120px;height:36px;flex:none;}
 </style>
 </head>
 <body>
@@ -1899,7 +1973,7 @@
     numbers — never blended across products, same reason the funnel/Time-
     in-Stage cards below are also always product-specific. -->
     <div class="card" style="margin-bottom:20px;" id="businessKpiCard">
-      <p class="card-title">Business KPIs<span id="businessKpiProductLabel"></span></p>
+      <p class="card-title">Requests by Outcome<span id="businessKpiProductLabel"></span></p>
       <div id="businessKpiSections"></div>
     </div>
 
@@ -1999,7 +2073,7 @@
     Rate, so this stays a 2-up card. -->
     <div class="card" style="margin-bottom:20px;">
       <p class="card-title">By Channel &amp; Credit Limit</p>
-      <p class="card-sub">Share of volume and conversion rate, by channel and credit limit.</p>
+      <p class="card-sub">Nudges sent by channel, and requests by credit limit, with the share booked.</p>
       <div class="segment-grid">
         <div class="segment-cell">
           <p class="segment-label">By Channel</p>
@@ -2015,7 +2089,7 @@
     <!-- Customer profile cuts, grouped together side by side. -->
     <div class="card" style="margin-bottom:20px;">
       <p class="card-title">Customer Segments</p>
-      <p class="card-sub">Share of volume and conversion rate, by age band and state.</p>
+      <p class="card-sub">Requests and share booked, by age band and state.</p>
       <div class="segment-grid">
         <div class="segment-cell">
           <p class="segment-label">By Age Band</p>
@@ -2036,7 +2110,7 @@
     pricing terms offered on the conversion, not customer attributes. -->
     <div class="card" style="margin-bottom:20px;">
       <p class="card-title">Offer Terms</p>
-      <p class="card-sub">Share of volume and conversion rate — the processing fee and interest rate actually offered on each conversion</p>
+      <p class="card-sub">Share booked at each processing fee and interest rate offered.</p>
       <div class="segment-grid">
         <div class="segment-cell">
           <p class="segment-label">By Processing Fee Offered</p>
@@ -2064,7 +2138,7 @@
     <div class="row-flex" style="margin-bottom:20px;">
       <div class="card">
         <p class="card-title">By Merchant Category</p>
-        <p class="card-sub">Volume, conversion rate and amount converted, by merchant category.</p>
+        <p class="card-sub">Amount booked and share booked, by merchant category.</p>
         <div id="analyticsMccBody"></div>
         <!-- 5 rows/page — paired below with Amount Bucket (4 rows, no
         pagination needed), both short tables of similar height. -->
@@ -2080,7 +2154,7 @@
       large tickets, does volume cluster in a range no nudge is currently
       tuned for, etc. Product-gated, same as the funnel above. -->
       <div class="card" id="amountBucketCard">
-        <p class="card-title" id="amountBucketTitle">Conversion by Amount Bucket</p>
+        <p class="card-title" id="amountBucketTitle">By Amount</p>
         <p class="card-sub" id="amountBucketSub">Volume and conversion rate, by amount.</p>
         <div id="amountBucketBody"></div>
       </div>
@@ -2088,7 +2162,7 @@
 
     <div class="card" style="margin-bottom:20px;">
       <p class="card-title">By Program</p>
-      <p class="card-sub">Volume and amount booked, by card program.</p>
+      <p class="card-sub">Amount booked and requests, by card program.</p>
       <div id="byProgramBars"></div>
       <!-- A real issuer portfolio runs dozens of live programs — this stays
       paginated rather than dumping every row inline, same reasoning as
@@ -2122,11 +2196,13 @@
       <p class="card-title">Journey Errors Trend<span id="journeyErrorsTrendProductLabel"></span></p>
       <p class="card-sub">API errors and error screens, each day.</p>
       <div class="trend-legend">
-        <span><span class="lc-key" style="background:#D92D20;"></span>API Errors</span>
-        <span><span class="lc-key" style="background:#0A66EF;"></span>Error Screens</span>
+        <span><span class="lc-key" style="background:#EB6834;"></span>API Errors</span>
+        <span><span class="lc-key" style="background:#0A66F0;"></span>Error Screens</span>
       </div>
       <div class="lc" id="journeyErrorsTrend"></div>
     </div>
+    <div class="section-heading">Campaigns</div>
+    <div id="anCampaigns"></div>
   </div>
 </div>
 
@@ -2191,7 +2267,7 @@
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th style="width:5%"></th><th style="width:26%">Batch Name</th><th>Journey Title</th><th>Issuer</th><th>Start Date</th><th>End Date</th><th>Status</th><th style="width:40px"></th>
+          <th style="width:5%"></th><th style="width:26%">Batch Name</th><th id="jbColJourney">Journey Title</th><th>Issuer</th><th>Start Date</th><th>End Date</th><th>Status</th><th style="width:40px"></th>
         </tr></thead>
         <tbody id="jbListBody"></tbody>
       </table>
@@ -2208,6 +2284,11 @@
 <div class="page-view" id="page-rules-emi"><div class="page" id="rulesRoot"></div></div>
 <div class="page-view" id="page-rs-create"><div class="wiz-shell no-preview"><div class="wiz-rail" id="rsRail"></div><div class="wiz-mid" id="rsMid" style="flex:1;"></div></div></div>
 <div class="page-view" id="page-reports-emi"><div class="page" id="repRoot"></div></div>
+<div class="page-view" id="page-ub-list"><div class="page" id="ubRoot"></div></div>
+<div class="page-view" id="page-ing-list"><div class="page" id="ingRoot"></div></div>
+<div class="page-view" id="page-ubw-create"><div class="page" id="ubwRoot"></div></div>
+<div class="page-view" id="page-ingw-create"><div class="page" id="ingwRoot"></div></div>
+<div class="page-view" id="page-ecoh-create"><div class="wiz-shell no-preview"><div class="wiz-rail" id="cwRail"></div><div class="wiz-mid" id="cwMid" style="flex:1;"></div></div></div>
 
 <!-- ============ JOURNEYS: BATCH CREATION — CREATE WIZARD ============ -->
 <div class="page-view" id="page-jb-create">
@@ -2514,12 +2595,12 @@ const NAV = [
   {type:'submenu', icon:'chart', label:'Analytics', children:[
     {label:'EMI Analytics', page:'analytics', emi:true}, {label:'Reports', page:'reports-emi', emi:true}]},
   {type:'submenu', icon:'sliders', label:'Setup', children:[
-    {label:'EMI Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', pages:['rules-emi','rs-create'], emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
+    {label:'EMI Plans', page:'plans-list', pages:['plans-list','plan-create'], emi:true}, {label:'EMI Rules', page:'rules-emi', pages:['rules-emi','rs-create'], emi:true}, {label:'Ingestion Config', page:'ing-list', pages:['ing-list','ingw-create'], emi:true}, {label:'Web App', tag:'SOON', emi:true}]},
   {type:'submenu', icon:'workflow', label:'Campaigns', children:[
-    {label:'Cohorts', page:'jb-list', emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
+    {label:'Cohorts', page:'jb-list', pages:['jb-list','jb-view','jb-create','ecoh-create'], emi:true}, {label:'Incentives', page:'incentives-list', pages:['incentives-list','incentive-create'], emi:true},
     {label:'Nudges', page:'enudges-list', pages:['enudges-list','nudges-create','nudges-view','comms-view'], emi:true}]},
   {type:'submenu', icon:'ops', label:'Operations', children:[
-    {label:'EMI Bookings', page:'emi', pages:['emi'], emi:true}, {label:'Exceptions', page:'emi-exceptions', emi:true}, {label:'Reconciliation', page:'emi-recon', emi:true}]},
+    {label:'Pre-Approved User Base', page:'ub-list', pages:['ub-list','ubw-create'], emi:true}, {label:'EMI Bookings', page:'emi', pages:['emi'], emi:true}, {label:'Exceptions', page:'emi-exceptions', emi:true}, {label:'Reconciliation', page:'emi-recon', emi:true}]},
   {type:'heading', label:'Operations'},
   {type:'submenu', icon:'idcard', label:'OnboardIQ', children:[
     {label:'Applications'}, {label:'Operations'}
@@ -2548,7 +2629,7 @@ function pageMatches(navPage, current){
 // Cohorts, incentive create, nudge create/view and template view are shared
 // with Journeys and Communication Hub. navSection remembers which side of
 // the nav the user is on, so the right item stays highlighted.
-const EMI_ONLY_PAGES = ['reports-emi','analytics','emi','emi-exceptions','emi-recon','incentives-list','enudges-list','plans-list','plan-create','rules-emi','rs-create'];
+const EMI_ONLY_PAGES = ['ub-list','ubw-create','ing-list','ingw-create','ecoh-create','reports-emi','analytics','emi','emi-exceptions','emi-recon','incentives-list','enudges-list','plans-list','plan-create','rules-emi','rs-create'];
 const SHARED_PAGES = ['jb-list','jb-view','jb-create','incentive-create','nudges-create','nudges-view','comms-view'];
 let navSection = 'emi';
 // Set while an incentive or nudge is being created from inside a cohort, so
@@ -2561,10 +2642,13 @@ function navChildActive(c){
   return c.pages ? c.pages.includes(currentPage) : pageMatches(c.page, currentPage);
 }
 function navGo(page, emi){
+  emiTrail = [];
   navSection = emi ? 'emi' : null;
   if(page==='incentives-list') incState.detail = null;
   if(page==='enudges-list'){ enState = { tab:'nudges', cohort:'', search:'', status:'', sends:'' }; listReset('en'); }
   if(page==='jb-list') jbState.expanded = null;
+  if(page==='ub-list') ubUi = { id:'', tab:'overview', form:null, search:'', status:'', product:'' };
+  if(page==='ing-list') ingUi = { id:'', tab:'details', form:null, search:'', status:'', menu:null, expanded:null };
   if(page==='rules-emi') rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, search:'' };
   switchPage(page);
 }
@@ -2677,6 +2761,8 @@ function switchPage(name){
   if(name==='analytics') renderAnalytics();
   if(name==='nudges-list') renderNudgesList();
   if(name==='jb-list') renderJbList();
+  if(name==='ub-list') renderUb();
+  if(name==='ing-list') renderIng();
   if(name==='incentives-list') renderIncentivesPage();
   if(name==='enudges-list') renderEmiNudges();
   if(name==='plans-list') renderPlans();
@@ -3281,7 +3367,8 @@ function genStampsFor(bank, type, terminal, seedHour){
     // bug (24/480), which still reads as "everything's breached" at a
     // glance. ~35% genuinely recent (within SLA), ~65% real backlog.
     const roll = intHash(seedHour*7+3);
-    const recencyHours = (roll%100<35) ? (roll%24) : 24 + (intHash(seedHour*11+17)%456);
+    // Bookings need no SLA recency; spreading them keeps the daily bookings trend even.
+    const recencyHours = (roll%100<35 && !['BOOKED','PARTIAL'].includes(terminal)) ? (roll%24) : 24 + (intHash(seedHour*11+17)%456);
     const nowAbsHours = 24*24 + 12;
     const startAbsHours = Math.max(24, nowAbsHours - recencyHours - totalElapsedHours);
     day = Math.floor(startAbsHours/24);
@@ -3535,7 +3622,7 @@ function generateSettledDirectIBLCases(count){
         if(shortOrder[s]!=='SETTLEMENT_RECEIVED' && shortOrder[s]!=='CONSENT_GIVEN' && shortOrder[s]!=='BOOKING_INITIATED') totalElapsedHours += stageAdvanceHours(1+(s*2%5), i*13+s*97+5);
       }
       const rollS = intHash(i*7+3+7000003);
-      const recencyHours = (rollS%100<35) ? (rollS%24) : 24 + (intHash(i*11+17+7000003)%456);
+      const recencyHours = (rollS%100<35 && !['BOOKED','PARTIAL'].includes(outcome)) ? (rollS%24) : 24 + (intHash(i*11+17+7000003)%456);
       const nowAbsHours = 24*24 + 12;
       const startAbsHours = Math.max(24, nowAbsHours - recencyHours - totalElapsedHours);
       day = Math.floor(startAbsHours/24);
@@ -4939,6 +5026,13 @@ function deriveEventTimestamp(stamps, seed){
    A null value is a gap (e.g. a rate on a day with no visits). */
 function lcNiceStep(max, n){ const raw = max/n, mag = Math.pow(10, Math.floor(Math.log10(raw||1))), f = raw/mag; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag; }
 function lcCompact(v){ return v>=1e7 ? (v/1e7).toFixed(v%1e7?1:0)+'Cr' : v>=1e5 ? (v/1e5).toFixed(v%1e5?1:0)+'L' : v>=1000 ? (v/1000).toFixed(v%1000?1:0)+'K' : String(v); }
+// A series starts on the first day its data appears in the range, so that day is incomplete; so is the last day
+// when it falls in the final 24 hours of data, which is still arriving.
+function lcPartialEdges(days){
+  if(days.length<3) return {};
+  const mx = maxDatasetDate(), dn = days[days.length-1];
+  return { partialFirst: true, partialLast: dn >= new Date(mx.getFullYear(), mx.getMonth(), mx.getDate()) - 864e5 };
+}
 function lineChart(id, o){
   const el = document.getElementById(id); if(!el) return;
   const n = o.labels.length;
@@ -4959,10 +5053,16 @@ function lineChart(id, o){
     const segs = []; let cur = [];
     s.values.forEach((v,i)=>{ if(v==null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push([x(i), y(v)]); });
     if(cur.length) segs.push(cur);
+    const pth = pts=>pts.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const dash = pts=>`<path d="${pth(pts)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round" opacity=".55"/>`;
     segs.forEach(seg=>{
-      const d = seg.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+      const d = pth(seg);
       if(s.area && seg.length>1) svg += `<path d="${d} L${seg[seg.length-1][0].toFixed(1)} ${y(0)} L${seg[0][0].toFixed(1)} ${y(0)} Z" fill="${s.color}" opacity=".1"/>`;
-      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      // A partial first or last day (the range cuts into it, or data is still arriving) is drawn dashed.
+      const whole = segs.length===1 && seg.length===n, a = whole && o.partialFirst && n>2 ? 1 : 0, b = whole && o.partialLast && n>2 ? n-2 : seg.length-1;
+      if(a) svg += dash(seg.slice(0,2));
+      if(b<seg.length-1) svg += dash(seg.slice(-2));
+      svg += `<path d="${pth(seg.slice(a, b+1))}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     });
     let li = s.values.length-1; while(li>=0 && s.values[li]==null) li--;
     if(li>=0){ svg += `<circle cx="${x(li)}" cy="${y(s.values[li])}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; ends.push({ x:x(li)+8, y:y(s.values[li])+4, t:o.fmt(s.values[li]) }); }
@@ -4980,7 +5080,7 @@ function lineChart(id, o){
     const i = Math.max(0, Math.min(n-1, Math.round((px-padL)/((W-padL-padR)/Math.max(1,n-1)))));
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = '';
     tip.textContent = '';
-    const head = document.createElement('div'); head.className = 'lc-tip-head'; head.textContent = o.labels[i]; tip.appendChild(head);
+    const head = document.createElement('div'); head.className = 'lc-tip-head'; head.textContent = o.labels[i] + ((i===0 && o.partialFirst) || (i===n-1 && o.partialLast) ? ' · partial day' : ''); tip.appendChild(head);
     o.series.forEach(s=>{ const row = document.createElement('div'); row.className = 'lc-tip-row';
       const k = document.createElement('span'); k.className = 'lc-key'; k.style.background = s.color;
       const v = document.createElement('b'); v.textContent = s.values[i]==null ? '—' : o.fmt(s.values[i]);
@@ -5062,22 +5162,37 @@ function maxDatasetDate(){
 
 // EMI Analytics is split into tabs, one per section, so the key numbers are
 // never more than a click away. Built once from the section headings.
-let anTab = 'Overview';
+let anTab = 'Growth';
+// Four questions, in the order a growth owner asks them. Old sections fold
+// into them; each part keeps a small heading inside its tab.
+const AN_TABS = ['Growth','Opportunities','Nudges & Incentives','Journey Health'];
 function anBuildTabs(){
   const page = document.querySelector('#page-analytics > .page'); if(!page || page.querySelector('.an-tabs')) return;
-  const NAMES = { 'Headline & Momentum':'Overview', 'Funnel & Drop-off':'Funnel', 'Nudge Performance':'Nudges', "Who's Converting":'Segments', 'Technical Health':'Technical Health' };
+  const NAMES = { 'Headline & Momentum':'Growth', 'Funnel & Drop-off':'Journey Health', 'Nudge Performance':'Nudges & Incentives', "Who's Converting":'Opportunities', 'Technical Health':'Journey Health', 'Campaigns':'Nudges & Incentives' };
+  const SUB = { 'Funnel & Drop-off':'Funnel', 'Nudge Performance':'Nudges', "Who's Converting":'Segments in Detail', 'Technical Health':'Technical', 'Campaigns':'Nudges' };
   const heads = [...page.querySelectorAll(':scope > .section-heading')]; if(!heads.length) return;
   const tabs = document.createElement('div'); tabs.className = 'tabs an-tabs';
   heads[0].before(tabs);
+  const panels = {};
+  AN_TABS.forEach(name=>{ const p = document.createElement('div'); p.className = 'an-panel'; p.dataset.tab = name; panels[name] = p;
+    const t = document.createElement('div'); t.className = 'tab'; t.textContent = name; t.setAttribute('role','tab'); t.tabIndex = 0; t.onclick = ()=>anShowTab(name); t.onkeydown = e=>{ if(e.key==='Enter') anShowTab(name); }; tabs.appendChild(t); });
+  let last = tabs;
+  AN_TABS.forEach(name=>{ last.after(panels[name]); last = panels[name]; });
   heads.forEach(h=>{
-    const name = NAMES[h.textContent.trim()] || h.textContent.trim();
-    const panel = document.createElement('div'); panel.className = 'an-panel'; panel.dataset.tab = name;
-    h.before(panel);
+    const label = h.textContent.trim(), p = panels[NAMES[label]]; if(!p) return;
     let n = h.nextElementSibling;
-    while(n && !n.classList.contains('section-heading')){ const next = n.nextElementSibling; panel.appendChild(n); n = next; }
-    h.remove();
-    const t = document.createElement('div'); t.className = 'tab'; t.textContent = name; t.onclick = ()=>anShowTab(name); tabs.appendChild(t);
+    const bucket = document.createElement('div'); bucket.dataset.part = label;
+    if(SUB[label]){ const sh = document.createElement('div'); sh.className = 'section-heading'; sh.textContent = SUB[label]; bucket.appendChild(sh); }
+    while(n && !n.classList.contains('section-heading')){ const next = n.nextElementSibling; bucket.appendChild(n); n = next; }
+    p.appendChild(bucket); h.remove();
   });
+  // Growth opens with the headline and the steps to booked; Nudges & Incentives with the nudge table;
+  // Opportunities with headroom; Journey Health with requests.
+  panels['Growth'].prepend(Object.assign(document.createElement('div'), { id:'anGrowth' }));
+  panels['Opportunities'].prepend(Object.assign(document.createElement('div'), { id:'anOpp' }));
+  const camp = panels['Nudges & Incentives'].querySelector('[data-part="Campaigns"]'); if(camp){ panels['Nudges & Incentives'].prepend(camp); camp.after(Object.assign(document.createElement('div'), { id:'anLift' })); }
+  const kpi = document.getElementById('businessKpiCard');
+  if(kpi){ const b = document.createElement('div'); b.innerHTML = '<div class="section-heading">Requests</div>'; b.appendChild(kpi); panels['Journey Health'].prepend(b); }
   anShowTab(anTab);
 }
 function anShowTab(name){
@@ -5166,7 +5281,8 @@ function renderAnalytics(){
   const bDates = Object.keys(byDay).map(k=>{ const [mo,da] = k.split('-').map(Number); return new Date(2026,mo,da); }).sort((x,y)=>x-y);
   const bDays = [];
   if(bDates.length){ for(let d = new Date(bDates[0]); d <= bDates[bDates.length-1]; d.setDate(d.getDate()+1)) bDays.push(new Date(d)); }
-  lineChart('trendChart', { labels:bDays.map(d=>`${d.getDate()} ${MONTH_ABBR[d.getMonth()]}`), height:220, empty:'No bookings in this range.',
+  window.anDaily = bDays.map(d=>byDay[d.getMonth()+'-'+d.getDate()]||0);
+  lineChart('trendChart', { labels:bDays.map(d=>`${d.getDate()} ${MONTH_ABBR[d.getMonth()]}`), height:220, empty:'No bookings in this range.', ...lcPartialEdges(bDays),
     series:[{ name:'Bookings', color:'#0A66EF', values:bDays.map(d=>byDay[d.getMonth()+'-'+d.getDate()]||0), area:true }],
     fmt:v=>Math.round(v).toLocaleString('en-IN') });
 
@@ -5214,7 +5330,7 @@ function renderAnalytics(){
     const rate = arr=>arr.length ? arr.filter(isBooked).length/arr.length*100 : 0;
     const delta = (cur, prev, isPts)=>{
       if(prev==null) return '';
-      if(!ppc.length) return `<div class="kpi-delta flat">No earlier data to compare</div>`;
+      if(!ppc.length) return '';
       if(!isPts && !prev) return `<div class="kpi-delta flat">None ${prevLabel.replace('vs ','in ')}</div>`;
       const d = isPts ? cur - prev : (cur - prev)/prev*100;
       const cls = Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down';
@@ -5230,11 +5346,13 @@ function renderAnalytics(){
     </div>
     <div class="kpi-more">
       <span><b>Requested volume</b> ${fmtCr(reqVol)}</span>
-      <span><b>Pending</b> ${pending.length.toLocaleString('en-IN')} · ${fmtCr(vol(pending))}</span>
-      <span><b>Rejected</b> ${reject.length.toLocaleString('en-IN')} · ${fmtCr(vol(reject))}</span>
       <span><b>Average ticket</b> ${fmtK(avg)}</span>
-    </div>`;
+    </div>
+    ${typeof avStack==='function' ? `<div style="margin-top:16px;">${avStack([{label:'Booked', v:success.length, color:AV.good, note:`Amount|${fmtCr(vol(success))}`},{label:'Pending', v:pending.length, color:AV.warn, note:`Amount|${fmtCr(vol(pending))}`},{label:'Rejected', v:reject.length, color:AV.crit, note:`Amount|${fmtCr(vol(reject))}`}], {unit:'Requests'})}</div>` : ''}`;
     document.getElementById('businessKpiSections').innerHTML = html;
+    window.anSnap = { bank, product:productFilter, requests:requested.length, booked:success.length, vol:vol(success), avg,
+      prevBooked: ppc && ppc.length ? ppc.filter(isBooked).length : null, prevVol: ppc && ppc.length ? vol(ppc.filter(isBooked)) : null,
+      prevAvg: ppc && ppc.length && ppc.filter(isBooked).length ? vol(ppc.filter(isBooked))/ppc.filter(isBooked).length : null, prevLabel };
 
     // API Error Types — which kind of technical error is actually
     // happening, not just the raw count. Only cases with apiErrorCount>0
@@ -5246,12 +5364,10 @@ function renderAnalytics(){
     // shape as every other reason/type breakdown on this page now.
     const errorTypeRows = Object.entries(errorTypeCounts).sort((a,b)=>b[1]-a[1]);
     const errorTypeMax = errorTypeRows.length ? errorTypeRows[0][1] : 1;
-    document.getElementById('apiErrorTypesBars').innerHTML = errorTypeRows.length ? errorTypeRows.map(([type,count])=>`
-      <div class="funnel-row">
-        <div class="funnel-label" style="width:220px;">${type}</div>
-        <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${Math.round((count/errorTypeMax)*100)}%;background:var(--error-border);"></div></div>
-        <div class="funnel-count">${count}</div>
-      </div>`).join('') : '<p class="card-sub">No API errors for this product in this range.</p>';
+    const errTot = errorTypeRows.reduce((a,r)=>a+r[1],0);
+    document.getElementById('apiErrorTypesBars').innerHTML = !errorTypeRows.length ? '<p class="card-sub">No API errors for this product in this range.</p>'
+      : typeof avHBar==='function' ? avHBar(errorTypeRows.map(([type,count])=>({ label:type, v:count, note:`${Math.round(count/errTot*100)}% of errors`, tip:[type, `Errors|${count}`, `Share|${Math.round(count/errTot*100)}%`] })), { w:avW('apiErrorTypesBars', 1060), lw:240, nw:110, color:'#E34948', aria:'API errors by type' })
+      : errorTypeRows.map(([type,count])=>`<div class="funnel-row"><div class="funnel-label" style="width:220px;">${type}</div><div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${Math.round((count/errorTypeMax)*100)}%;background:var(--error-border);"></div></div><div class="funnel-count">${count}</div></div>`).join('');
 
     // Journey Errors Trend — same counts as the tiles above, bucketed by
     // day. Cases don't carry a distinct "when the error happened" stamp
@@ -5287,8 +5403,9 @@ function renderAnalytics(){
         errDayKeys.push({date:new Date(d), err:errByDay[key]||0, screen:screenByDay[key]||0});
       }
     }
-    lineChart('journeyErrorsTrend', { labels:errDayKeys.map(d=>`${d.date.getDate()} ${MONTH_ABBR3[d.date.getMonth()]}`), height:220, empty:'No journeys for this product in this range.',
-      series:[{ name:'API Errors', color:'#D92D20', values:errDayKeys.map(d=>d.err) }, { name:'Error Screens', color:'#0A66EF', values:errDayKeys.map(d=>d.screen) }],
+    while(errDayKeys.length>1 && !errDayKeys[0].err && !errDayKeys[0].screen) errDayKeys.shift();
+    lineChart('journeyErrorsTrend', { labels:errDayKeys.map(d=>`${d.date.getDate()} ${MONTH_ABBR3[d.date.getMonth()]}`), height:220, empty:'No journeys for this product in this range.', ...lcPartialEdges(errDayKeys.map(d=>d.date)),
+      series:[{ name:'API Errors', color:'#EB6834', values:errDayKeys.map(d=>d.err) }, { name:'Error Screens', color:'#0A66F0', values:errDayKeys.map(d=>d.screen) }],
       fmt:v=>Math.round(v).toLocaleString('en-IN') });
 
   // By-channel and by-merchant-category both respect the global product
@@ -5517,6 +5634,7 @@ function renderAnalytics(){
     ];
     document.getElementById('analyticsFunnelSub').textContent = 'Each stage as a share of eligible customers, and of the stage before it.';
     document.getElementById('analyticsFunnelBody').innerHTML = funnelStagesHtml(simpleFunnelStages);
+    if(window.anSnap) window.anSnap.funnel = simpleFunnelStages;
     document.getElementById('dropoffCallout').innerHTML = calloutHtml(biggestDropoff(simpleFunnelStages), 'B');
 
     // order/pCases feed Time-in-Stage below — a separate, internal-pipeline
@@ -5563,8 +5681,8 @@ function renderAnalytics(){
     // split as the Business KPIs card above.
     const pcAll = cases.filter(c=>c.type===productFilter);
     const amountLabel = productFilter==='Outstanding' ? 'OS Amount' : 'Txn Amount';
-    document.getElementById('amountBucketTitle').textContent = `Conversion by ${amountLabel} Bucket`;
-    document.getElementById('amountBucketSub').textContent = `${TYPE_META[productFilter].label} volume and conversion rate, by amount.`;
+    document.getElementById('amountBucketTitle').textContent = `By ${amountLabel}`;
+    document.getElementById('amountBucketSub').textContent = `${TYPE_META[productFilter].label} requests and share booked, by amount.`;
     const bucketRows = AMOUNT_BUCKETS.map(b=>{
       const bc = pcAll.filter(c=>amountBucketFor(c.amount)===b);
       const bBooked = bc.filter(c=>c.state==='BOOKED'||c.state==='PARTIAL');
@@ -5588,7 +5706,8 @@ function renderAnalytics(){
     // than the same data reading as a table here and a chart there.
     const reasonRows = Object.entries(reasonCounts).sort((a,b)=>b[1]-a[1]);
     const reasonMax = reasonRows.length ? reasonRows[0][1] : 1;
-    document.getElementById('rejectReasonsBars').innerHTML = reasonRows.length ? reasonRows.map(([reason,count])=>`
+    document.getElementById('rejectReasonsBars').innerHTML = reasonRows.length && typeof avHBar==='function' ? avHBar(reasonRows.map(([reason,count])=>({ label:reason, v:count, note:`${Math.round(count/rejectedCases.length*100)}% of rejects`, tip:[reason, `Rejected|${count}`, `Share|${Math.round(count/rejectedCases.length*100)}%`] })), { w:avW('rejectReasonsBars', 1060), lw:320, nw:110, color:'#E34948', aria:'Rejections by reason' })
+      : reasonRows.length ? reasonRows.map(([reason,count])=>`
       <div class="funnel-row">
         <div class="funnel-label" style="width:340px;">${reason}</div>
         <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${Math.round((count/reasonMax)*100)}%;background:var(--error-border);"></div></div>
@@ -6466,7 +6585,7 @@ function renderWizard(){
   const cur = steps[wiz.stepIdx];
   // Rail
   let railHtml = `
-    <div class="wiz-rail-back" onclick="nudgeExit()">${ic('external')} Back to ${wiz.cohortCtx ? escIncentiveText(cohortName(wiz.cohortCtx)) : 'Nudges'}</div>
+    <div class="wiz-rail-back" onclick="nudgeExit()">${ic('external')} Back to ${wiz.cohortCtx ? escIncentiveText(cohortName(wiz.cohortCtx)) : wiz.srcOrigin ? escIncentiveText((emiSource(wiz.srcOrigin.id)||{name:'Nudges'}).name) : 'Nudges'}</div>
     <div class="wiz-rail-title">${wiz.isEdit ? 'Edit Nudge' : (wiz.triggerType==='event-based' ? 'New Event-Based Nudge' : 'New Nudge')}</div>
     <div class="wiz-rail-sub">${wiz.cohortCtx ? `Cohort: ${escIncentiveText(cohortName(wiz.cohortCtx))}` : wiz.emi ? 'EMI Nudge' : wiz.triggerType==='event-based' ? 'Event-Based Nudge' : 'Batch Nudge'}</div>`;
   railHtml += stepRail(steps, wiz.stepIdx, 'wizGoStep', !wiz.emi);
@@ -9040,7 +9159,7 @@ function eventTriggerSentence(d){
 function batchUserBaseSentence(d){
   const conds = (d.conditions||[]).filter(c=>c.attribute);
   const offer = (offerById(d.offerId)||{}).name;
-  let out = d.emi ? (d.startFrom && d.startFrom!=='ALL' ? `<b>Everyone</b> in the <b>${escIncentiveText(emiStartLabel(d))}</b> cohort` : `<b>Everyone</b> in the entire base`)
+  let out = d.emi ? `<b>Everyone</b> in <b>${escIncentiveText(emiStartLabel(d))}</b>`
     : offer ? `Everyone enrolled in <b>${offer}</b>`
     : `<b>Everyone</b> in the programmes this nudge covers`;
   if(offer && offerById(d.offerId) && offerById(d.offerId).milestone){
@@ -9344,7 +9463,7 @@ function reviewSections(){
     ]});
     sections.push({title:'Cooldown', stepId:'FREQUENCY_LIMITS', sentence: frequencySentence(d), rows:[]});
   }
-  if(d.emi){ const ub = sections.find(x=>x.title==='User Base'); if(ub) ub.rows = [['Start From', emiStartLabel(d)], ['Product', emiProduct(d)], ...(ub.rows||[])]; }
+  if(d.emi){ const ub = sections.find(x=>x.title==='User Base'); if(ub) ub.rows = [['Source', emiStartLabel(d)], ['Product', emiProduct(d)], ...(ub.rows||[])]; }
   return sections;
 }
 
@@ -9844,7 +9963,7 @@ function renderNudgeView(){
 
   document.getElementById('nudgeViewRoot').innerHTML = `
     <div class="page-header" style="margin-bottom:8px;">
-      <div class="crumb" style="margin:0;">${d.emi ? `EMI Management / <button class="cg-back" onclick="switchPage('enudges-list')">Nudges</button>` : `Nudges / ${wiz.triggerType==='event-based'?'Event-Based Nudges':'Batch Nudges'}`} / <b style="color:var(--neutral-800);">${d.name}</b></div>
+      ${d.emi ? emiCrumb('nudges', escIncentiveText(d.name), 'margin:0;') : `<div class="crumb" style="margin:0;">Nudges / ${wiz.triggerType==='event-based'?'Event-Based Nudges':'Batch Nudges'} / <b style="color:var(--neutral-800);">${d.name}</b></div>`}
     </div>
     <div style="display:flex;gap:28px;align-items:flex-start;">
       <div style="flex:1;min-width:0;">
@@ -9875,11 +9994,12 @@ function renderNudgeView(){
         ${showTabs ? `<div class="tabs">
           <div class="tab ${nvState.tab==='details'?'active':''}" onclick="nvState.tab='details';renderNudgeView()">Nudge Details</div>
           <div class="tab ${nvState.tab==='analytics'?'active':''}" onclick="nvState.tab='analytics';renderNudgeView()">Analytics</div>
+          ${d.emi ? `<div class="tab ${nvState.tab==='sends'?'active':''}" onclick="nvState.tab='sends';renderNudgeView()">Sends</div>` : ''}
         </div>` : ''}
 
         ${(isEventBased && showTabs && nvState.tab==='analytics') ? nudgeExecDateFilterHtml() : ''}
 
-        ${(!showTabs || nvState.tab==='details') ? renderReviewBody(true) : (
+        ${(!showTabs || nvState.tab==='details') ? renderReviewBody(true) : nvState.tab==='sends' ? nudgeSendsHtml(d) : (
           (isEventBased ? renderNudgeExecutionKpis(d) : '') +
           (isEventBased ? '<div class="section-heading">Engagement</div>' : '') +
           (isEventBased ? '<div id="nudgeEngagementBody"></div>' : renderNudgeAnalytics(d)) +
@@ -10563,7 +10683,7 @@ function inEmi(){ return navSection==='emi'; }
 // Cohorts are the EMI batches. Batch Creation in Journeys keeps the rest.
 function jbScoped(){ return inEmi() ? emiCohorts() : JOURNEY_BATCHES.filter(b=>!isEmiBatch(b)); }
 function emiCohorts(){ return JOURNEY_BATCHES.filter(b=>isEmiBatch(b) && b.issuer===issuerName()); }
-function cohortName(id){ const b = JOURNEY_BATCHES.find(x=>x.id===id); return b ? b.name : '—'; }
+function cohortName(id){ const b = JOURNEY_BATCHES.find(x=>x.id===id) || (typeof ubFind==='function' && ubFind(id)); return b ? b.name : '—'; }
 // The cohort screens are Batch Creation's own screens with the word changed.
 // Only text is touched, never attributes, so handlers keep working.
 function emiWords(el){
@@ -10589,11 +10709,13 @@ function jbFiltered(){
 function jbFilterChange(key,val){ jbState[key]=val; listReset('jb'); renderJbList(); }
 
 function renderJbList(){
+  emiTrail = [];
   const emi = inEmi();
   document.getElementById('jbTitle').textContent = emi ? 'Cohorts' : 'Journeys';
   document.getElementById('jbSub').textContent = emi ? 'Groups of customers who can convert to EMI.' : 'Every journey batch — active, scheduled, or completed — across issuers.';
   document.getElementById('jbAddBtn').textContent = emi ? '+ Create Cohort' : '+ Add Batch';
   document.getElementById('jbIssuer').innerHTML = emi ? issuerPick() : '';
+  document.getElementById('jbColJourney').textContent = emi ? 'Pre-Approved User Base' : 'Journey Title';
   const active = jbScoped().filter(b=>b.status==='ACTIVE');
   const endingThisWeek = active.filter(b=>b.endDate!=='—');
   document.getElementById('jbKpiGrid').innerHTML = [
@@ -10625,7 +10747,7 @@ function renderJbList(){
     <tr onclick="openBatchView('${b.id}')">
       <td onclick="event.stopPropagation();jbState.expanded=jbState.expanded==='${b.id}'?null:'${b.id}';renderJbList()"><span class="acc-row-toggle ${open?'open':''}">${chev()}</span></td>
       <td><b>${b.name}</b></td>
-      <td>${b.journeyTitle}</td>
+      <td>${emi ? (b.userBase ? escIncentiveText(ubName(b.userBase)) : 'Generic') : b.journeyTitle}</td>
       <td>${b.issuer}</td>
       <td>${b.startDate}</td>
       <td>${b.endDate}</td>
@@ -10663,12 +10785,14 @@ const BATCH_STEPS = [
 ];
 let bwiz = null;
 function openBatchCreate(){
+  if(inEmi()) return cohortCreate();
   bwiz = { stepIdx:0, isEdit:false, draft:{ id:null, journeyType:'', journeyVariant:'', issuer:'', useGenericUrls:false,
     name:'', description:'', startDate:'', endDate:'', prioritiseEndDate:true, expectedConversion:'',
     testingMode:false, metadataOpen:false, metadata:'{}', userBaseFile:'', notifyEmail:'', notifyTime:'00:00', status:'DRAFT', typeTagFilter:'All Journeys' } };
   switchPage('jb-create'); renderBatchWizard();
 }
 function openBatchEdit(id){
+  if(inEmi()) return cohortEdit(id);
   const b = JOURNEY_BATCHES.find(x=>x.id===id);
   bwiz = { stepIdx:0, isEdit:true, draft: JSON.parse(JSON.stringify(b)) };
   bwiz.draft.typeTagFilter = 'All Journeys';
@@ -11098,22 +11222,25 @@ function renderIncentiveView(d, i, opts){
   const row = ([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
   const elig = (i.eligibility||[]).map(formatEligibilityCriteria).filter(Boolean).map(x=>x.replace(/ [<>=]+ (?=[A-Z])/,' ').replace(/(Equals|Greater|Lesser)/,w=>w.toLowerCase()));
   document.getElementById(opts.root||'jbViewRoot').innerHTML = `
-    ${opts.bare ? '' : `<div class="crumb">${opts.crumb || `Journeys / <button class="cg-back" onclick="closeIncentiveView()">${escIncentiveText(d.name)}</button> / Incentives`} / <b style="color:var(--neutral-800);">${escIncentiveText(i.name)}</b></div>`}
-    <h1 class="page-title">${escIncentiveText(i.name)}</h1>
-    ${i.description?`<p class="page-sub">${escIncentiveText(i.description)}</p>`:''}
+    ${opts.bare ? '' : opts.crumbFull ? opts.crumbFull : `<div class="crumb">${opts.crumb || `Journeys / <button class="cg-back" onclick="closeIncentiveView()">${escIncentiveText(d.name)}</button> / Incentives`} / <b style="color:var(--neutral-800);">${escIncentiveText(i.name)}</b></div>`}
+    ${inEmi() ? `<div class="view-header-row"><div><h1 class="page-title">${escIncentiveText(i.name)}</h1>${i.description?`<p class="page-sub">${escIncentiveText(i.description)}</p>`:''}</div>
+</div>`
+      : `<h1 class="page-title">${escIncentiveText(i.name)}</h1>${i.description?`<p class="page-sub">${escIncentiveText(i.description)}</p>`:''}`}
     <div class="view-status-row" style="justify-content:space-between;"><div style="display:flex;gap:10px;align-items:center;"><span class="badge ${sm.badge}">${sm.label}</span></div>
       ${['ACTIVE','SCHEDULED','DISABLED'].includes(i.status) ? `<label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;">${i.status==='DISABLED'?'Disabled':'Enabled'} <span class="toggle ${i.status==='DISABLED'?'':'on'}" role="switch" aria-checked="${i.status!=='DISABLED'}" tabindex="0" ${i.status==='DISABLED'?'aria-disabled="true" style="opacity:.5;cursor:not-allowed;"':`onclick="incDisableAsk('${d.id}','${i.id}')"`}></span></label>` : ''}</div>
     <div id="incDisableAsk"></div>
+    ${inEmi() ? incViewTabsHtml(i) : ''}
+    ${inEmi() && incViewTab==='nudges' ? incNudgesCardHtml(d, i) : `
     <div class="row-flex" style="margin-bottom:20px;">
       <div class="card"><p class="card-title">Basic Details</p>
-        ${[['Incentive ID', idCopy(i.id)], ...(opts.cohortRow ? [['Cohort', opts.cohortRow]] : []), ['Eligible Customers',incentiveEligibleCount(i)],['Control Group',cgHasControl(i)?`${i.controlPct}% of eligible customers`:'No control group'],['Start Date',i.startDate||'—'],['End Date',i.endDate||'—']].map(row).join('')}</div>
+        ${[['Incentive ID', idCopy(i.id)], ...(opts.cohortRow ? [['Applies To', opts.cohortRow]] : []), ['Eligible Customers',incentiveEligibleCount(i)], ...(inEmi() ? [['Eligible Today', `${crNum(incEligibleToday(i))} <span style="color:var(--gray-500);">from yesterday’s transactions</span>`]] : []),['Control Group',cgHasControl(i)?`${i.controlPct}% of eligible customers`:'No control group'],['Start Date',i.startDate||'—'],['End Date',i.endDate||'—']].map(row).join('')}</div>
       <div class="card"><p class="card-title">Eligibility and Outcome</p>
         ${row(['Eligibility Criteria', elig.map(escIncentiveText).join('<br>AND ')||'—'])}
         ${row(['Outcome', escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)])}</div>
     </div>
     ${incentiveAnalyticsHtml(i, d)}
     <div class="card" style="margin-top:20px;"><p class="card-title">Audit Log</p>
-      ${[['Created By',i.createdBy||'Ananya Iyer'],['Created On',i.createdOn||'31 Jul 2026, 18:30'],['Last Updated By',i.updatedBy||i.createdBy||'Ananya Iyer'],['Last Updated On',i.updatedOn||i.createdOn||'31 Jul 2026, 18:30']].map(row).join('')}</div>`;
+      ${[['Created By',i.createdBy||'Ananya Iyer'],['Created On',i.createdOn||'31 Jul 2026, 18:30'],['Last Updated By',i.updatedBy||i.createdBy||'Ananya Iyer'],['Last Updated On',i.updatedOn||i.createdOn||'31 Jul 2026, 18:30']].map(row).join('')}</div>`}`;
 }
 
 // A cohort's Nudges tab: the EMI nudges that start from this cohort.
@@ -11127,7 +11254,7 @@ function cohortNudgesTab(d){
     <p class="card-sub">Nudges that start from this cohort.</p>
     <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
     <tbody>${pg.rows.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
-      return `<tr onclick="cohortOpenNudge('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${n.triggerType==='event-based'?'When something happens':'At a set time'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
+      return `<tr onclick="cohortOpenNudge('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${n.triggerType==='event-based'?'Event-based':'Scheduled'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
       || `<tr><td colspan="4"><div class="placeholder">No nudges for this cohort yet.</div></td></tr>`}</tbody></table></div>${pg.foot}
   </div>`;
 }
@@ -11135,29 +11262,30 @@ function cohortNudgesTab(d){
 /* ================= EMI MANAGEMENT ================= */
 /* ---- Incentives: every EMI cohort's incentives in one list ---- */
 let incState = { cohort:'', detail:null, search:'', status:'' };
-function openIncentiveDetails(batchId, incId){ navSection = 'emi'; incState.detail = { batchId, incId }; switchPage('incentives-list'); window.scrollTo(0,0); }
+function openIncentiveDetails(batchId, incId){ navSection = 'emi'; incViewTab = 'overview'; incState.detail = { batchId, incId }; switchPage('incentives-list'); window.scrollTo(0,0); }
 function renderIncentivesPage(){
   const root = document.getElementById('incListRoot');
   const det = incState.detail;
   if(det){
-    const b = JOURNEY_BATCHES.find(x=>x.id===det.batchId), i = b && (b.incentives||[]).find(x=>x.id===det.incId);
-    if(i){ renderIncentiveView(b, i, { root:'incListRoot', crumb:`EMI Management / <button class="cg-back" onclick="incState.detail=null;renderIncentivesPage()">Incentives</button>`,
-      cohortRow:`<button class="cg-back" onclick="openBatchView('${b.id}')">${escIncentiveText(b.name)}</button>` }); return; }
+    const b = emiHolder(det.batchId), i = b && (b.incentives||[]).find(x=>x.id===det.incId);
+    if(i){ renderIncentiveView(b, i, { root:'incListRoot', crumbFull: emiCrumb('inc', escIncentiveText(i.name)),
+      cohortRow: ubFind(b.id) ? `Whole user base · <button class="cg-back" onclick="emiPush();ubOpen('${b.id}')">${escIncentiveText(b.name)}</button>` : `Cohort · <button class="cg-back" onclick="emiPush();openBatchView('${b.id}')">${escIncentiveText(b.name)}</button>` }); return; }
     incState.detail = null;
   }
+  emiTrail = [];
   const q = (incState.search||'').trim().toLowerCase();
-  const rows = emiCohorts().filter(b=>!incState.cohort || b.id===incState.cohort).flatMap(b=>(b.incentives||[]).map(i=>({b,i})))
+  const rows = [...emiCohorts(), ...emiUserBases()].filter(b=>!incState.cohort || b.id===incState.cohort).flatMap(b=>(b.incentives||[]).map(i=>({b,i})))
     .filter(({i})=>(!incState.status || i.status===incState.status) && (!q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)));
   const pg = listPage('inc', rows, renderIncentivesPage);
-  const picked = incState.cohort && JOURNEY_BATCHES.find(b=>b.id===incState.cohort);
+  const picked = incState.cohort && emiHolder(incState.cohort);
   root.innerHTML = `
-    <div class="page-header"><div><h1 class="page-title">Incentives</h1><p class="page-sub">Better interest rates or processing fees for customers in a cohort.</p></div>
+    <div class="page-header"><div><h1 class="page-title">Incentives</h1><p class="page-sub">Better interest rates or processing fees, on a cohort or a whole pre-approved user base.</p></div>
       <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="openIncentiveCreate(incState.cohort,'incentives')">+ Create Incentive</button></div></div>
     <div class="filters">${searchBox('incSearch', incState.search, 'Search incentives', "incState.search=this.value;listReset('inc');renderIncentivesPage()")}
-      <select id="incCohortFilter" aria-label="Cohort" onchange="incState.cohort=this.value;listReset('inc');renderIncentivesPage()"><option value="">All cohorts</option>${emiCohorts().map(b=>`<option value="${b.id}" ${incState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
+      <select id="incCohortFilter" aria-label="Applies to" onchange="incState.cohort=this.value;listReset('inc');renderIncentivesPage()"><option value="">Applies to: All</option><optgroup label="Pre-approved user bases">${emiUserBases().map(u=>`<option value="${u.id}" ${incState.cohort===u.id?'selected':''}>${escIncentiveText(u.name)}</option>`).join('')}</optgroup><optgroup label="Cohorts">${emiCohorts().map(b=>`<option value="${b.id}" ${incState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</optgroup></select>
       <select id="incStatusFilter" aria-label="Status" onchange="incState.status=this.value;listReset('inc');renderIncentivesPage()"><option value="">All statuses</option>${['ACTIVE','SCHEDULED','COMPLETED','DISABLED','DRAFT'].map(k=>`<option value="${k}" ${incState.status===k?'selected':''}>${BATCH_STATUS_META[k]?.label||'Disabled'}</option>`).join('')}</select></div>
-    <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Cohort</th><th>Eligible Customers</th><th>Control Group</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
-    <tbody>${pg.rows.map(({b,i})=>`<tr onclick="openIncentiveDetails('${b.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${escIncentiveText(b.name)}</td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('')
+    <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Applies To</th><th>Eligible Customers</th><th>Control Group</th><th>Outcome</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
+    <tbody>${pg.rows.map(({b,i})=>`<tr onclick="openIncentiveDetails('${b.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${ubFind(b.id)?'User base':'Cohort'} · ${escIncentiveText(b.name)}</td><td>${incentiveEligibleCount(i)}</td><td>${cgControlText(i)}</td><td>${escIncentiveText(i.outcome||`${i.type}, ${i.mode}, ${i.value}`)}</td><td>${i.startDate||'—'}</td><td>${i.endDate||'—'}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('')
       || `<tr><td colspan="8"><div class="placeholder">${q||incState.status ? 'No incentive matches.' : `No incentives${picked?' in this cohort':''} yet.`}</div></td></tr>`}</tbody></table></div>
     ${pg.foot}`;
 }
@@ -11380,8 +11508,9 @@ function repSave(){
 
 /* ---- Nudges: EMI nudges and the templates they use ---- */
 let enState = { tab:'nudges', cohort:'', search:'', status:'', sends:'' };
-function emiStartLabel(d){ return !d.startFrom || d.startFrom==='ALL' ? 'Entire base' : cohortName(d.startFrom); }
+function emiStartLabel(d){ const s = emiSource(d.startFrom); return s ? `${SRC_LABEL[s.type]} · ${s.name}` : '—'; }
 function renderEmiNudges(){
+  emiTrail = [];
   const root = document.getElementById('enRoot');
   const q = (enState.search||'').trim().toLowerCase();
   const list = NUDGES.filter(n=>n.emi && n.issuer===issuerName() && (!enState.cohort || (enState.cohort==='ALL' ? (!n.startFrom||n.startFrom==='ALL') : n.startFrom===enState.cohort))
@@ -11390,15 +11519,15 @@ function renderEmiNudges(){
   const tab = (id,label)=>`<div class="tab ${enState.tab===id?'active':''}" onclick="enState.tab='${id}';renderEmiNudges()">${label}</div>`;
   root.innerHTML = `
     <div class="page-header"><div><h1 class="page-title">Nudges</h1><p class="page-sub">Messages that ask customers to convert to EMI, or tell them what happened to their request.</p></div>
-      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}${enState.tab==='nudges' ? `<button class="btn primary" onclick="openEmiNudgeCreate(enState.cohort && enState.cohort!=='ALL' ? enState.cohort : '')">+ Create Nudge</button>` : `<button class="btn primary" onclick="openCommsCreate()">+ Create Template</button>`}</div></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}${enState.tab==='nudges' ? `<button class="btn primary" onclick="openEmiNudgeCreate('')">+ Create Nudge</button>` : `<button class="btn primary" onclick="openCommsCreate()">+ Create Template</button>`}</div></div>
     <div class="tabs">${tab('nudges','Nudges')}${tab('templates','Templates')}</div>
     ${enState.tab==='nudges' ? `
-      <div class="filters">${searchBox('enSearch', enState.search, 'Search nudges', "enState.search=this.value;listReset('en');renderEmiNudges()")}<select id="enCohortFilter" aria-label="Start from" onchange="enState.cohort=this.value;listReset('en');renderEmiNudges()"><option value="">All nudges</option><option value="ALL" ${enState.cohort==='ALL'?'selected':''}>Entire base</option>${emiCohorts().map(b=>`<option value="${b.id}" ${enState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
-        <select id="enSendsFilter" aria-label="Sends" onchange="enState.sends=this.value;listReset('en');renderEmiNudges()"><option value="">Any send time</option><option value="standard" ${enState.sends==='standard'?'selected':''}>At a set time</option><option value="event-based" ${enState.sends==='event-based'?'selected':''}>When something happens</option></select>
+      <div class="filters">${searchBox('enSearch', enState.search, 'Search nudges', "enState.search=this.value;listReset('en');renderEmiNudges()")}<select id="enCohortFilter" aria-label="Source" onchange="enState.cohort=this.value;listReset('en');renderEmiNudges()"><option value="">Source: All</option><optgroup label="Pre-approved user bases">${emiUserBases().map(u=>`<option value="${u.id}" ${enState.cohort===u.id?'selected':''}>${escIncentiveText(u.name)}</option>`).join('')}</optgroup><optgroup label="Cohorts">${emiCohorts().map(b=>`<option value="${b.id}" ${enState.cohort===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</optgroup><optgroup label="Eligible for incentive">${emiAllIncentives().map(({i})=>`<option value="${i.id}" ${enState.cohort===i.id?'selected':''}>${escIncentiveText(i.name)}</option>`).join('')}</optgroup></select>
+        <select id="enSendsFilter" aria-label="Sends" onchange="enState.sends=this.value;listReset('en');renderEmiNudges()"><option value="">Type: All</option><option value="standard" ${enState.sends==='standard'?'selected':''}>Scheduled</option><option value="event-based" ${enState.sends==='event-based'?'selected':''}>Event-based</option></select>
         <select id="enStatusFilter" aria-label="Status" onchange="enState.status=this.value;listReset('en');renderEmiNudges()"><option value="">All statuses</option>${['ACTIVE','SCHEDULED','PENDING_REVIEW','DRAFT','INACTIVE','EXPIRED'].map(k=>`<option value="${k}" ${enState.status===k?'selected':''}>${NUDGE_STATUS_META[k].label}</option>`).join('')}</select></div>
-      <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Start From</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
+      <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Source</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
       <tbody>${pg.rows.map(n=>{ const sm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status};
-        return `<tr onclick="openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${n.id}</div></td><td>${escIncentiveText(emiStartLabel(n))}</td><td>${n.triggerType==='event-based'?'When something happens':'At a set time'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
+        return `<tr onclick="openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${n.id}</div></td><td>${escIncentiveText(emiStartLabel(n))}</td><td>${n.triggerType==='event-based'?'Event-based':'Scheduled'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
         || `<tr><td colspan="5"><div class="placeholder">${q||enState.status||enState.sends ? 'No nudge matches.' : 'No nudges here yet.'}</div></td></tr>`}</tbody></table></div>${pg.foot}` : `
       <div class="table-wrap"><table><thead><tr><th>Template</th><th>Category</th><th>Status</th><th>Channel</th><th>Issuer</th><th>Created On</th></tr></thead>
       <tbody>${tpg.rows.map(t=>`<tr onclick="openCommsView('${t.id}')"><td><b>${escIncentiveText(t.name)}</b></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.channelType}</td><td>${t.partnerName}</td><td>${t.createdOn}</td></tr>`).join('')}</tbody></table></div>
@@ -11406,31 +11535,42 @@ function renderEmiNudges(){
 }
 // Create Nudge in EMI Management: no nudge type. It starts from a cohort or
 // the entire base, and "when to send" decides batch or event-based.
-function openEmiNudgeCreate(batchId, fromCohort){
+// ctx: true when started inside a cohort's tab, 'ub' or 'inc' when started
+// inside a user base or an incentive. The source is then fixed.
+function openEmiNudgeCreate(srcId, ctx){
   navSection = 'emi';
   nlState.tab = 'standard';
   openNudgeCreate();
-  const b = batchId && JOURNEY_BATCHES.find(x=>x.id===batchId);
+  const s = emiSource(srcId);
   wiz.emi = true;
-  Object.assign(wiz.draft, { emi:true, nudgeType:'SYSTEM', startFrom: b ? b.id : 'ALL', issuer: b ? b.issuer : issuerName() });
+  Object.assign(wiz.draft, { emi:true, nudgeType:'SYSTEM', startFrom: s ? srcId : '', srcType: s ? s.type : 'cohort', issuer: issuerName() });
+  if(!s) emiSrcTypeQuiet('cohort');
   emiSyncEventBase();
-  cohortCtx = fromCohort && b ? b.id : null;
+  cohortCtx = ctx===true && s && s.type==='cohort' ? srcId : null;
   wiz.cohortCtx = cohortCtx;
+  wiz.srcFixed = !!(ctx && s);
+  wiz.srcOrigin = ctx && s && ctx!==true ? { type:s.type, id:srcId, holder: s.holder ? s.holder.id : '' } : null;
   if(cohortCtx){ openBatchView(cohortCtx); jbvState = { tab:'nudges', panel:'nudge-create' }; renderBatchView(); return; }
   renderNav();
   renderWizard();
 }
-function nudgeExit(){ if(wiz && wiz.cohortCtx) backToCohort(wiz.cohortCtx, 'nudges'); else switchPage(nudgesHome()); }
+function nudgeExit(){
+  if(wiz && wiz.cohortCtx) return backToCohort(wiz.cohortCtx, 'nudges');
+  const o = wiz && wiz.srcOrigin;
+  if(o && o.type==='ub') return ubOpen(o.id, 'nudges');
+  if(o && o.type==='inc'){ openIncentiveDetails(o.holder, o.id); incViewTab = 'nudges'; return renderIncentivesPage(); }
+  switchPage(nudgesHome());
+}
+function emiSrcTypeQuiet(t){ const d = wiz.draft; d.srcType = t; const first = t==='ub' ? emiUserBases().find(u=>u.status==='ACTIVE') : t==='cohort' ? emiCohorts().find(b=>['ACTIVE','SCHEDULED'].includes(b.status)) : (emiAllIncentives().find(({i})=>['ACTIVE','SCHEDULED'].includes(i.status))||{}).i; d.startFrom = first ? first.id : ''; }
 function emiSyncEventBase(){
-  const d = wiz.draft, b = d.startFrom && d.startFrom!=='ALL' && JOURNEY_BATCHES.find(x=>x.id===d.startFrom);
-  d.userBaseMode = b ? 'Journey/Batch' : 'All Customers';
-  d.eventJourney = b ? b.journeyTitle : ''; d.eventBatch = b ? b.name : '';
+  const d = wiz.draft, s = emiSource(d.startFrom);
+  d.userBaseMode = s ? 'Journey/Batch' : 'All Customers';
+  d.eventJourney = s ? s.product : ''; d.eventBatch = s ? s.name : '';
 }
 // Which product an EMI nudge is about: the cohort's, or chosen for the entire base.
 function emiProduct(d){
-  const b = d.startFrom && d.startFrom!=='ALL' && JOURNEY_BATCHES.find(x=>x.id===d.startFrom);
-  if(b) return b.journeyType==='OS_EMI' ? 'Outstanding to EMI' : 'Transaction to EMI';
-  return d.emiProduct || 'Transaction to EMI';
+  const s = emiSource(d.startFrom);
+  return emiSrcProductFilters(s ? s.product : (d.emiProduct || 'Transaction to EMI'));
 }
 // Filters belong to one product, so a product change clears the others.
 function emiKeepProductRows(){
@@ -11445,7 +11585,7 @@ function emiStartSet(v){ wiz.draft.startFrom = v; emiSyncEventBase(); emiKeepPro
 function emiWhenHtml(){
   const pick = (type,title,sub)=>`<div class="pick-card ${wiz.triggerType===type?'sel':''}" role="button" tabindex="0" onclick="emiSendSet('${type}')" onkeydown="if(event.key==='Enter')emiSendSet('${type}')"><div><div class="pick-card-title">${title}</div><div class="pick-card-sub">${sub}</div></div></div>`;
   return `<div class="f-group" id="emiWhen"><label class="f-label">When does this nudge go out?</label>
-    <div class="binary-pick">${pick('standard','At a set time','You choose the date and time.')}${pick('event-based','When something happens','For example, right after a purchase.')}</div></div>`;
+    <div class="binary-pick">${pick('standard','Scheduled','You choose the date and time.')}${pick('event-based','Event-based','For example, right after a purchase.')}</div></div>`;
 }
 function emiUserBaseHtml(){
   const d = wiz.draft, ev = wiz.triggerType==='event-based', prod = emiProduct(d);
@@ -11455,10 +11595,8 @@ function emiUserBaseHtml(){
     : condGroupsHtml(d.conditions, [prod], 'conditions', 'Condition');
   return `
     <h1 class="wiz-heading">Set Up Nudge User Base</h1>
-    <p class="wiz-sub">${wiz.cohortCtx ? 'Everyone in this cohort gets the nudge, unless you narrow it down.' : 'Start from a cohort or the entire base, then narrow it down if you need to.'}</p>
-    ${wiz.cohortCtx ? `<div class="f-group"><span class="f-label">Start From</span><div style="font-size:14px;font-weight:600;padding:4px 0;">${escIncentiveText(cohortName(wiz.cohortCtx))}</div><div class="f-hint">Every customer in this cohort.</div></div>` : `<div class="f-group"><label class="f-label" for="emiStartFrom">Start From</label>
-      <select class="f-input" id="emiStartFrom" onchange="emiStartSet(this.value)"><option value="ALL" ${d.startFrom==='ALL'?'selected':''}>Entire base</option>${emiCohorts().filter(b=>['ACTIVE','SCHEDULED'].includes(b.status)).map(b=>`<option value="${b.id}" ${d.startFrom===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select>
-      <div class="f-hint">${d.startFrom==='ALL' ? 'Every customer of the issuer.' : 'Every customer in this cohort.'}</div></div>`}
+    <p class="wiz-sub">Pick the source, then narrow it down if you need to.</p>
+    ${wiz.cohortCtx || wiz.srcFixed ? emiFixedSourceHtml() : emiSourcePickHtml()}
     ${d.startFrom==='ALL' ? `<div class="f-group"><label class="f-label" for="emiProduct">Product</label>
       <select class="f-input" id="emiProduct" onchange="emiProductSet(this.value)">${['Transaction to EMI','Outstanding to EMI'].map(x=>`<option ${prod===x?'selected':''}>${x}</option>`).join('')}</select>
       <div class="f-hint">Decides which filters you can narrow down by.</div></div>` : ''}
@@ -11680,7 +11818,7 @@ let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, sear
         const [a,c] = deciles[j], roi = [12,13,14,16,18][j], size = Math.round(rows/10);
         const withCtl = k%3!==1;
         const inc = cgRoiIncentive(id, `Decile ${a} to ${c}, ${roi}%`, roi, {operator:'RANGE',values:[String(a),String(c)]},
-          withCtl && incStatus!=='SCHEDULED' ? cgSample([a,c], size, [int(5,20),int(20,90),int(60,200),int(8,30)], [int(1,6),int(5,25),int(12,50),int(2,8)], {test:[.3,.15,20000+int(0,3000)],control:[.29,.13,20000+int(0,3000)]}) : null);
+          withCtl && incStatus!=='SCHEDULED' ? cgSample([a,c], size, ...(t=>[t, t.map(x=>Math.round(x*.25*int(50,98)/100))])([int(5,20),int(20,90),int(60,200),int(8,30)]), {test:[.3,.15,20000+int(0,3000)],control:[.29,.13,20000+int(0,3000)]}) : null);
         Object.assign(inc, { status:incStatus, startDate:start, endDate:end, createdBy:b.createdBy, createdOn:b.createdOn });
         if(!withCtl){ delete inc.controlPct; inc.eligibleCustomers = cgNum(size*2); }
         if(withCtl && incStatus==='SCHEDULED') inc.eligibleCustomers = cgNum(size*2);
@@ -11716,7 +11854,8 @@ let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, sear
     const n = b.status==='DRAFT' ? 0 : Math.min(pool.length, int(5,10)); for(let j=0;j<n;j++) nudge(b, pool[j]); });
   const ev = [['Eligible purchase — convert to EMI','Transaction amount','Greater than or equal to','2000',null],['Large purchase — convert to EMI','Transaction amount','Greater than or equal to','20000',null],['Statement generated — split your bill','Outstanding amount','Greater than or equal to','5000',null],
     ['EMI booked','Transaction amount','Greater than or equal to','2000',null],['EMI request failed','Transaction amount','Greater than or equal to','2000',null],['OTP not completed — continue your EMI','Transaction amount','Greater than or equal to','2000',null]];
-  for(let j=0;j<60;j++){ const t = ev[j%ev.length]; nudge(null, [j<ev.length?t[0]:`${t[0]} (${['SMS','WhatsApp','Email','RCS','SMS, Hindi','WhatsApp, Hindi','Email, Hindi','SMS, Tamil','WhatsApp, Tamil','SMS, Marathi'][Math.floor(j/ev.length)%10]})`, ...t.slice(1)], j%2===0); }
+  // Event-based nudges are few: one per event.
+  ev.forEach(t=>nudge(null, t, true));
 })();
 /* ---- A second issuer, Yes Bank, with its own EMI setup ---- */
 (function seedYesEmi(){
@@ -12000,7 +12139,7 @@ function cohortPanelHtml(d){
   const p = jbvState.panel, back = p.startsWith('inc') ? ['incentives','All incentives'] : ['nudges','All nudges'];
   return `<div class="card cohort-panel"><button class="cg-back" style="margin-bottom:12px;" onclick="jbvState={tab:'${back[0]}'};renderBatchView()">← ${back[1]}</button><div id="cohortSlot"></div></div>`;
 }
-function cohortOpenIncentive(batchId, incId){ jbvState = { tab:'incentives', panel:'inc-view', incId }; renderBatchView(); window.scrollTo(0,0); }
+function cohortOpenIncentive(batchId, incId){ incViewTab = 'overview'; jbvState = { tab:'incentives', panel:'inc-view', incId }; renderBatchView(); window.scrollTo(0,0); }
 function cohortOpenNudge(id){
   const n = NUDGES.find(x=>x.id===id);
   wiz = { triggerType:n.triggerType, stepIdx:0, isEdit:true, emi:!!n.emi, draft: JSON.parse(JSON.stringify(n)) };
@@ -12016,20 +12155,20 @@ function renderBatchView(){
   const sm = BATCH_STATUS_META[d.status];
   const showComms = ['ACTIVE','COMPLETED'].includes(d.status);
   document.getElementById('jbViewRoot').innerHTML = `
-    <div class="crumb">${inEmi()?`EMI Management / <button class="cg-back" onclick="switchPage('jb-list')">Cohorts</button>`:'Journeys / Batch Creation'} / <b style="color:var(--neutral-800);">${d.name}</b></div>
+    ${inEmi() ? emiCrumb('cohorts', escIncentiveText(d.name)) : `<div class="crumb">Journeys / Batch Creation / <b style="color:var(--neutral-800);">${d.name}</b></div>`}
     <div class="view-header-row">
       <div>
         <h1 class="page-title">${d.name} ${d.mode?`<span class="badge gray" style="vertical-align:middle;">${d.mode}</span>`:''}</h1>
         ${d.description ? `<p class="page-sub">${d.description}</p>` : ''}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn secondary" onclick="${inEmi()?`openEmiNudgeCreate('${d.id}',true)`:`switchPage('nudges-list')`}">🚀 Boost</button>
+        ${inEmi() ? '' : `<button class="btn secondary" onclick="switchPage('nudges-list')">🚀 Boost</button>`}
         <div class="dropdown-wrap">
           <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="showToast('Duplicated as a new draft.')">Duplicate</div>
             <div class="dropdown-menu-item ${d.status==='TERMINATED'?'disabled':''}" onclick="const b=JOURNEY_BATCHES.find(x=>x.id==='${d.id}');b.status='TERMINATED';renderBatchView()">Terminate</div>
-            <div class="dropdown-menu-item" onclick="openAddRecordsDrawer('${d.id}')">Add new records</div>
+            ${inEmi() ? '' : `<div class="dropdown-menu-item" onclick="openAddRecordsDrawer('${d.id}')">Add new records</div>`}
           </div>
         </div>
       </div>
@@ -12081,6 +12220,7 @@ function renderBatchView(){
       </div>
     `}
   `;
+  if(inEmi() && jbvState.tab==='overview' && !jbvState.panel){ const rf = document.querySelector('#jbViewRoot .row-flex'); if(rf) rf.outerHTML = cohortCardsHtml(d); }
 }
 
 /* ---------------- Incentives sub-wizard (launched from Batch view) ---------------- */
@@ -12122,7 +12262,7 @@ function controlPctInput(v){
   if(ok) document.getElementById('cgError').style.display = 'none';
 }
 function iwizNext(){
-  if(INCENTIVE_STEPS[iwiz.stepIdx].id==='BASIC_DETAILS' && !iwiz.batchId){ showToast('Choose a cohort.','error'); return; }
+  if(INCENTIVE_STEPS[iwiz.stepIdx].id==='BASIC_DETAILS' && !iwiz.batchId){ showToast('Choose what it applies to.','error'); return; }
   if(INCENTIVE_STEPS[iwiz.stepIdx].id==='ELIGIBILITY_CRITERIA' && !controlPctValid(iwiz.draft.controlPct)){
     document.getElementById('cgError').style.display = ''; document.getElementById('cgPct').focus(); return;
   }
@@ -12131,6 +12271,7 @@ function iwizNext(){
 // Back to wherever the incentive was started from.
 function iwizExit(){
   if(iwiz.origin==='incentives'){ switchPage('incentives-list'); return; }
+  if(iwiz.origin==='ub'){ ubOpen(iwiz.batchId, 'incentives'); return; }
   if(iwiz.origin==='cohort' && iwiz.batchId){ backToCohort(iwiz.batchId, 'incentives'); return; }
   switchPage('jb-view');
 }
@@ -12142,8 +12283,8 @@ function iwizFooter(opts){
 }
 
 function renderIncentiveWizard(){
-  const back = iwiz.origin==='incentives' ? 'Back to Incentives' : iwiz.origin==='cohort' && inEmi() ? `Back to ${escIncentiveText(cohortName(iwiz.batchId))}` : 'Back to Batch';
-  const sub = inEmi() ? (iwiz.batchId ? `Cohort: ${escIncentiveText(cohortName(iwiz.batchId))}` : 'Choose a cohort') : `Batch: ${iwiz.batchId}`;
+  const back = iwiz.origin==='incentives' ? 'Back to Incentives' : iwiz.origin==='ub' ? `Back to ${escIncentiveText(ubName(iwiz.batchId))}` : iwiz.origin==='cohort' && inEmi() ? `Back to ${escIncentiveText(cohortName(iwiz.batchId))}` : 'Back to Batch';
+  const sub = inEmi() ? (iwiz.batchId ? `Applies to: ${escIncentiveText(cohortName(iwiz.batchId))}` : 'Choose what it applies to') : `Batch: ${iwiz.batchId}`;
   let rail = `<div class="wiz-rail-back" onclick="iwizExit()">${ic('external')} ${back}</div>
     <div class="wiz-rail-title">New Incentive</div><div class="wiz-rail-sub">${sub}</div>`;
   rail += stepRail(INCENTIVE_STEPS, iwiz.stepIdx, 'iwizGoStep', false);
@@ -12309,7 +12450,7 @@ function fieldOverlap(field, a, b){
 function incentiveClashTexts(draft, batchId){
   const key = draft.outcomeType;
   if(key!=='ROI_EMI' && key!=='PROCESSING_FEE_EMI') return [];
-  const batch = JOURNEY_BATCHES.find(x=>x.id===batchId);
+  const batch = emiHolder(batchId);
   if(!batch) return [];
   const noun = key==='ROI_EMI' ? 'ROI offer' : 'processing fee offer';
   const mine = { start:draft.durationStart, end:draft.durationEnd };
@@ -12351,12 +12492,12 @@ function renderIncentiveStep(stepId){
   const d = iwiz.draft;
   const body = document.getElementById('incWizStepBody');
   let html = '';
-  const batch = JOURNEY_BATCHES.find(x=>x.id===iwiz.batchId) || {};
+  const batch = emiHolder(iwiz.batchId) || {};
   if(stepId==='BASIC_DETAILS'){
     html = `
       <h1 class="wiz-heading">Let's start with some basic details</h1>
-      ${iwiz.origin==='incentives' ? `<div class="f-group"><label class="f-label" for="incCohort">Cohort</label><div class="f-hint" style="margin:0 0 6px;">The cohort whose customers can get this incentive</div>
-        <select class="f-input" id="incCohort" onchange="iwiz.batchId=this.value;renderIncentiveWizard()"><option value="">Select cohort</option>${emiCohorts().filter(b=>['ACTIVE','SCHEDULED'].includes(b.status)).map(b=>`<option value="${b.id}" ${iwiz.batchId===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</select></div>` : ''}
+      ${iwiz.origin==='incentives' ? `<div class="f-group"><label class="f-label" for="incCohort">Applies To</label><div class="f-hint" style="margin:0 0 6px;">A cohort, or a whole pre-approved user base</div>
+        <select class="f-input" id="incCohort" onchange="iwiz.batchId=this.value;renderIncentiveWizard()"><option value="">Select</option><optgroup label="Cohorts">${emiCohorts().filter(b=>['ACTIVE','SCHEDULED'].includes(b.status)).map(b=>`<option value="${b.id}" ${iwiz.batchId===b.id?'selected':''}>${escIncentiveText(b.name)}</option>`).join('')}</optgroup><optgroup label="Pre-approved user bases">${emiUserBases().filter(u=>u.status==='ACTIVE').map(u=>`<option value="${u.id}" ${iwiz.batchId===u.id?'selected':''}>${escIncentiveText(u.name)}</option>`).join('')}</optgroup></select></div>` : iwiz.origin==='ub' ? `<div class="f-group"><span class="f-label">Applies To</span><div style="font-size:14px;font-weight:600;padding:4px 0;">The whole user base · ${escIncentiveText(ubName(iwiz.batchId))}</div></div>` : ''}
       <div class="f-group"><label class="f-label">Title</label><div class="f-hint" style="margin:0 0 6px;">Title of the incentive</div><input class="f-input" type="text" value="${d.title}" oninput="iField('title',this.value)"></div>
       <div class="f-group"><label class="f-label">Description</label><div class="f-hint" style="margin:0 0 6px;">Description of the incentive</div><textarea class="f-input" maxlength="500" oninput="iField('description',this.value.slice(0,500));renderIncentiveStep('BASIC_DETAILS')">${d.description||''}</textarea><div class="f-hint">${(d.description||'').length}/500 characters</div></div>
       <div class="f-group"><label class="f-label">Duration</label><div class="f-hint" style="margin:0 0 6px;">Duration for which Incentive will be active</div>
@@ -12364,7 +12505,7 @@ function renderIncentiveStep(stepId){
           <input class="f-input" type="datetime-local" onchange="iField('durationStart',this.value)">
           <input class="f-input" type="datetime-local" onchange="iField('durationEnd',this.value)">
         </div>
-        <div class="f-hint" style="background:var(--info-bg);border:1px solid var(--blue-cta);border-radius:8px;padding:10px 14px;margin-top:10px;color:var(--info-text);">Duration must be within the ${inEmi()?'cohort':'base batch'} duration${batch.startDate&&batch.endDate?`: ${batch.startDate} to ${batch.endDate}`:''}</div>
+        <div class="f-hint" style="background:var(--info-bg);border:1px solid var(--blue-cta);border-radius:8px;padding:10px 14px;margin-top:10px;color:var(--info-text);">Duration must be within the ${ubFind(iwiz.batchId)?'user base’s dates':inEmi()?'cohort duration':'base batch duration'}${(batch.startDate||batch.start)&&(batch.endDate||batch.end)?`: ${batch.startDate||batch.start} to ${batch.endDate||batch.end}`:''}</div>
       </div>
       ${iwizFooter()}`;
   } else if(stepId==='ELIGIBILITY_CRITERIA'){
@@ -12457,16 +12598,17 @@ function renderIncentiveStep(stepId){
   body.innerHTML = html;
 }
 function submitIncentive(){
-  const b = JOURNEY_BATCHES.find(x=>x.id===iwiz.batchId);
+  const b = emiHolder(iwiz.batchId);
   const d = iwiz.draft;
   if(incentiveClashTexts(d, iwiz.batchId).length){ iwiz.stepIdx=2; renderIncentiveWizard(); return; }
   const prefix = OUTCOME_PREFIX[`${d.outcomeType}|${d.outcomeSubtype}`] || '';
-  (b.incentives = b.incentives||[]).unshift({ id:'INC-'+(Math.max(0,...JOURNEY_BATCHES.flatMap(x=>(x.incentives||[]).map(i=>+String(i.id).replace(/\D/g,'')||0)))+1), name:d.title||'Untitled Incentive',
+  (b.incentives = b.incentives||[]).unshift({ id:'INC-'+(Math.max(0,...[...JOURNEY_BATCHES, ...USER_BASES].flatMap(x=>(x.incentives||[]).map(i=>+String(i.id).replace(/\D/g,'')||0)))+1), name:d.title||'Untitled Incentive',
     outcome:`${prefix} ${d.outcomeValue||'—'}${d.outcomeSubtype==='RELATIVE'?'%':''}`, eligibleCustomers:'—',
     description:d.description, controlPct:Number(d.controlPct)||null,
     outcomeType:d.outcomeType, eligibility:JSON.parse(JSON.stringify(d.eligibility||[])),
     startDate:d.durationStart||'—', endDate:d.durationEnd||'—', status:'ACTIVE' });
   if(iwiz.origin==='incentives'){ switchPage('incentives-list'); return; }
+  if(iwiz.origin==='ub'){ ubOpen(b.id, 'incentives'); showToast('Incentive created.'); return; }
   if(iwiz.origin==='cohort'){ backToCohort(b.id, 'incentives'); showToast('Incentive created.'); return; }
   bwiz = { stepIdx:0, isEdit:true, draft: JSON.parse(JSON.stringify(b)) };
   jbvState = { tab:'incentives' };
@@ -19121,6 +19263,989 @@ function offPreviewHtml(d, mode){
 }
 /* OFFERS-JS-END marker lives in the injector */
 /* OFFERS-JS-END */
+</script>
+<script>
+/* =========================================================================
+   EMI MANAGEMENT: PRE-APPROVED USER BASE, USER BASE INGESTION,
+   COHORT AUDIENCES (FILTERS OR SQL), NUDGE SOURCES AND RESULTS
+   ========================================================================= */
+const EMI_PRODUCTS = ['Transaction to EMI','Auth Transaction to EMI','Multi-Transaction to EMI','Outstanding to EMI'];
+const UB_STATUS_META = { PROCESSING:{label:'Processing',badge:'pending'}, ACTIVE:{label:'Active',badge:'success'}, EXPIRED:{label:'Expired',badge:'gray'} };
+const JT_PRODUCT = { TXN_EMI:'Transaction to EMI', MULTI_TXN_EMI:'Multi-Transaction to EMI', OS_EMI:'Outstanding to EMI', AUTH_TXN_EMI:'Auth Transaction to EMI' };
+const PRODUCT_JT = { 'Transaction to EMI':'TXN_EMI', 'Auth Transaction to EMI':'TXN_EMI', 'Multi-Transaction to EMI':'MULTI_TXN_EMI', 'Outstanding to EMI':'OS_EMI' };
+const IBL = 'IndusInd Bank (IBL)';
+const USER_BASES = [
+  { id:'UB-3101', name:'Txn to EMI, Aug 2026', issuer:IBL, product:'Transaction to EMI', start:'01 Aug 2026', end:'30 Sep 2026', status:'ACTIVE', source:'Auto-ingest', configId:'IC-201', createdBy:'Ingestion config IC-201',
+    files:[{ at:'01 Aug 2026, 08:00', how:'Auto-ingest', name:'IBLEMI_01082026.csv', received:110450, loaded:109200, rejected:1250, by:'IC-201' },
+           { at:'12 Aug 2026, 14:20', how:'Upload', name:'iblemi_topup_12aug.csv', received:4200, loaded:4150, rejected:50, by:'Ananya Iyer' }], incentives:[] },
+  { id:'UB-3102', name:'OS to EMI, Sep 2026', issuer:IBL, product:'Outstanding to EMI', start:'01 Sep 2026', end:'15 Oct 2026', status:'ACTIVE', source:'Auto-ingest', configId:'IC-202', createdBy:'Ingestion config IC-202',
+    files:[{ at:'01 Sep 2026, 08:00', how:'Auto-ingest', name:'IBLOS_01092026.csv', received:19300, loaded:18900, rejected:400, by:'IC-202' }],
+    incentives:[{ id:'INC-941', name:'Outstanding at 14%, Decile 0 to 3', status:'ACTIVE', outcomeType:'ROI_EMI', outcome:'Offer ROI = 14%', eligibleCustomers:'6,100',
+      startDate:'01 Sep 2026', endDate:'15 Oct 2026', createdBy:'Rohan Gupta', createdOn:'30 Aug 2026', eligibility:[{field:'decile', operator:'RANGE', value:null, values:['0','3'], selectedStatuses:[]}] }] },
+  { id:'UB-3104', name:'Multi-Txn, Q3 2026', issuer:IBL, product:'Multi-Transaction to EMI', start:'01 Oct 2026', end:'31 Oct 2026', status:'ACTIVE', source:'Upload', configId:'', createdBy:'Priya Nair',
+    files:[{ at:'20 Aug 2026, 11:05', how:'Upload', name:'q3_consolidation.csv', received:9520, loaded:9400, rejected:120, by:'Priya Nair' }], incentives:[] },
+  { id:'UB-3105', name:'Auth Txn to EMI, Sep 2026', issuer:IBL, product:'Auth Transaction to EMI', start:'16 Sep 2026', end:'16 Oct 2026', status:'PROCESSING', source:'Auto-ingest', configId:'IC-203', createdBy:'Ingestion config IC-203',
+    files:[{ at:'16 Sep 2026, 08:00', how:'Auto-ingest', name:'IBLAUTH_16092026.csv', received:52300, loaded:null, rejected:null, by:'IC-203' }], incentives:[] },
+  { id:'UB-3099', name:'Txn to EMI, Jul 2026', issuer:IBL, product:'Transaction to EMI', start:'01 Jul 2026', end:'31 Jul 2026', status:'EXPIRED', source:'Auto-ingest', configId:'IC-201', createdBy:'Ingestion config IC-201',
+    files:[{ at:'01 Jul 2026, 08:00', how:'Auto-ingest', name:'IBLEMI_01072026.csv', received:98400, loaded:97100, rejected:1300, by:'IC-201' }], incentives:[] },
+];
+const INGEST_CONFIGS = [
+  { id:'IC-201', name:'Txn to EMI, monthly', description:'The monthly pre-approved Transaction to EMI file.', issuer:IBL, product:'Transaction to EMI', prefix:'IBLEMI', sftp:'/ibl/emi/txn/inbound', validity:60, encrypted:true, status:'ACTIVE', createdBy:'Rohan Gupta', createdOn:'15 Jun 2026' },
+  { id:'IC-202', name:'OS to EMI, monthly', description:'The monthly pre-approved Outstanding to EMI file.', issuer:IBL, product:'Outstanding to EMI', prefix:'IBLOS', sftp:'/ibl/emi/os/inbound', validity:45, encrypted:true, status:'ACTIVE', createdBy:'Rohan Gupta', createdOn:'15 Jun 2026' },
+  { id:'IC-203', name:'Auth Txn to EMI, monthly', description:'The monthly pre-approved Auth Transaction to EMI file.', issuer:IBL, product:'Auth Transaction to EMI', prefix:'IBLAUTH', sftp:'/ibl/emi/auth/inbound', validity:30, encrypted:false, status:'ACTIVE', createdBy:'Ananya Iyer', createdOn:'02 Sep 2026' },
+  { id:'IC-199', name:'Txn to EMI, old folder', description:'Replaced by IC-201.', issuer:IBL, product:'Transaction to EMI', prefix:'IBLTXN', sftp:'/ibl/inbound', validity:30, encrypted:false, status:'INACTIVE', createdBy:'Rohan Gupta', createdOn:'02 Mar 2026' },
+];
+const ING_STATUS_META = { ACTIVE:{label:'Active',badge:'success'}, INACTIVE:{label:'Inactive',badge:'gray'} };
+
+// Every EMI cohort is narrowed from one user base. The demo cohorts are tied
+// to the user bases above; the second issuer's get one each, made here.
+(function linkCohorts(){
+  const set = (id, o)=>{ const b = JOURNEY_BATCHES.find(x=>x.id===id); if(b) Object.assign(b, o); };
+  set('BATCH-5620', { userBase:'UB-3101', cohortType:'TARGETED', who:{ mode:'filters', groups:[[{f:'Decile',op:'is between',v:'0 and 9'},{f:'EMI already on the transaction, ours or the bank’s',op:'is',v:'No'}]] } });
+  set('BATCH-5511', { userBase:'UB-3101', cohortType:'TARGETED', who:{ mode:'sql', template:'', sql:
+`SELECT u.account_id,
+       u.first_name AS name,
+       t.amount,
+       t.merchant,
+       t.last_four
+FROM user_base_customers AS u
+JOIN transactions AS t ON t.account_id = u.account_id
+WHERE t.posting_date >= today() - INTERVAL 45 DAY
+  AND t.amount >= 5000
+  AND u.decile <= 5
+ORDER BY t.amount DESC, t.posting_date DESC
+LIMIT 1 BY u.account_id` } });
+  set('BATCH-5498', { userBase:'UB-3102', cohortType:'TARGETED', who:{ mode:'filters', groups:[[{f:'EMI-eligible amount',op:'is at least',v:'5000'},{f:'Eligible for outstanding to EMI',op:'is',v:'Yes'},{f:'Converted outstanding to EMI in the last N days',op:'is',v:'No',days:'3'}]] } });
+  set('BATCH-5470', { userBase:'UB-3104', cohortType:'TARGETED', who:{ mode:'filters', groups:[[{f:'Transaction amount, in the last N days',op:'is at least',v:'2000',days:'30'}],[{f:'Propensity',op:'is at least',v:'7'}]] } });
+  let k = 0;
+  JOURNEY_BATCHES.filter(b=>isEmiBatch(b) && !b.userBase).forEach(b=>{
+    if(!/\d{4}/.test(b.startDate||'')){ const u0 = USER_BASES.find(x=>x.issuer===b.issuer && x.product===JT_PRODUCT[b.journeyType] && x.status==='ACTIVE'); if(u0){ Object.assign(b, { userBase:u0.id, cohortType:'TARGETED', who:{ mode:'filters', groups:[[{f:'Decile',op:'is at most',v:'6'}]] } }); return; } }
+    const rows = Number(String(b.userBaseFile||'').replace(/.*—\s*/,'').replace(/[^\d]/g,'')) || 10000;
+    const prod = JT_PRODUCT[b.journeyType], mon = (b.startDate||'').split(' ').slice(1).join(' ');
+    const name = `${prod.replace(' to EMI','').replace('Multi-Transaction','Multi-Txn').replace('Transaction','Txn').replace('Outstanding','OS')} to EMI, ${mon}`;
+    const file = { at:`${b.createdOn}, 10:00`, how:'Upload', name:(b.userBaseFile||'file.csv').split(' — ')[0], received:Math.round(rows*1.4), loaded:Math.round(rows*1.38), rejected:Math.round(rows*0.02), by:b.createdBy };
+    let u = USER_BASES.find(x=>x.issuer===b.issuer && x.product===prod && x.name===name);
+    if(u){ u.files.push(file); if(new Date(b.endDate) > new Date(u.end)) u.end = b.endDate; if(b.status!=='COMPLETED' && u.status==='EXPIRED') u.status = 'ACTIVE'; }
+    else { u = { id:`UB-${3300+k++}`, name, issuer:b.issuer, product:prod, start:b.startDate, end:b.endDate, status: b.status==='COMPLETED' ? 'EXPIRED' : 'ACTIVE', source:'Upload', configId:'', createdBy:b.createdBy, files:[file], incentives:[] }; USER_BASES.push(u); }
+    const id = u.id;
+    Object.assign(b, { userBase:id, cohortType:'TARGETED', who:{ mode:'filters', groups:[[{f:'Decile',op:'is at most',v:'6'}]] } });
+  });
+  NUDGES.forEach(n=>{ if(n.emi && (!n.startFrom || n.startFrom==='ALL')){ const u = USER_BASES.find(x=>x.issuer===n.issuer && x.status==='ACTIVE' && (n.emiProduct==='Outstanding to EMI' ? x.product==='Outstanding to EMI' : x.product!=='Outstanding to EMI')); if(u) n.startFrom = u.id; } });
+})();
+
+
+/* ---- Breadcrumb trail: opening one record from inside another remembers
+   where you came from, so the crumb leads back to that page and tab. Lists
+   and the left nav start a fresh trail. ---- */
+let emiTrail = [];
+const EMI_SECTIONS = { ub:['Pre-Approved User Base',"navGo('ub-list',true)"], ing:['Ingestion Config',"navGo('ing-list',true)"], cohorts:['Cohorts',"navGo('jb-list',true)"],
+  inc:['Incentives',"navGo('incentives-list',true)"], nudges:['Nudges',"navGo('enudges-list',true)"], an:['EMI Analytics',"navGo('analytics',true)"], cust:['Customers',"switchPage('customers-list')"] };
+function emiHere(){
+  const P = currentPage;
+  if(P==='ub-list' && ubUi.id){ const u = ubFind(ubUi.id); return u && { sec:'ub', label:u.name, go:`ubOpen('${u.id}','${ubUi.tab}')` }; }
+  if(P==='ing-list' && ingUi.id){ const c = INGEST_CONFIGS.find(x=>x.id===ingUi.id); return c && { sec:'ing', label:c.name, go:`ingOpen('${c.id}');ingUi.tab='${ingUi.tab}';renderIng()` }; }
+  if(P==='jb-view' && bwiz && bwiz.draft && inEmi()){ const d = bwiz.draft; return { sec:'cohorts', label:d.name, go:`backToCohort('${d.id}','${(jbvState&&jbvState.tab)||'overview'}')` }; }
+  if(P==='incentives-list' && incState.detail){ const t = incState.detail, h = emiHolder(t.batchId), i = h && (h.incentives||[]).find(x=>x.id===t.incId); return i && { sec:'inc', label:i.name, go:`openIncentiveDetails('${t.batchId}','${t.incId}');incViewTab='${incViewTab}';renderIncentivesPage()` }; }
+  if(P==='nudges-view' && wiz && wiz.draft && wiz.draft.emi) return { sec:'nudges', label:wiz.draft.name, go:`openNudgeView('${wiz.draft.id}')` };
+  if(P==='analytics') return { sec:'an', label:anTab, go:`navGo('analytics',true);anShowTab('${anTab}')` };
+  if(P==='customers-view'){ const c = custCurrent(); return c && { sec:'cust', label:c.name, go:`switchPage('customers-view');renderCustomer()` }; }
+  return null;
+}
+function emiPush(){ const h = emiHere(); if(h && !(emiTrail.length && emiTrail[emiTrail.length-1].go===h.go)) emiTrail.push(h); }
+function emiTrailGo(i){ const t = emiTrail[i]; emiTrail = emiTrail.slice(0, i); new Function(t.go)(); }
+function emiSecGo(key){ emiTrail = []; new Function(EMI_SECTIONS[key][1])(); }
+function emiCrumb(secKey, name, style){
+  const btn = (label, js)=>`<button class="cg-back" onclick="${js}">${escIncentiveText(label)}</button>`;
+  const first = emiTrail.length ? emiTrail[0].sec : secKey;
+  return `<div class="crumb" ${style?`style="${style}"`:''}>${first==='cust'?'':'EMI Management / '}${btn(EMI_SECTIONS[first][0], `emiSecGo('${first}')`)}${emiTrail.map((t,i)=>` / ${btn(t.label, `emiTrailGo(${i})`)}`).join('')} / <b style="color:var(--neutral-800);">${name}</b></div>`;
+}
+
+/* ---- lookups ---- */
+function ubFind(id){ return USER_BASES.find(u=>u.id===id); }
+function ubName(id){ const u = ubFind(id); return u ? u.name : '—'; }
+function ubCount(u){ return (u.files||[]).reduce((n,f)=>n+(f.loaded||0),0); }
+function emiUserBases(){ return USER_BASES.filter(u=>u.issuer===issuerName()); }
+function emiHolder(id){ return JOURNEY_BATCHES.find(b=>b.id===id) || ubFind(id); }
+function batchProduct(b){ const u = ubFind(b.userBase); return u ? u.product : (b.product || JT_PRODUCT[b.journeyType] || 'Transaction to EMI'); }
+function crHash(id){ return Math.abs(intHash(hashCode(String(id)))); }
+function cohortSize(b){ const f = Number(String(b.userBaseFile||'').replace(/.*—\s*/,'').replace(/[^\d]/g,'')); if(f) return f; const u = ubFind(b.userBase); return u ? Math.round(ubCount(u)*(0.28+(crHash(b.id)%30)/100)) : 0; }
+function incEligibleToday(i){ const n = Number(String(i.eligibleCustomers||'').replace(/[^\d]/g,'')); return n ? Math.round(n*(0.82+(crHash(i.id)%12)/100)) : 1000+crHash(i.id)%4000; }
+function emiAllIncentives(){ return [...emiCohorts(), ...emiUserBases()].flatMap(h=>(h.incentives||[]).map(i=>({h,i}))); }
+const SRC_LABEL = { ub:'Pre-approved user base', cohort:'Cohort', inc:'Eligible for incentive' };
+function emiSource(id){
+  if(!id || id==='ALL') return null;
+  let u = ubFind(id); if(u) return { type:'ub', obj:u, name:u.name, product:u.product, size:ubCount(u) };
+  const b = JOURNEY_BATCHES.find(x=>x.id===id); if(b) return { type:'cohort', obj:b, name:b.name, product:batchProduct(b), size:cohortSize(b) };
+  for(const h of [...JOURNEY_BATCHES, ...USER_BASES]){ const i = (h.incentives||[]).find(x=>x.id===id); if(i){ const s = emiSource(h.id); return { type:'inc', obj:i, holder:h, name:i.name, product:s?s.product:'Transaction to EMI', size:incEligibleToday(i) }; } }
+  return null;
+}
+function emiSrcProductFilters(p){ return p==='Outstanding to EMI' ? 'Outstanding to EMI' : 'Transaction to EMI'; }
+
+/* ---- results: the same counts on every page ---- */
+function crStats(id, base){
+  const h = crHash(id), nudged = Math.round(base*(0.72+(h%15)/100)), delivered = Math.round(nudged*0.94);
+  const clicked = Math.round(nudged*(0.11+(h%7)/100)), booked = Math.round(clicked*(0.16+(h%5)/100));
+  return { customers:base, nudged, delivered, clicked, booked, amount:booked*(38000+(h%9)*2500), organic:Math.round(booked*(0.18+(h%6)/100)), conv: base ? booked/base : 0 };
+}
+const crNum = n=>Number(n||0).toLocaleString('en-IN');
+const crAmt = n=>n>=1e7 ? `₹${(n/1e7).toFixed(2)} Cr` : `₹${(n/1e5).toFixed(1)} L`;
+const crPctTxt = x=>(x*100).toFixed(1)+'%';
+function crBars(rows){
+  const max = Math.max(1, ...rows.map(r=>r[1]));
+  return `<div class="cr-bars">${rows.map(([l,v,t])=>`<div class="cr-row"><span class="cr-label">${l}</span><span class="cr-track"><span class="cr-fill" style="width:${Math.max(1,Math.round(v/max*100))}%"></span></span><span class="cr-val">${t||crNum(v)}</span></div>`).join('')}</div>`;
+}
+function crNudgesFor(kind, obj){
+  if(kind==='ub'){ const ids = new Set([obj.id, ...JOURNEY_BATCHES.filter(b=>b.userBase===obj.id).map(b=>b.id), ...(obj.incentives||[]).map(i=>i.id), ...JOURNEY_BATCHES.filter(b=>b.userBase===obj.id).flatMap(b=>(b.incentives||[]).map(i=>i.id))]); return NUDGES.filter(n=>n.emi && ids.has(n.startFrom)); }
+  return NUDGES.filter(n=>n.emi && n.startFrom===obj.id);
+}
+function campaignResultsHtml(kind, obj, base){
+  const s = crStats(obj.id, base), nudges = crNudgesFor(kind, obj);
+  const tile = (l,v,sub)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div>${sub?`<div class="card-sub" style="margin:4px 0 0;">${sub}</div>`:''}</div>`;
+  const byNudge = nudges.slice(0,6).map(n=>{ const src = emiSource(n.startFrom), x = crStats(n.id, src ? src.size : base);
+    return `<tr onclick="emiPush();openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${src?SRC_LABEL[src.type]:'—'}</td><td class="num">${crNum(x.nudged)}</td><td class="num">${crNum(x.clicked)}</td><td class="num">${crNum(x.booked)}</td><td class="num">${crPctTxt(x.nudged?x.booked/x.nudged:0)}</td></tr>`; }).join('');
+  const deciles = Array.from({length:10},(_,d)=>{ const r = 0.045 - d*0.0035 + ((crHash(obj.id+d)%10)/1000); return [`Decile ${d}`, Math.max(0.002,r), crPctTxt(Math.max(0.002,r))]; });
+  const ch = ['SMS','WhatsApp','Email','RCS'].map((c,k)=>[c, Math.round(s.booked*[0.42,0.33,0.15,0.10][k])]);
+  return `<div class="section-heading" style="margin-top:8px;">Results</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">${tile('Customers',crNum(s.customers))}${tile('Nudged',crNum(s.nudged))}${tile('Clicked',crNum(s.clicked))}
+      ${tile('Booked through a nudge',crNum(s.booked),`${crPctTxt(s.conv)} of customers`)}${tile('Amount booked',crAmt(s.amount))}${tile('Organic bookings',crNum(s.organic),'No nudge link')}</div>
+    <div class="card"><p class="card-title">Funnel</p>${crBars([['In the source',s.customers],['Sent',s.nudged],['Delivered',s.delivered],['Clicked',s.clicked],['Booked',s.booked]])}</div>
+    <div class="card"><p class="card-title">By Nudge</p>
+      <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Source</th><th class="num">Sent</th><th class="num">Clicked</th><th class="num">Booked</th><th class="num">Conversion</th></tr></thead>
+      <tbody>${byNudge || `<tr><td colspan="6"><div class="placeholder">No nudges yet.</div></td></tr>`}</tbody></table></div></div>
+    <div class="row-flex"><div class="card"><p class="card-title">Conversion by Decile</p>${crBars(deciles)}</div><div class="card"><p class="card-title">Bookings by Channel</p>${crBars(ch)}</div></div>`;
+}
+
+/* =================== PRE-APPROVED USER BASE (Operations) =================== */
+let ubUi = { id:'', tab:'overview', form:null, search:'', status:'', product:'' };
+function ubOpen(id, tab){ navSection = 'emi'; ubUi = { ...ubUi, id, tab:tab||'overview', form:null }; switchPage('ub-list'); window.scrollTo(0,0); }
+function renderUb(){
+  const root = document.getElementById('ubRoot');
+  const u = ubUi.id && ubFind(ubUi.id);
+  if(u) return renderUbView(root, u);
+  emiTrail = [];
+  const q = (ubUi.search||'').trim().toLowerCase();
+  const list = emiUserBases().filter(u=>(!ubUi.status || u.status===ubUi.status) && (!ubUi.product || u.product===ubUi.product) && (!q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q)));
+  const pg = listPage('ub', list, renderUb);
+  root.innerHTML = `
+    <div class="page-header"><div><h1 class="page-title">Pre-Approved User Base</h1></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="ubCreate()">+ Upload User Base</button></div></div>
+    <div class="filters">${searchBox('ubSearch', ubUi.search, 'Search user bases', "ubUi.search=this.value;listReset('ub');renderUb()")}
+      <select aria-label="Product" onchange="ubUi.product=this.value;listReset('ub');renderUb()"><option value="">All products</option>${EMI_PRODUCTS.map(p=>`<option ${ubUi.product===p?'selected':''}>${p}</option>`).join('')}</select>
+      <select aria-label="Status" onchange="ubUi.status=this.value;listReset('ub');renderUb()"><option value="">All statuses</option>${Object.entries(UB_STATUS_META).map(([k,v])=>`<option value="${k}" ${ubUi.status===k?'selected':''}>${v.label}</option>`).join('')}</select></div>
+    <div class="table-wrap"><table><thead><tr><th>User Base</th><th>Product</th><th>Dates</th><th>Source</th><th class="num">Customers</th><th class="num">Rejected</th><th class="num">Cohorts</th><th>Status</th></tr></thead>
+    <tbody>${pg.rows.map(u=>{ const sm = UB_STATUS_META[u.status]; const rej = u.files.reduce((n,f)=>n+(f.rejected||0),0);
+      return `<tr tabindex="0" onclick="emiPush();ubOpen('${u.id}')" onkeydown="if(event.key==='Enter')ubOpen('${u.id}')"><td><b>${escIncentiveText(u.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${u.id}</div></td>
+        <td>${u.product}</td><td style="white-space:nowrap;">${u.start} → ${u.end}</td><td style="white-space:nowrap;">${u.source==='Auto-ingest'?`Auto-ingest<div class="mono" style="font-size:11.5px;color:var(--gray-500);">${u.configId}</div>`:'Upload'}</td>
+        <td class="num">${u.status==='PROCESSING'?'—':crNum(ubCount(u))}</td><td class="num">${u.status==='PROCESSING'?'—':crNum(rej)}</td><td class="num">${JOURNEY_BATCHES.filter(b=>b.userBase===u.id).length}</td><td><span class="badge ${sm.badge}">${sm.label}</span></td></tr>`; }).join('')
+      || `<tr><td colspan="8"><div class="placeholder">${q||ubUi.status||ubUi.product ? 'No user base matches.' : 'No user bases yet.'}</div></td></tr>`}</tbody></table></div>${pg.foot}`;
+}
+function renderUbView(root, u){
+  const sm = UB_STATUS_META[u.status], row = (k,v)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
+  const cohorts = JOURNEY_BATCHES.filter(b=>b.userBase===u.id);
+  const tabs = [['overview','Overview'],['files','Files'],['cohorts','Cohorts'],['incentives','Incentives'],['nudges','Nudges']];
+  const cfg = u.configId && INGEST_CONFIGS.find(c=>c.id===u.configId);
+  let body = '';
+  if(ubUi.tab==='overview'){
+    body = `<div class="card"><p class="card-title">Details</p>
+      ${row('User Base ID', idCopy(u.id))}${row('Issuer', u.issuer)}${row('Product', u.product)}${row('Dates', `${u.start} → ${u.end}`)}
+      ${row('Source', cfg ? `Auto-ingest · <button class="cg-back" onclick="emiPush();ingOpen('${cfg.id}')">${escIncentiveText(cfg.name)}</button> ${idCopy(cfg.id)}` : 'Upload')}
+      ${row('Customers', u.status==='PROCESSING' ? 'Loading the file' : crNum(ubCount(u)))}${row('Created By', escIncentiveText(u.createdBy))}</div>
+      ${u.status==='PROCESSING' ? '' : campaignResultsHtml('ub', u, ubCount(u))}`;
+  } else if(ubUi.tab==='files'){
+    body = `<div class="card"><div class="cg-head"><div><p class="card-title">Files</p></div><button class="btn secondary small" onclick="ubAddRecords('${u.id}')">Add Records</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Added On</th><th>How</th><th>File</th><th class="num">Received</th><th class="num">Loaded</th><th class="num">Rejected</th><th>By</th></tr></thead>
+      <tbody>${[...u.files].reverse().map(f=>`<tr style="cursor:default;"><td>${f.at}</td><td>${f.how}</td><td class="mono" style="font-size:12.5px;">${escIncentiveText(f.name)}</td><td class="num">${crNum(f.received)}</td>
+        <td class="num">${f.loaded===null?'Processing':crNum(f.loaded)}</td><td class="num">${f.rejected ? `${crNum(f.rejected)} <button class="cg-back" onclick="showToast('Rejected rows downloaded, with the reason for each.')">Download</button>` : f.rejected===null ? '—' : '0'}</td><td>${escIncentiveText(f.by)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else if(ubUi.tab==='cohorts'){
+    body = `<div class="card"><div class="cg-head"><div><p class="card-title">Cohorts</p></div>${u.status==='ACTIVE'?`<button class="btn primary small" onclick="cohortCreate('${u.id}')">+ Create Cohort</button>`:''}</div>
+      <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Who Is in It</th><th class="num">Customers</th><th>Dates</th><th>Status</th></tr></thead>
+      <tbody>${cohorts.map(b=>{ const bm = BATCH_STATUS_META[b.status]; return `<tr onclick="emiPush();openBatchView('${b.id}')"><td><b>${escIncentiveText(b.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${b.id}</div></td><td>${b.who && b.who.mode==='sql' ? 'SQL query' : 'Filters'}</td><td class="num">${crNum(cohortSize(b))}</td><td>${b.startDate} → ${b.endDate}</td><td><span class="badge ${bm.badge}">${bm.label}</span></td></tr>`; }).join('')
+        || `<tr><td colspan="5"><div class="placeholder">No cohorts on this user base yet.</div></td></tr>`}</tbody></table></div></div>`;
+  } else if(ubUi.tab==='incentives'){
+    const rows = [...(u.incentives||[]).map(i=>({h:u,i})), ...cohorts.flatMap(b=>(b.incentives||[]).map(i=>({h:b,i})))];
+    body = `<div class="card"><div class="cg-head"><div><p class="card-title">Incentives</p></div>${u.status==='ACTIVE'?`<button class="btn primary small" onclick="openIncentiveCreate('${u.id}','ub')">+ Create Incentive</button>`:''}</div>
+      <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Applies To</th><th class="num">Eligible Today</th><th>Outcome</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(({h,i})=>`<tr onclick="emiPush();openIncentiveDetails('${h.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b></td><td>${h===u ? 'This whole user base' : `Cohort · ${escIncentiveText(h.name)}`}</td><td class="num">${crNum(incEligibleToday(i))}</td><td>${escIncentiveText(i.outcome||'—')}</td><td><span class="badge ${BATCH_STATUS_META[i.status]?.badge||'gray'}">${BATCH_STATUS_META[i.status]?.label||i.status}</span></td></tr>`).join('')
+        || `<tr><td colspan="5"><div class="placeholder">No incentives yet.</div></td></tr>`}</tbody></table></div></div>`;
+  } else {
+    const list = NUDGES.filter(n=>n.emi && n.startFrom===u.id);
+    body = `<div class="card"><div class="cg-head"><div><p class="card-title">Nudges to the Whole User Base</p></div>${u.status==='ACTIVE'?`<button class="btn primary small" onclick="openEmiNudgeCreate('${u.id}','ub')">+ Create Nudge</button>`:''}</div>
+      <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
+      <tbody>${list.map(n=>{ const nm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status}; return `<tr onclick="emiPush();openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${n.triggerType==='event-based'?'Event-based':'Scheduled'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${nm.badge}">${nm.label}</span></td></tr>`; }).join('')
+        || `<tr><td colspan="4"><div class="placeholder">No nudges to the whole user base yet.</div></td></tr>`}</tbody></table></div></div>`;
+  }
+  root.innerHTML = `
+    ${emiCrumb('ub', escIncentiveText(u.name))}
+    <div class="view-header-row"><div><h1 class="page-title">${escIncentiveText(u.name)}</h1></div>
+      <div style="display:flex;gap:8px;align-items:center;">${u.status==='ACTIVE' ? `<button class="btn secondary" onclick="ubAddRecords('${u.id}')">Add Records</button>` : ''}</div></div>
+    <div class="view-status-row"><span class="badge ${sm.badge}">${sm.label}</span></div>
+    <div class="tabs">${tabs.map(([t,l])=>`<div class="tab ${ubUi.tab===t?'active':''}" role="tab" tabindex="0" onclick="ubUi.tab='${t}';renderUb()" onkeydown="if(event.key==='Enter'){ubUi.tab='${t}';renderUb()}">${l}</div>`).join('')}</div>
+    ${body}`;
+}
+function ubDateTxt(v){ if(!v) return '—'; const d = new Date(v); return `${String(d.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getFullYear()}`; }
+function ubAddRecords(id){ window._ubAdd = { id, file:'' }; renderUbAddDrawer(); }
+function renderUbAddDrawer(){
+  const a = window._ubAdd, u = ubFind(a.id);
+  openSideDrawer(`
+    <div class="sd-head"><div class="sd-title">Add Records</div><div class="sd-icon-btn" onclick="closeSideDrawer()">✕</div></div>
+    <div class="sd-body">
+      <p class="card-sub">Add customers to <b>${escIncentiveText(u.name)}</b>. Customers already in it are not added again. Its cohorts pick up the new customers who match.</p>
+      <div class="upload-box" role="button" tabindex="0" onclick="window._ubAdd.file='additional_customers.csv';renderUbAddDrawer()">${ic('file')}<div>${a.file||'Size limit: 100MB. Supported Types: .csv'}</div></div>
+    </div>
+    <div class="sd-foot"><button class="btn secondary" onclick="closeSideDrawer()">Cancel</button>
+      <button class="btn primary" ${!a.file?'disabled style="opacity:.5;"':''} onclick="ubAddSave()">Upload</button></div>`, 480);
+}
+function ubAddSave(){
+  const a = window._ubAdd, u = ubFind(a.id);
+  u.files.push({ at:'Just now', how:'Upload', name:a.file, received:2140, loaded:2100, rejected:40, by:'You' });
+  closeSideDrawer(); ubUi.tab = 'files'; renderUb(); showToast('2,100 customers added.');
+}
+
+/* =================== USER BASE INGESTION (Setup) =================== */
+let ingUi = { id:'', tab:'details', form:null, search:'', status:'', menu:null, expanded:null };
+function ingOpen(id){ navSection = 'emi'; ingUi = { ...ingUi, id, tab:'details', form:null }; switchPage('ing-list'); window.scrollTo(0,0); }
+function ingRuns(c){
+  const runs = [], made = USER_BASES.filter(u=>u.configId===c.id);
+  if(c.status==='INACTIVE') return [{ at:'02 Jun 2026, 08:00', status:'No new file' }];
+  for(let k=0;k<6;k++) runs.push({ at:`16 Sep 2026, ${String(8-(k%2)*4).padStart(2,'0')}:00`.replace('16 Sep',`${16-Math.floor(k/2)} Sep`), status:'No new file' });
+  made.forEach(u=>u.files.filter(f=>f.how==='Auto-ingest').forEach(f=>runs.push({ at:f.at, status: u.status==='PROCESSING' ? 'Processing' : 'Picked up', file:f.name, ub:u.id })));
+  if(c.id==='IC-201') runs.push({ at:'01 Jun 2026, 08:00', status:'Failed', file:'IBLEMI_01062026.csv', reason:'Could not decrypt the file' });
+  const ts = s=>{ const [d,t] = s.split(', '); return new Date(`${d} ${t}`).getTime(); };
+  return runs.sort((a,b)=>ts(b.at)-ts(a.at)).filter((r,k,arr)=>!(r.status==='No new file' && arr.some((x,j)=>x.at===r.at && (x.status!=='No new file' || j<k))));
+}
+const ING_RUN_BADGE = { 'Picked up':'success', 'No new file':'gray', 'Failed':'error', 'Processing':'pending' };
+function renderIng(){
+  const root = document.getElementById('ingRoot');
+  const c = ingUi.id && INGEST_CONFIGS.find(x=>x.id===ingUi.id);
+  if(c) return renderIngView(root, c);
+  emiTrail = [];
+  const q = (ingUi.search||'').trim().toLowerCase();
+  const list = INGEST_CONFIGS.filter(c=>c.issuer===issuerName() && (!ingUi.status || c.status===ingUi.status) && (!q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)));
+  const pg = listPage('ing', list, renderIng);
+  root.innerHTML = `
+    <div class="page-header"><div><h1 class="page-title">Ingestion Config</h1></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;">${issuerPick()}<button class="btn primary" onclick="ingEdit()">+ Create Config</button></div></div>
+    <div class="filters">${searchBox('ingSearch', ingUi.search, 'Search configs', "ingUi.search=this.value;listReset('ing');renderIng()")}
+      <select aria-label="Status" onchange="ingUi.status=this.value;listReset('ing');renderIng()"><option value="">All statuses</option>${Object.entries(ING_STATUS_META).map(([k,v])=>`<option value="${k}" ${ingUi.status===k?'selected':''}>${v.label}</option>`).join('')}</select></div>
+    <div class="table-wrap"><table><thead><tr><th style="width:5%"></th><th>Config</th><th>Issuer</th><th>Product</th><th>Last Run</th><th>Status</th><th style="width:40px"></th></tr></thead>
+    <tbody>${pg.rows.map(c=>{ const sm = ING_STATUS_META[c.status], last = ingRuns(c)[0], open = ingUi.expanded===c.id;
+      return `<tr onclick="emiPush();ingOpen('${c.id}')"><td onclick="event.stopPropagation();ingUi.expanded=ingUi.expanded==='${c.id}'?null:'${c.id}';renderIng()"><span class="acc-row-toggle ${open?'open':''}">${chev()}</span></td>
+        <td><b>${escIncentiveText(c.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${c.id}</div></td><td>${c.issuer}</td><td>${c.product}</td>
+        <td>${last.at}<div style="font-size:12px;color:var(--gray-500);">${last.status}</div></td><td><span class="badge ${sm.badge}">${sm.label}</span></td>
+        <td onclick="event.stopPropagation()"><div class="dropdown-wrap"><div class="dropdown-trigger" onclick="ingUi.menu=ingUi.menu==='${c.id}'?null:'${c.id}';renderIng()">⋯</div>
+          <div class="dropdown-menu ${ingUi.menu===c.id?'open':''}"><div class="dropdown-menu-item" onclick="ingUi.menu=null;ingEdit('${c.id}')">Edit</div>
+          <div class="dropdown-menu-item" onclick="ingToggle('${c.id}')">${c.status==='ACTIVE'?'Disable':'Enable'}</div></div></div></td></tr>
+        <tr class="acc-panel ${open?'open':''}" style="${open?'display:table-row':'display:none'}"><td colspan="7"><div class="acc-grid">
+          <div><div class="meta-label">Config ID</div><div class="meta-value">${idCopy(c.id)}</div></div><div><div class="meta-label">File Name</div><div class="meta-value mono">${c.prefix}_*</div></div>
+          <div><div class="meta-label">Created By</div><div class="meta-value">${escIncentiveText(c.createdBy)}</div></div><div><div class="meta-label">Created On</div><div class="meta-value">${c.createdOn}</div></div></div></td></tr>`; }).join('')
+      || `<tr><td colspan="7"><div class="placeholder">${q||ingUi.status ? 'No config matches.' : 'No configs yet.'}</div></td></tr>`}</tbody></table></div>${pg.foot}`;
+}
+function ingToggle(id){ const c = INGEST_CONFIGS.find(x=>x.id===id); c.status = c.status==='ACTIVE' ? 'INACTIVE' : 'ACTIVE'; ingUi.menu = null; renderIng(); showToast(`${c.name} ${c.status==='ACTIVE'?'enabled':'disabled'}.`); }
+function renderIngView(root, c){
+  const sm = ING_STATUS_META[c.status], row = (k,v)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
+  const tabs = [['details','Details'],['runs','Run History'],['ubs','User Bases']];
+  const made = USER_BASES.filter(u=>u.configId===c.id);
+  let body;
+  if(ingUi.tab==='runs'){
+    const runs = ingRuns(c), pg = listPage('ingrun-'+c.id, runs, renderIng, 10);
+    body = `<div class="card"><p class="card-title">Run History</p><div class="table-wrap"><table><thead><tr><th>Run</th><th>Status</th><th>File</th><th>User Base</th></tr></thead>
+      <tbody>${pg.rows.map(r=>`<tr style="cursor:default;"><td>${r.at}</td><td><span class="badge ${ING_RUN_BADGE[r.status]}">${r.status}</span>${r.reason?`<div style="font-size:12px;color:var(--gray-500);margin-top:4px;">${r.reason}</div>`:''}</td><td class="mono" style="font-size:12.5px;">${r.file||'—'}</td><td>${r.ub?`<button class="cg-back" onclick="emiPush();ubOpen('${r.ub}')">${escIncentiveText(ubName(r.ub))}</button>`:'—'}</td></tr>`).join('')}</tbody></table></div>${pg.foot}</div>`;
+  } else if(ingUi.tab==='ubs'){
+    body = `<div class="card"><p class="card-title">User Bases</p><div class="table-wrap"><table><thead><tr><th>User Base</th><th>Dates</th><th class="num">Customers</th><th>Status</th></tr></thead>
+      <tbody>${made.map(u=>`<tr onclick="emiPush();ubOpen('${u.id}')"><td><b>${escIncentiveText(u.name)}</b><div class="mono" style="font-size:11.5px;color:var(--gray-500);">${u.id}</div></td><td>${u.start} → ${u.end}</td><td class="num">${u.status==='PROCESSING'?'—':crNum(ubCount(u))}</td><td><span class="badge ${UB_STATUS_META[u.status].badge}">${UB_STATUS_META[u.status].label}</span></td></tr>`).join('')
+        || `<tr><td colspan="4"><div class="placeholder">No user bases from this config yet.</div></td></tr>`}</tbody></table></div></div>`;
+  } else {
+    body = `<div class="row-flex" style="margin-bottom:20px;"><div class="card"><p class="card-title">Basic Details</p>${row('Config ID', idCopy(c.id))}${row('Issuer', c.issuer)}${row('Product', c.product)}${row('Description', escIncentiveText(c.description||'—'))}</div>
+      <div class="card"><p class="card-title">File Pickup</p>${row('File Name', `<span class="mono">${c.prefix}</span>, e.g. <span class="mono">${c.prefix}_01092026.csv</span>`)}${row('SFTP Folder', `<span class="mono">${escIncentiveText(c.sftp)}</span>`)}${row('Validity', `${c.validity} days from the day the file arrives`)}${row('Encrypted', c.encrypted?'Yes':'No')}</div></div>
+      <div class="card"><p class="card-title">Audit Log</p>${row('Created By', escIncentiveText(c.createdBy))}${row('Created On', c.createdOn)}</div>`;
+  }
+  root.innerHTML = `
+    ${emiCrumb('ing', escIncentiveText(c.name))}
+    <div class="view-header-row"><div><h1 class="page-title">${escIncentiveText(c.name)}</h1></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn secondary" onclick="ingEdit('${c.id}')">Edit</button><button class="btn secondary" onclick="ingToggle('${c.id}')">${c.status==='ACTIVE'?'Disable':'Enable'}</button></div></div>
+    <div class="view-status-row"><span class="badge ${sm.badge}">${sm.label}</span></div>
+    <div class="tabs">${tabs.map(([t,l])=>`<div class="tab ${ingUi.tab===t?'active':''}" role="tab" tabindex="0" onclick="ingUi.tab='${t}';renderIng()" onkeydown="if(event.key==='Enter'){ingUi.tab='${t}';renderIng()}">${l}</div>`).join('')}</div>
+    ${body}`;
+}
+function ingErrors(f){
+  const e = {};
+  if(!String(f.name).trim()) e.name = 'Enter a name.';
+  if(!String(f.description).trim()) e.description = 'Enter a description.';
+  if(!/^[A-Za-z0-9]+$/.test(String(f.prefix))) e.prefix = 'Use letters and numbers only, with no underscore.';
+  else if(INGEST_CONFIGS.some(c=>c.id!==f.editId && c.status==='ACTIVE' && c.issuer===f.issuer && c.prefix.toLowerCase()===String(f.prefix).toLowerCase())) e.prefix = 'Another active config already picks up files with this name.';
+  if(!String(f.sftp).trim().startsWith('/')) e.sftp = 'Enter a folder path, starting with /.';
+  if(!/^\d+$/.test(String(f.validity)) || Number(f.validity)<1) e.validity = 'Enter a whole number of days, 1 or more.';
+  return e;
+}
+
+/* ---- Upload User Base and Create Config: one page each, laid out like template create ---- */
+let ubw = null, ingw = null;
+const wizErr = m=>m ? `<div class="off-err" role="alert">${m}</div>` : '';
+const fLabel = (forId, label, hint)=>`<label class="f-label" ${forId?`for="${forId}"`:''}>${label}</label>${hint?`<div class="f-hint" style="margin:0 0 6px;">${hint}</div>`:''}`;
+const formFooter = (back, save, label)=>`<div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;"><button class="btn secondary" onclick="${back}">Back</button><div style="display:flex;gap:10px;"><button class="btn primary" onclick="${save}">${label}</button></div></div>`;
+
+function ubCreate(){ navSection = 'emi'; ubw = { tried:false, d:{ name:'', product:'Transaction to EMI', start:'', end:'', file:'' } }; switchPage('ubw-create'); ubwRender(); }
+function ubwErrors(){
+  const d = ubw.d, e = {};
+  if(!d.name.trim()) e.name = 'Enter a name.';
+  if(!d.start) e.start = 'Choose a start date.';
+  if(!d.end) e.end = 'Choose an end date.'; else if(d.start && d.end < d.start) e.end = 'The end date must be after the start date.';
+  if(!d.file) e.file = 'Upload a file.';
+  return e;
+}
+function ubwRender(){
+  const d = ubw.d, err = ubw.tried ? ubwErrors() : {};
+  document.getElementById('ubwRoot').innerHTML = `
+    <div class="crumb">EMI Management / <button class="cg-back" onclick="navGo('ub-list',true)">Pre-Approved User Base</button> / New User Base</div>
+    <h1 class="page-title" style="margin-bottom:20px;">New User Base</h1>
+    <div style="max-width:640px;padding-bottom:90px;">
+      <div class="f-group">${fLabel('ubwName','Name','Name of the user base')}<input class="f-input" id="ubwName" value="${escIncentiveText(d.name)}" oninput="ubw.d.name=this.value">${wizErr(err.name)}</div>
+      <div class="f-group">${fLabel('ubwProd','Product','The EMI product these customers are pre-approved for')}<select class="f-input" id="ubwProd" onchange="ubw.d.product=this.value">${EMI_PRODUCTS.map(p=>`<option ${d.product===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="f-group">${fLabel('','Duration','Its cohorts, incentives and nudges stop on the end date')}
+        <div class="f-row2"><div><input class="f-input" type="date" id="ubwStart" aria-label="Start date" value="${d.start}" onchange="ubw.d.start=this.value">${wizErr(err.start)}</div>
+          <div><input class="f-input" type="date" id="ubwEnd" aria-label="End date" value="${d.end}" onchange="ubw.d.end=this.value">${wizErr(err.end)}</div></div></div>
+      <div class="f-group">${fLabel('','User Base','Upload user base file')}
+        <div class="upload-box" role="button" tabindex="0" onclick="ubw.d.file='preapproved_${(d.name||'userbase').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'userbase'}.csv';ubwRender()" onkeydown="if(event.key==='Enter')this.click()">${ic('file')}<div>${d.file ? escIncentiveText(d.file) : 'Size limit: 100MB. Supported Types: .csv'}</div></div>
+        <div class="f-hint">Columns: bank_customer_id, email, mobile_number, logo_id, plan_code, propensity, decile. <button class="cg-back" onclick="showToast('Sample file downloaded.')">Download sample file</button></div>${wizErr(err.file)}</div>
+    </div>
+    ${formFooter("navGo('ub-list',true)", 'ubwSave()', 'Upload')}`;
+}
+function ubwSave(){
+  ubw.tried = true; if(Object.keys(ubwErrors()).length) return ubwRender();
+  const d = ubw.d, id = `UB-${3400+USER_BASES.length}`, n = 8000+crHash(d.file)%20000;
+  USER_BASES.unshift({ id, name:d.name.trim(), issuer:issuerName(), product:d.product, start:ubDateTxt(d.start), end:ubDateTxt(d.end), status:'ACTIVE', source:'Upload', configId:'', createdBy:'You',
+    files:[{ at:'Just now', how:'Upload', name:d.file, received:n, loaded:n-Math.round(n*0.01), rejected:Math.round(n*0.01), by:'You' }], incentives:[] });
+  ubw = null; ubOpen(id, 'files'); showToast('User base uploaded.');
+}
+
+function ingEdit(id){
+  const c = id && INGEST_CONFIGS.find(x=>x.id===id); navSection = 'emi';
+  ingw = { tried:false, d: c ? { ...c, validity:String(c.validity), editId:id } : { name:'', description:'', issuer:issuerName(), product:'Transaction to EMI', prefix:'', sftp:'', validity:'30', encrypted:false } };
+  ingUi.menu = null; switchPage('ingw-create'); ingwRender();
+}
+function ingwBack(){ const id = ingw && ingw.d.editId; ingw = null; if(id) ingOpen(id); else navGo('ing-list', true); }
+function ingwRender(){
+  const d = ingw.d, err = ingw.tried ? ingErrors(d) : {}, set = k=>`oninput="ingw.d.${k}=this.value"`;
+  document.getElementById('ingwRoot').innerHTML = `
+    <div class="crumb">EMI Management / <button class="cg-back" onclick="ingwBack()">Ingestion Config</button> / ${d.editId?'Edit Config':'New Config'}</div>
+    <h1 class="page-title" style="margin-bottom:20px;">${d.editId?'Edit Config':'New Config'}</h1>
+    <div style="max-width:640px;padding-bottom:90px;">
+      <div class="f-group">${fLabel('ingName','Config Name','Name of the config')}<input class="f-input" id="ingName" value="${escIncentiveText(d.name)}" ${set('name')}>${wizErr(err.name)}</div>
+      <div class="f-group">${fLabel('ingDesc','Description','Description of the config')}<textarea class="f-input" id="ingDesc" ${set('description')}>${escIncentiveText(d.description)}</textarea>${wizErr(err.description)}</div>
+      <div class="f-group">${fLabel('ingIssuer','Issuer','Select the Issuer')}<select class="f-input" id="ingIssuer" onchange="ingw.d.issuer=this.value">${Object.values(ISSUER_NAMES).map(n=>`<option ${d.issuer===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="f-group">${fLabel('ingProd','Product','The EMI product the files are for')}<select class="f-input" id="ingProd" onchange="ingw.d.product=this.value">${EMI_PRODUCTS.map(p=>`<option ${d.product===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="f-group">${fLabel('ingPrefix','File Name','The part of the file name before the first underscore. IBLEMI picks up IBLEMI_01092026.csv')}<input class="f-input mono" id="ingPrefix" value="${escIncentiveText(d.prefix)}" placeholder="IBLEMI" ${set('prefix')}>${wizErr(err.prefix)}</div>
+      <div class="f-group">${fLabel('ingSftp','SFTP Folder','Where the bank drops the files')}<input class="f-input mono" id="ingSftp" value="${escIncentiveText(d.sftp)}" placeholder="/ibl/emi/inbound" ${set('sftp')}>${wizErr(err.sftp)}</div>
+      <div class="f-group">${fLabel('ingVal','Validity (days)','Each new user base starts the day its file arrives, and ends this many days later')}<input class="f-input" id="ingVal" inputmode="numeric" style="max-width:160px;" value="${d.validity}" ${set('validity')}>${wizErr(err.validity)}</div>
+      <div class="toggle-row"><div><div class="toggle-row-label">Encrypted</div><div class="toggle-row-sub">Decrypt each file before reading it.</div></div><div class="toggle ${d.encrypted?'on':''}" role="switch" aria-checked="${!!d.encrypted}" tabindex="0" onclick="ingw.d.encrypted=!ingw.d.encrypted;ingwRender()"></div></div>
+    </div>
+    ${formFooter('ingwBack()', 'ingwSave()', 'Save')}`;
+}
+function ingwSave(){
+  ingw.tried = true; if(Object.keys(ingErrors(ingw.d)).length) return ingwRender();
+  const f = ingw.d;
+  const clean = { name:f.name.trim(), description:f.description.trim(), issuer:f.issuer, product:f.product, prefix:f.prefix.trim(), sftp:f.sftp.trim(), validity:Number(f.validity), encrypted:!!f.encrypted };
+  let id = f.editId;
+  if(id) Object.assign(INGEST_CONFIGS.find(c=>c.id===id), clean);
+  else { id = `IC-${205+INGEST_CONFIGS.length}`; INGEST_CONFIGS.unshift({ id, ...clean, status:'ACTIVE', createdBy:'You', createdOn:'Today' }); }
+  ingw = null; ingOpen(id); showToast(f.editId ? 'Changes apply from the next file.' : 'Config created.');
+}
+
+/* =================== COHORT: CREATE / EDIT (EMI) =================== */
+const COHORT_FIELDS = {
+  file:['Decile','Propensity','Bank plan code','Program'],
+  txn:['Transaction amount, in the last N days','Merchant category','EMI already on the transaction, ours or the bank’s','Statement date','Payment due date','EMI-eligible amount','Credit limit','Block codes'],
+  os:['Outstanding amount','Credit used (%)','Statement date','Payment due date','EMI-eligible amount','Credit limit','Block codes','Eligible for outstanding to EMI','Converted outstanding to EMI in the last N days'],
+  any:['Standard account filters','Already booked an EMI within the user base’s dates','Opted out of messages'],
+};
+const COHORT_YESNO = ['EMI already on the transaction, ours or the bank’s','Eligible for outstanding to EMI','Converted outstanding to EMI in the last N days','Standard account filters','Already booked an EMI within the user base’s dates','Opted out of messages'];
+const COHORT_OPS = ['is','is not','is between','is at least','is at most','is one of','is not one of'];
+function cohortFieldGroups(product){
+  const os = product==='Outstanding to EMI';
+  return [['From the user base file', COHORT_FIELDS.file], [os?'Outstanding to EMI (T+1)':'Transaction to EMI (T+1)', os?COHORT_FIELDS.os:COHORT_FIELDS.txn], ['Any product', COHORT_FIELDS.any]];
+}
+function cohortRowText(r){ return `${r.f}${/last N days/.test(r.f)?'':''} ${COHORT_YESNO.includes(r.f)?'is':r.op} ${r.v}`.replace('in the last N days', `in the last ${r.days||'N'} days`).replace(', in the last', ' in the last'); }
+function cohortWhoText(who){
+  if(!who) return '—';
+  if(who.mode==='sql') return 'SQL query';
+  return who.groups.map(g=>g.filter(r=>r.f).map(r=>escIncentiveText(cohortRowText(r))).join(' <b>AND</b> ')).join('<br><b>OR</b><br>');
+}
+function sqlVariables(sql){
+  const m = String(sql||'').match(/select([\s\S]*?)\bfrom\b/i); if(!m) return [];
+  let depth = 0, cur = '', parts = [];
+  for(const ch of m[1]){ if(ch==='(') depth++; if(ch===')') depth--; if(ch===',' && !depth){ parts.push(cur); cur=''; } else cur += ch; }
+  parts.push(cur);
+  return parts.map(p=>{ p = p.trim(); const as = p.match(/\bas\s+([A-Za-z_][\w]*)\s*$/i); if(as) return as[1]; const last = p.match(/([A-Za-z_][\w]*)\s*$/); return last ? last[1] : ''; }).filter(Boolean);
+}
+let cw = null;
+const CW_STEPS = [{id:'DETAILS',label:'Cohort Details'},{id:'WHO',label:'Who Is in It'},{id:'NOTIFY',label:'Notifications'},{id:'REVIEW',label:'Review'}];
+function cohortCreate(ubId){
+  navSection = 'emi';
+  const u = ubId ? ubFind(ubId) : emiUserBases().find(x=>x.status==='ACTIVE');
+  cw = { step:0, isEdit:false, ctxUb: ubId||'', tried:{}, draft:{ type:'TARGETED', userBase:u?u.id:'', product:'Transaction to EMI', name:'', description:'', start:'', end:'',
+    mode:'filters', groups:[[{f:'',op:'is',v:''}]], sql:'', template:'', preview:null, notifyEmail:'', notifyTime:'09:00' } };
+  switchPage('ecoh-create'); cwRender();
+}
+function cohortEdit(id){
+  const b = JOURNEY_BATCHES.find(x=>x.id===id); navSection = 'emi';
+  const toIso = v=>{ const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const who = b.who || { mode:'filters', groups:[[{f:'',op:'is',v:''}]] };
+  cw = { step:0, isEdit:true, id, ctxUb:'', tried:{}, draft:{ type: b.cohortType==='GENERIC' || b.useGenericUrls ? 'GENERIC' : 'TARGETED', userBase:b.userBase||'', product:batchProduct(b), name:b.name, description:b.description||'',
+    start:toIso(b.startDate), end:toIso(b.endDate), mode:who.mode, groups:JSON.parse(JSON.stringify(who.groups||[[{f:'',op:'is',v:''}]])), sql:who.sql||'', template:who.template||'', preview: who.mode==='sql' ? cohortSize(b) : null,
+    notifyEmail:b.notifyEmail||'', notifyTime:b.notifyTime||'09:00' } };
+  switchPage('ecoh-create'); cwRender();
+}
+function cwExit(){ if(cw.isEdit) return openBatchView(cw.id); if(cw.ctxUb) return ubOpen(cw.ctxUb, 'cohorts'); if(emiTrail.length) return emiTrailGo(emiTrail.length-1); switchPage('jb-list'); }
+function cwGo(i){ if(i<=cw.step || cw.isEdit){ cw.step = i; cwRender(); } }
+function cwProduct(){ const d = cw.draft; return d.type==='TARGETED' ? (ubFind(d.userBase)||{}).product || 'Transaction to EMI' : d.product; }
+function cwErrors(stepId){
+  const d = cw.draft, e = {};
+  if(stepId==='DETAILS'){
+    if(d.type==='TARGETED' && !d.userBase) e.userBase = 'Choose a user base.';
+    if(!d.name.trim()) e.name = 'Enter a name.';
+    if(!d.start) e.start = 'Choose a start date.';
+    if(!d.end) e.end = 'Choose an end date.'; else if(d.start && d.end < d.start) e.end = 'The end date must be after the start date.';
+    const u = ubFind(d.userBase);
+    if(!e.end && u && d.type==='TARGETED' && d.end && new Date(d.end) > new Date(u.end)) e.end = `The user base ends on ${u.end}. The cohort can’t run after that.`;
+  }
+  if(stepId==='WHO' && d.type==='TARGETED'){
+    if(d.mode==='filters'){ if(!d.groups.some(g=>g.some(r=>r.f && (COHORT_YESNO.includes(r.f) || String(r.v).trim())))) e.groups = 'Add at least one filter.'; }
+    else { if(!d.sql.trim()) e.sql = 'Write a query.'; else if(!/\baccount_id\b/i.test(d.sql)) e.sql = 'The query must return an account_id column.'; else if(d.preview===null) e.sql = 'Run the preview before you continue.'; }
+  }
+  return e;
+}
+function cwNext(){
+  const id = CW_STEPS[cw.step].id; cw.tried[id] = true;
+  if(Object.keys(cwErrors(id)).length) return cwRender();
+  if(cw.step < CW_STEPS.length-1){ cw.step++; cwRender(); }
+}
+function cwBack(){ if(cw.step>0){ cw.step--; cwRender(); } else cwExit(); }
+function cwRender(){
+  const d = cw.draft;
+  document.getElementById('cwRail').innerHTML = `<div class="wiz-rail-back" onclick="cwExit()">${ic('external')} Back to ${cw.isEdit ? escIncentiveText(d.name) : cw.ctxUb ? escIncentiveText(ubName(cw.ctxUb)) : 'Cohorts'}</div>
+    <div class="wiz-rail-title">${cw.isEdit?'Edit Cohort':'New Cohort'}</div><div class="wiz-rail-sub">${d.type==='TARGETED' && d.userBase ? escIncentiveText(ubName(d.userBase)) : 'Cohort'}</div>
+    ${stepRail(CW_STEPS, cw.step, 'cwGo', false)}`;
+  document.getElementById('cwMid').innerHTML = `<div class="wiz-mid-inner" style="max-width:760px;">${cwStepHtml(CW_STEPS[cw.step].id)}</div>`;
+}
+function cwFooter(last){ return `<div class="wiz-footer"><button class="btn secondary" onclick="cwBack()">${cw.step===0?'Cancel':'Back'}</button><button class="btn primary" onclick="${last?'cwSubmit()':'cwNext()'}">${last?(cw.isEdit?'Save':'Submit'):'Continue'}</button></div>`; }
+function cwSet(k, v, rerender){ cw.draft[k] = v; if(rerender) cwRender(); }
+function cwStepHtml(id){
+  const d = cw.draft, err = cw.tried[id] ? cwErrors(id) : {}, e = k=>err[k] ? `<div class="off-err" role="alert">${err[k]}</div>` : '';
+  const pick = (val,title,sub)=>`<div class="pick-card ${d.type===val?'sel':''}" role="button" tabindex="0" onclick="cwSet('type','${val}',true)" onkeydown="if(event.key==='Enter')cwSet('type','${val}',true)"><div><div class="pick-card-title">${title}</div><div class="pick-card-sub">${sub}</div></div></div>`;
+  if(id==='DETAILS'){
+    const ubs = emiUserBases().filter(u=>u.status==='ACTIVE' || u.id===d.userBase), u = ubFind(d.userBase);
+    return `<h1 class="wiz-heading">Cohort Details</h1>
+      <div class="f-group"><span class="f-label">Type</span><div class="binary-pick">${pick('TARGETED','Targeted','Customers from a pre-approved user base.')}${pick('GENERIC','Generic','Anyone who opens a shared link and is eligible.')}</div></div>
+      ${d.type==='TARGETED' ? (cw.ctxUb || cw.isEdit ? `<div class="f-group"><span class="f-label">Pre-Approved User Base</span><div style="font-size:14px;font-weight:600;padding:4px 0;">${escIncentiveText(ubName(d.userBase))}</div><div class="f-hint">${u?`${u.product} · ${crNum(ubCount(u))} customers · ${u.start} → ${u.end}`:''}</div></div>`
+        : `<div class="f-group"><label class="f-label" for="cwUb">Pre-Approved User Base</label><select class="f-input" id="cwUb" onchange="cwSet('userBase',this.value,true)"><option value="">Select user base</option>${ubs.map(x=>`<option value="${x.id}" ${d.userBase===x.id?'selected':''}>${escIncentiveText(x.name)}</option>`).join('')}</select>
+          ${u?`<div class="f-hint">${u.product} · ${crNum(ubCount(u))} customers · ${u.start} → ${u.end}</div>`:''}${e('userBase')}</div>`)
+        : `<div class="f-group"><label class="f-label" for="cwProd">Product</label><select class="f-input" id="cwProd" onchange="cwSet('product',this.value)">${EMI_PRODUCTS.map(p=>`<option ${d.product===p?'selected':''}>${p}</option>`).join('')}</select></div>`}
+      <div class="f-group"><label class="f-label" for="cwName">Name</label><input class="f-input" id="cwName" value="${escIncentiveText(d.name)}" oninput="cwSet('name',this.value)">${e('name')}</div>
+      <div class="f-group"><label class="f-label" for="cwDesc">Description <span style="font-weight:400;color:var(--gray-500);">(optional)</span></label><textarea class="f-input" id="cwDesc" oninput="cwSet('description',this.value)">${escIncentiveText(d.description)}</textarea></div>
+      <div class="f-row2"><div class="f-group"><label class="f-label" for="cwStart">Start Date</label><input class="f-input" type="date" id="cwStart" value="${d.start}" onchange="cwSet('start',this.value)">${e('start')}</div>
+        <div class="f-group"><label class="f-label" for="cwEnd">End Date</label><input class="f-input" type="date" id="cwEnd" value="${d.end}" onchange="cwSet('end',this.value)">${e('end')}</div></div>
+      ${cwFooter()}`;
+  }
+  if(id==='WHO'){
+    if(d.type==='GENERIC') return `<h1 class="wiz-heading">Who Is in It</h1><div class="placeholder" style="text-align:left;">Anyone who opens the cohort’s shared link and is eligible. There is nothing to set here.</div>${cwFooter()}`;
+    const u = ubFind(d.userBase), total = u ? ubCount(u) : 0, prod = cwProduct();
+    const mpick = (val,title,sub)=>`<div class="pick-card ${d.mode===val?'sel':''}" role="button" tabindex="0" onclick="cwSet('mode','${val}',true)" onkeydown="if(event.key==='Enter')cwSet('mode','${val}',true)"><div><div class="pick-card-title">${title}</div><div class="pick-card-sub">${sub}</div></div></div>`;
+    let inner;
+    if(d.mode==='filters'){
+      const est = Math.round(total*(0.18+(crHash(JSON.stringify(d.groups))%40)/100));
+      inner = `${d.groups.map((g,gi)=>`${gi?'<div class="cond-or">OR</div>':''}<div class="cw-group">${g.map((r,ri)=>`${ri?'<div class="cond-and">AND</div>':''}${cwRowHtml(r,gi,ri,prod)}`).join('')}
+          <div class="add-link" onclick="cw.draft.groups[${gi}].push({f:'',op:'is',v:''});cwRender()">${ic('workflow')} Add Filter</div></div>`).join('')}
+        <div class="add-link" style="margin-top:10px;" onclick="cw.draft.groups.push([{f:'',op:'is',v:''}]);cwRender()">${ic('workflow')} Add Group</div>${e('groups')}
+        ${/Outstanding/.test(prod) ? '' : `<div class="f-hint" style="margin-top:14px;">Each customer’s featured transaction is their largest, then their latest. Its amount, merchant and date can be used in a nudge’s message.</div>`}
+        <div style="margin-top:20px;"><span class="badge info">Estimated ${crNum(est)} of ${crNum(total)} customers in the user base</span></div>`;
+    } else {
+      const tpls = QUERY_TEMPLATES.filter(t=>t.scope===issuerName());
+      const vars = d.preview!==null ? sqlVariables(d.sql).filter(v=>v.toLowerCase()!=='account_id') : [];
+      inner = `<div class="f-group"><label class="f-label" for="cwTpl">Start From a Query Template <span style="font-weight:400;color:var(--gray-500);">(optional)</span></label>
+          <select class="f-input" id="cwTpl" onchange="cwPickTemplate(this.value)"><option value="">None</option>${tpls.map(t=>`<option value="${t.id}" ${d.template===t.id?'selected':''}>${escIncentiveText(t.name)}</option>`).join('')}</select></div>
+        <div class="f-group"><label class="f-label" for="cwSql">SQL Query</label>
+          <textarea class="f-input mono cw-sql" id="cwSql" spellcheck="false" oninput="cw.draft.sql=this.value;cw.draft.preview=null;document.getElementById('cwPrev').innerHTML=''">${escIncentiveText(d.sql)}</textarea>
+          <div class="f-hint">Return one row per customer, with an account_id column. Other columns become variables for the message. It only reaches customers in this user base.</div>${e('sql')}</div>
+        <details class="cw-views"><summary>Views you can query</summary><div class="mono" style="font-size:12.5px;line-height:1.8;margin-top:8px;">user_base_customers · customer_profile · transactions (T+1) · active_emis (bank) · historical_emis (bank) · plan_master</div></details>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;"><button class="btn secondary" onclick="cwRunPreview()">Run Preview</button><button class="btn secondary" onclick="showToast('Saved to Query Templates.')">Save as Query Template</button>
+          <span id="cwPrev">${d.preview!==null ? `<span class="badge success">${crNum(d.preview)} of ${crNum(total)} customers</span>` : ''}</span></div>
+        ${vars.length ? `<div class="f-group" style="margin-top:16px;"><span class="f-label">Message Variables</span><div style="display:flex;gap:6px;flex-wrap:wrap;">${vars.map(v=>`<span class="badge gray mono">{${escIncentiveText(v)}}</span>`).join('')}</div></div>` : ''}`;
+    }
+    return `<h1 class="wiz-heading">Who Is in It</h1>
+      <div class="f-group"><div class="binary-pick">${mpick('filters','Filters','Pick customers with filters.')}${mpick('sql','SQL Query','Write a query, or start from a template.')}</div></div>
+      ${inner}
+      <p class="f-hint" style="margin-top:18px;">Every time a nudge is sent, ${d.mode==='sql'?'the query runs':'the filters run'} again. EMI Rules always apply.</p>
+      ${cwFooter()}`;
+  }
+  if(id==='NOTIFY'){
+    return `<h1 class="wiz-heading">Notifications</h1>
+      <div class="f-group"><label class="f-label" for="cwMail">Email <span style="font-weight:400;color:var(--gray-500);">(optional)</span></label><input class="f-input" id="cwMail" value="${escIncentiveText(d.notifyEmail)}" placeholder="ops@bank.com" oninput="cwSet('notifyEmail',this.value)"><div class="f-hint">A daily summary of the cohort is sent here.</div></div>
+      <div class="f-group"><label class="f-label" for="cwTime">Time</label><input class="f-input" type="time" id="cwTime" style="max-width:160px;" value="${d.notifyTime}" onchange="cwSet('notifyTime',this.value)"></div>
+      ${cwFooter()}`;
+  }
+  const row = (k,v)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
+  const edit = i=>`<div class="rev-edit-link" onclick="cwGo(${i})">${ic('sliders')} Edit</div>`;
+  return `<h1 class="wiz-heading">Review</h1>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><p class="card-title">Cohort Details</p>${edit(0)}</div>
+      ${row('Type', d.type==='TARGETED'?'Targeted':'Generic')}${d.type==='TARGETED'?row('Pre-Approved User Base', escIncentiveText(ubName(d.userBase))):''}${row('Product', cwProduct())}${row('Name', escIncentiveText(d.name))}${row('Dates', `${ubDateTxt(d.start)} → ${ubDateTxt(d.end)}`)}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><p class="card-title">Who Is in It</p>${edit(1)}</div>
+      ${d.type==='GENERIC' ? row('Who', 'Anyone who opens the shared link and is eligible') : d.mode==='sql' ? `${row('Method','SQL query')}<pre class="cw-sql-view">${escIncentiveText(d.sql)}</pre>${row('Preview', `${crNum(d.preview)} customers`)}` : `${row('Method','Filters')}${row('Filters', cohortWhoText({mode:'filters',groups:d.groups}))}`}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><p class="card-title">Notifications</p>${edit(2)}</div>${row('Email', d.notifyEmail?`${escIncentiveText(d.notifyEmail)} daily at ${d.notifyTime}`:'—')}</div>
+    ${cwFooter(true)}`;
+}
+function cwRowHtml(r, gi, ri, prod){
+  const yn = COHORT_YESNO.includes(r.f), days = /last N days/.test(r.f);
+  const opts = cohortFieldGroups(prod).map(([g,fs])=>`<optgroup label="${g}">${fs.map(f=>`<option ${r.f===f?'selected':''}>${f}</option>`).join('')}</optgroup>`).join('');
+  const at = `cw.draft.groups[${gi}][${ri}]`;
+  return `<div class="cw-row">
+    <select class="f-input" aria-label="Filter" onchange="Object.assign(${at},{f:this.value,op:'is',v:${'COHORT_YESNO.includes(this.value)?\'Yes\':\'\''}});cwRender()"><option value="">Select filter</option>${opts}</select>
+    ${r.f ? (yn ? `<select class="f-input" aria-label="Value" style="max-width:110px;" onchange="${at}.v=this.value">${['Yes','No'].map(v=>`<option ${r.v===v?'selected':''}>${v}</option>`).join('')}</select>`
+      : `<select class="f-input" aria-label="Condition" style="max-width:130px;" onchange="${at}.op=this.value">${COHORT_OPS.map(o=>`<option ${r.op===o?'selected':''}>${o}</option>`).join('')}</select>
+         <input class="f-input" aria-label="Value" style="max-width:110px;" value="${escIncentiveText(r.v)}" oninput="${at}.v=this.value">`) : ''}
+    ${r.f && days ? `<span class="cw-days">in the last <input class="f-input" aria-label="Days" inputmode="numeric" style="width:56px;" value="${r.days||''}" oninput="${at}.days=this.value"> days</span>` : ''}
+    <button class="icon-btn" aria-label="Remove filter" onclick="cw.draft.groups[${gi}].splice(${ri},1);if(!cw.draft.groups[${gi}].length)cw.draft.groups.splice(${gi},1);if(!cw.draft.groups.length)cw.draft.groups=[[{f:'',op:'is',v:''}]];cwRender()">✕</button></div>`;
+}
+function cwPickTemplate(id){
+  const t = QUERY_TEMPLATES.find(x=>x.id===id); cw.draft.template = id;
+  if(t) cw.draft.sql = t.query.replace(/SELECT account_id/i, 'SELECT account_id').replace(/\$\{(\w+)\}/g, (m,v)=>v==='minScore'?'70':`'${v}'`);
+  cw.draft.preview = null; cwRender();
+}
+function cwRunPreview(){
+  const d = cw.draft, u = ubFind(d.userBase);
+  cw.tried.WHO = true;
+  if(!d.sql.trim() || !/\baccount_id\b/i.test(d.sql)){ d.preview = null; return cwRender(); }
+  d.preview = Math.round((u?ubCount(u):0)*(0.12+(crHash(d.sql)%35)/100)); cwRender();
+}
+function cwSubmit(){
+  const d = cw.draft, prod = cwProduct();
+  const who = d.type==='GENERIC' ? null : d.mode==='sql' ? { mode:'sql', sql:d.sql, template:d.template } : { mode:'filters', groups:d.groups.map(g=>g.filter(r=>r.f)).filter(g=>g.length) };
+  const today = new Date(2026,8,16), st = new Date(d.start) > today ? 'SCHEDULED' : 'ACTIVE';
+  const fields = { name:d.name.trim(), description:d.description.trim(), startDate:ubDateTxt(d.start), endDate:ubDateTxt(d.end), userBase: d.type==='TARGETED' ? d.userBase : '', cohortType:d.type, useGenericUrls: d.type==='GENERIC',
+    who, product:prod, journeyType:PRODUCT_JT[prod], journeyTitle:prod, notifyEmail:d.notifyEmail, notifyTime:d.notifyTime };
+  if(cw.isEdit){ Object.assign(JOURNEY_BATCHES.find(b=>b.id===cw.id), fields); openBatchView(cw.id); showToast('Cohort saved.'); return; }
+  if(cw.ctxUb){ const u = ubFind(cw.ctxUb); emiTrail = [{ sec:'ub', label:u.name, go:`ubOpen('${u.id}','cohorts')` }]; }
+  const id = `BATCH-${5900+JOURNEY_BATCHES.length}`;
+  JOURNEY_BATCHES.unshift({ id, ...fields, journeyVariant:'', issuer:issuerName(), status:st, mode:'LIVE', createdBy:'You', createdOn:'Today', expectedConversion:'', userBaseFile:'', incentives:[] });
+  openBatchView(id); showToast('Cohort created.');
+}
+// The cohort page's first two cards, for an EMI cohort.
+function cohortCardsHtml(d){
+  const b = JOURNEY_BATCHES.find(x=>x.id===d.id) || d, u = ubFind(b.userBase);
+  const row = (k,v)=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v}</div></div>`;
+  const who = b.who;
+  return `<div class="row-flex cw-cards" style="margin-bottom:20px;">
+    <div class="card"><div style="display:flex;justify-content:space-between;"><p class="card-title">Cohort Details</p><div class="rev-edit-link" onclick="cohortEdit('${b.id}')">${ic('sliders')} Edit</div></div>
+      ${row('Cohort ID', idCopy(b.id))}${row('Type', b.useGenericUrls||b.cohortType==='GENERIC'?'Generic':'Targeted')}
+      ${u ? row('Pre-Approved User Base', `<button class="cg-back" onclick="emiPush();ubOpen('${u.id}')">${escIncentiveText(u.name)}</button>`) : ''}
+      ${row('Product', batchProduct(b))}${row('Dates', `${b.startDate||'—'} → ${b.endDate||'—'}`)}${row('Customers', u ? crNum(cohortSize(b)) : '—')}
+      ${row('Notifications', b.notifyEmail?`${escIncentiveText(b.notifyEmail)} daily at ${b.notifyTime}`:'—')}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><p class="card-title">Who Is in It</p><div class="rev-edit-link" onclick="cohortEdit('${b.id}');cw.step=1;cwRender()">${ic('sliders')} Edit</div></div>
+      ${!who ? row('Who', 'Anyone who opens the shared link and is eligible') : who.mode==='sql'
+        ? `${row('Method','SQL query')}<pre class="cw-sql-view">${escIncentiveText(who.sql)}</pre>${row('Message Variables', sqlVariables(who.sql).filter(v=>v.toLowerCase()!=='account_id').map(v=>`<span class="badge gray mono" style="margin:0 4px 4px 0;">{${escIncentiveText(v)}}</span>`).join('')||'—')}`
+        : `${row('Method','Filters')}${row('Filters', cohortWhoText(who))}`}
+      <div class="f-hint" style="margin-top:10px;">Runs again each time a nudge is sent.</div></div>
+  </div>`;
+}
+
+/* =================== NUDGES: SOURCE, SENDS =================== */
+function emiSourcePickHtml(){
+  const d = wiz.draft, t = d.srcType || 'cohort';
+  const opts = t==='ub' ? emiUserBases().filter(u=>u.status==='ACTIVE').map(u=>[u.id, u.name])
+    : t==='cohort' ? emiCohorts().filter(b=>['ACTIVE','SCHEDULED'].includes(b.status)).map(b=>[b.id, b.name])
+    : emiAllIncentives().filter(({i})=>['ACTIVE','SCHEDULED'].includes(i.status)).map(({h,i})=>[i.id, `${i.name} · ${h.name}`]);
+  const pick = (val,title,sub)=>`<div class="pick-card ${t===val?'sel':''}" role="button" tabindex="0" onclick="emiSrcType('${val}')" onkeydown="if(event.key==='Enter')emiSrcType('${val}')"><div><div class="pick-card-title">${title}</div><div class="pick-card-sub">${sub}</div></div></div>`;
+  const s = emiSource(d.startFrom);
+  return `<div class="f-group"><span class="f-label">Source</span><div class="binary-pick cw-three">${pick('ub','Pre-Approved User Base','Everyone in the bank’s file.')}${pick('cohort','Cohort','Everyone in a cohort.')}${pick('inc','Eligible for Incentive','Customers who qualify that day.')}</div></div>
+    <div class="f-group"><label class="f-label" for="emiStartFrom">${t==='ub'?'User Base':t==='cohort'?'Cohort':'Incentive'}</label>
+      <select class="f-input" id="emiStartFrom" onchange="emiStartSet(this.value)">${opts.map(([v,l])=>`<option value="${v}" ${d.startFrom===v?'selected':''}>${escIncentiveText(l)}</option>`).join('')}</select>
+      <div class="f-hint">${s ? `${crNum(s.size)} customers${t==='inc'?' qualify today, from yesterday’s transactions':''} · ${s.product}` : ''}</div></div>`;
+}
+function emiSrcType(t){
+  const d = wiz.draft; d.srcType = t;
+  const first = t==='ub' ? emiUserBases().find(u=>u.status==='ACTIVE') : t==='cohort' ? emiCohorts().find(b=>['ACTIVE','SCHEDULED'].includes(b.status)) : (emiAllIncentives().find(({i})=>['ACTIVE','SCHEDULED'].includes(i.status))||{}).i;
+  emiStartSet(first ? first.id : '');
+}
+function emiFixedSourceHtml(){
+  const s = emiSource(wiz.draft.startFrom);
+  return `<div class="f-group"><span class="f-label">Source</span><div style="font-size:14px;font-weight:600;padding:4px 0;">${s?`${SRC_LABEL[s.type]} · ${escIncentiveText(s.name)}`:'—'}</div><div class="f-hint">${s?`${crNum(s.size)} customers${s.type==='inc'?' qualify today':''} · ${s.product}`:''}</div></div>`;
+}
+function nudgeSendsHtml(d){
+  const s = emiSource(d.startFrom), base = s ? s.size : 10000, h = crHash(d.id);
+  const sends = Array.from({length: 3 + h%3}, (_,k)=>{
+    const src = Math.round(base*(1 - k*0.015)), filt = Math.round(src*(0.38+((h>>k)%20)/100)), lim = Math.round(filt*(0.93-(k%3)*0.02));
+    const deliv = Math.round(lim*0.95), clk = Math.round(lim*(0.12+((h>>(k+2))%6)/100)), bk = Math.round(clk*0.19);
+    const day = new Date(2026,8,15-k*7);
+    return { at:`${String(day.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][day.getMonth()]} 2026`, src, filt, lim, deliv, clk, bk };
+  });
+  return `<div class="card"><p class="card-title">Sends</p><p class="card-sub">Each send works out who gets the nudge again. Bookings are counted when the customer came through this nudge’s link.</p>
+    <div class="table-wrap"><table><thead><tr><th>Send</th><th>Date</th><th class="num">In the Source</th><th class="num">After Filters</th><th class="num">After Limits</th><th class="num">Sent</th><th class="num">Delivered</th><th class="num">Clicked</th><th class="num">Booked</th></tr></thead>
+    <tbody>${sends.map((x,k)=>`<tr style="cursor:default;"><td>#${sends.length-k}</td><td>${x.at}</td><td class="num">${crNum(x.src)}</td><td class="num">${crNum(x.filt)}</td><td class="num">${crNum(x.lim)}</td><td class="num">${crNum(x.lim)}</td><td class="num">${crNum(x.deliv)}</td><td class="num">${crNum(x.clk)}</td><td class="num">${crNum(x.bk)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+let incViewTab = 'overview';
+function incViewTabsHtml(i){
+  const re = currentPage==='jb-view' ? 'renderBatchView()' : 'renderIncentivesPage()', n = NUDGES.filter(x=>x.emi && x.startFrom===i.id).length;
+  return `<div class="tabs">${[['overview','Overview'],['nudges','Nudges']].map(([t,l])=>`<div class="tab ${incViewTab===t?'active':''}" role="tab" tabindex="0" onclick="incViewTab='${t}';${re}" onkeydown="if(event.key==='Enter'){incViewTab='${t}';${re}}">${l}</div>`).join('')}</div>`;
+}
+function incNudgesCardHtml(h, i){
+  const list = NUDGES.filter(n=>n.emi && n.startFrom===i.id);
+  return `<div class="card"><div class="cg-head"><div><p class="card-title">Nudges to Eligible Customers</p></div>${['ACTIVE','SCHEDULED'].includes(i.status)?`<button class="btn primary small" onclick="openEmiNudgeCreate('${i.id}','inc')">+ Create Nudge</button>`:''}</div>
+    <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Sends</th><th>Channels</th><th>Status</th></tr></thead>
+    <tbody>${list.map(n=>{ const nm = NUDGE_STATUS_META[n.status]||{badge:'gray',label:n.status}; return `<tr onclick="emiPush();openNudgeView('${n.id}')"><td><b>${escIncentiveText(n.name)}</b></td><td>${n.triggerType==='event-based'?'Event-based':'Scheduled'}</td><td>${(n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'}</td><td><span class="badge ${nm.badge}">${nm.label}</span></td></tr>`; }).join('')
+      || `<tr><td colspan="4"><div class="placeholder">No nudges to this incentive’s eligible customers yet.</div></td></tr>`}</tbody></table></div></div>`;
+}
+// One demo nudge to an incentive's eligible customers.
+(function seedIncNudge(){
+  const src = NUDGES.find(n=>n.id==='ND-95001'); if(!src) return;
+  NUDGES.push({ ...JSON.parse(JSON.stringify(src)), id:'ND-95010', startFrom:'INC-929', name:'Zero processing fee — for you this week', description:'Customers who qualify for the processing fee waiver.', status:'ACTIVE', channels:['WHATSAPP'] });
+  // A few more, so incentive-eligible audiences show up next to user bases and cohorts.
+  const more = emiAllIncentives().map(({i})=>i).filter(i=>i.status==='ACTIVE' && i.id!=='INC-929' && emiSource(i.id) && emiSource(i.id).product==='Transaction to EMI').slice(0,3);
+  [['Your EMI offer is waiting',['SMS','WHATSAPP'],'2026-11-18'],['Cashback on EMI — ends soon',['EMAIL'],'2026-12-02'],['Lower interest on your recent purchase',['WHATSAPP'],'2026-10-21']]
+    .forEach(([name,channels,day],k)=>{ const i = more[k]; if(i) NUDGES.push({ ...JSON.parse(JSON.stringify(src)), id:`ND-9501${k+1}`, startFrom:i.id, name, description:'', status:'ACTIVE', channels, triggerType:'standard', commBlocks:[{name:'Send', sendDate:day, sendTime:'11:00', configured:{}}] }); });
+})();
+
+// Demo data: spread the one-off send dates across each nudge's own dates.
+(function spreadSendDates(){
+  const iso = d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  NUDGES.filter(n=>n.emi && n.triggerType!=='event-based' && (n.commBlocks||[]).length===1 && n.commBlocks[0].sendDate==='2026-09-01').forEach(n=>{
+    const a = new Date(n.startDate), z = /\d{4}/.test(n.endDate||'') ? new Date(n.endDate) : new Date('2026-12-15'); if(isNaN(a)) return;
+    const span = Math.max(0, Math.min(Math.round((z-a)/864e5), Math.round((new Date('2026-12-15')-a)/864e5)));
+    n.commBlocks[0].sendDate = iso(new Date(a.getTime() + (crHash(n.id+'d')%(span+1))*864e5)); });
+})();
+
+/* =================== CUSTOMER: EMI TIMELINE =================== */
+function custEmiTimelineHtml(c){
+  if(!c || c.issuer!==IBL) return '';
+  const h = crHash(c.customerId||c.name), u = ubFind('UB-3101'), b = JOURNEY_BATCHES.find(x=>x.id==='BATCH-5620'), inc = b && (b.incentives||[])[h%3];
+  const nd = NUDGES.find(n=>n.id==='ND-95001'), booked = h%3!==0;
+  const ev = [['01 Aug 2026', `Added from the user base <button class="cg-back" onclick="emiPush();ubOpen('UB-3101')">${escIncentiveText(u.name)}</button>`],
+    ['01 Aug 2026', `Added to the cohort <button class="cg-back" onclick="emiPush();openBatchView('BATCH-5620')">${escIncentiveText(b.name)}</button>`],
+    ...(inc ? [['03 Aug 2026', `Qualified for the incentive ${escIncentiveText(inc.name)}`]] : []),
+    ['08 Aug 2026', `Nudged by <button class="cg-back" onclick="emiPush();openNudgeView('${nd.id}')">${escIncentiveText(nd.name)}</button> · SMS · Delivered · Clicked`],
+    ...(booked ? [['09 Aug 2026', `Booked an EMI of ₹${crNum(18000+h%40*1000)} for 6 months, through ${nd.id} (from the link’s UTM)`]] : [])];
+  return `<div class="card"><p class="card-title">EMI Timeline</p><div class="cr-timeline">${ev.map(([d,t])=>`<div class="cr-tl-item"><span class="cr-tl-dot"></span><div><div class="cr-tl-date">${d}</div><div>${t}</div></div></div>`).join('')}</div></div>`;
+}
+
+/* =================== EMI ANALYTICS: CAMPAIGNS TAB =================== */
+/* Nudges & Incentives tab, nudges part: one ranked table of EMI nudges.
+   Booking rate = booked ÷ messaged. Totals match Growth's numbers. */
+const AN_PRODUCTS = { Single:['Transaction to EMI','Auth Transaction to EMI'], Multi:['Multi-Transaction to EMI'], Outstanding:['Outstanding to EMI'] };
+let anNd = { status:'ACTIVE', src:'', channel:'', sort:'booked', all:false };
+function anNudgeRows(){
+  const s = window.anSnap, steps = anDriver(); if(!s || !steps) return [];
+  const prodEl = document.getElementById('analyticsProductFilter'), prods = AN_PRODUCTS[prodEl ? prodEl.value : 'Single'] || AN_PRODUCTS.Single;
+  // Status messages ("EMI booked", "request failed") tell customers what happened; they don't ask for a booking.
+  const list = NUDGES.filter(n=>n.emi && n.issuer===issuerName() && !/^EMI (booked|request failed)/i.test(n.name)).map(n=>({ n, src:emiSource(n.startFrom) })).filter(({src})=>src && prods.includes(src.product));
+  const live = list.filter(({n})=>anNd.status==='ALL' || n.status==='ACTIVE');
+  // Spread Growth's messaged, clicked and booked across the nudges, by audience size and each nudge's own pull.
+  const w = live.map(({n,src})=>({ size:Math.max(src.type==='inc'?60000:1000, src.size)*(0.25+(crHash(n.id+'r')%90)/100), click:0.6+(crHash(n.id+'c')%9)/10, book:(0.3+(crHash(n.id+'b')%25)/10)*(src.type==='inc'?2.5:1) }));
+  const sw = w.reduce((a,x)=>a+x.size,0), swc = w.reduce((a,x)=>a+x.size*x.click,0), swb = w.reduce((a,x)=>a+x.size*x.click*x.book,0);
+  const messages = steps[1].n*2.2, clicks = steps[2].n, booked = Math.round(s.booked*NUDGE_SHARE), ticket = s.avg || 50000;
+  return live.map(({n,src},k)=>{ const x = w[k], m = Math.round(messages*x.size/sw), c = Math.min(m, Math.round(clicks*x.size*x.click/swc)), b = Math.min(c, Math.round(booked*x.size*x.click*x.book/swb));
+    const blocks = (n.commBlocks||[]).filter(c=>c.sendDate).map(c=>c.sendDate).sort(), event = n.triggerType==='event-based';
+    const sentAt = event ? new Date(n.startDate) : blocks.length ? new Date(blocks[0]) : new Date(n.startDate);
+    return { n, src, event, sentAt: isNaN(sentAt) ? 0 : sentAt.getTime(), sends: blocks.length, messaged:m, clicked:c, booked:b, rate: m ? b/m : 0, amount: Math.round(b*ticket*(0.85+(crHash(n.id+'t')%30)/100)) }; });
+}
+function anDay(t){ const d = new Date(t); return `${String(d.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getFullYear()}`; }
+function renderAnCampaigns(){
+  const el = document.getElementById('anCampaigns'); if(!el) return;
+  const all = anNudgeRows();
+  const rows = all.filter(r=>(!anNd.src || r.src.type===anNd.src) && (!anNd.channel || (r.n.channels||[]).includes(anNd.channel)));
+  const key = { booked:r=>r.booked, rate:r=>r.rate, amount:r=>r.amount, date:r=>r.sentAt, dateOld:r=>-r.sentAt }[anNd.sort];
+  rows.sort((a,b)=>key(b)-key(a));
+  const msg = rows.reduce((n,r)=>n+r.messaged,0), avg = msg ? rows.reduce((n,r)=>n+r.booked,0)/msg : 0, max = Math.max(0, ...rows.map(r=>r.rate));
+  const shown = anNd.all ? rows : rows.slice(0,10);
+  const pct = x=>`${(x*100).toFixed(x<0.01?2:1)}%`;
+  const sel = (label, key, opts)=>`<select aria-label="${label}" onchange="anNd.${key}=this.value;anNd.all=false;renderAnCampaigns();renderAnLift()">${opts.map(([v,l])=>`<option value="${v}" ${anNd[key]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  el.innerHTML = `<div class="card"><p class="card-title">Nudge Performance</p>
+    <div class="filters" style="margin:10px 0 12px;">
+      ${sel('Status','status',[['ACTIVE','Active'],['ALL','All statuses']])}
+      ${sel('Sent to','src',[['','Sent to: All'],['ub','Sent to: User base'],['cohort','Sent to: Cohort'],['inc','Sent to: Incentive']])}
+      ${sel('Channel','channel',[['','Channel: All'],...['SMS','WHATSAPP','EMAIL','RCS'].map(c=>[c, `Channel: ${CP_CHANNEL_LABELS[c]||c}`])])}
+      ${sel('Sort','sort',[['booked','Sort: Booked'],['rate','Sort: Booking rate'],['amount','Sort: Amount booked'],['date','Sort: Date sent, newest'],['dateOld','Sort: Date sent, oldest']])}</div>
+    <div class="table-wrap"><table class="ac-table an-nd-table"><colgroup><col style="width:22%"><col style="width:16%"><col style="width:11%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th title="Status messages, such as EMI booked, are not listed">Nudge</th><th>Sent To</th><th title="First send. For event-based nudges, the day they started.">Date Sent</th><th class="num">Messaged</th><th class="num" title="Share of messaged customers who opened the link">Clicked</th><th class="num">Booked</th><th title="Booked ÷ messaged. Higher or lower than the average of the nudges shown.">Booking Rate</th><th class="num">Amount Booked</th></tr></thead>
+    <tbody>${shown.map(r=>`<tr tabindex="0" onclick="emiPush();openNudgeView('${r.n.id}')" onkeydown="if(event.key==='Enter'){emiPush();openNudgeView('${r.n.id}')}">
+      <td><b>${escIncentiveText(r.n.name)}</b><div class="ac-kind">${(r.n.channels||[]).map(c=>CP_CHANNEL_LABELS[c]||c).join(', ')||'—'} · ${r.n.triggerType==='event-based'?'Event-based':'Scheduled'}</div></td>
+      <td class="an-nd-src">${SRC_LABEL[r.src.type].replace('Pre-approved user base','User base').replace('Eligible for incentive','Incentive')}<div class="ac-kind" title="${escIncentiveText(r.src.name)}">${escIncentiveText(r.src.name)}</div></td>
+      <td style="white-space:nowrap;">${r.sentAt ? anDay(r.sentAt) : '—'}${r.event ? '<div class="ac-kind">Ongoing</div>' : r.sends>1 ? `<div class="ac-kind">+${r.sends-1} more</div>` : ''}</td>
+      <td class="num">${crNum(r.messaged)}</td><td class="num">${r.messaged?pct(r.clicked/r.messaged):'—'}</td><td class="num">${crNum(r.booked)}</td>
+      <td><div class="ac-conv"><span class="ac-pct">${pct(r.rate)}</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.rate/max*100)):0}%"></span></span>${r.rate>avg*1.15?'<span class="ac-trend up">▲ higher</span>':r.rate<avg*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td>
+      <td class="num">${crAmt(r.amount)}</td></tr>`).join('') || `<tr><td colspan="8"><div class="placeholder">No nudges for these filters.</div></td></tr>`}</tbody></table></div>
+    ${rows.length>10 ? `<button class="cg-back" style="margin-top:10px;" onclick="anNd.all=!anNd.all;renderAnCampaigns()">${anNd.all?'Show top 10':`View all ${rows.length}`}</button>` : ''}
+    </div>`;
+}
+
+/* =================== EMI ANALYTICS: GROWTH, OPPORTUNITIES, LIFT ===================
+   Built on the same numbers as the rest of the page (anSnap), so every tab agrees. */
+const NUDGE_SHARE = 0.79;   // bookings that came through a nudge's link
+function anSeed(k){ const s = window.anSnap||{}; return crHash(`${s.bank}|${s.product}|${(document.getElementById('analyticsRange')||{}).value}|${k}`); }
+function anDriver(){
+  const s = window.anSnap; if(!s || !s.funnel) return null;
+  const f = s.funnel, eligible = f[0].count, clicked = f[1].count, started = f[3].count, booked = f[4].count;
+  const reached = Math.max(clicked, Math.round(eligible*(0.72+(anSeed('reach')%8)/100)));
+  const steps = [['Eligible', eligible, null], ['Messaged', reached, reached/eligible], ['Clicked', clicked, clicked/reached], ['Requested', started, started/clicked], ['Booked', booked, booked/started]];
+  const hasPrev = s.prevBooked!==null && s.prevBooked!==undefined;
+  return steps.map(([l,n,r],k)=>({ label:l, n, rate:r, dPts: r===null || !hasPrev ? null : ((anSeed('d'+k)%61)-30)/10 }));
+}
+function anDelta(cur, prev, pts){
+  const s = window.anSnap||{};
+  if(prev===null || prev===undefined) return '';
+  const d = pts ? cur : (prev ? (cur-prev)/prev*100 : 0);
+  const cls = Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down';
+  return `<div class="kpi-delta ${cls}">${cls==='up'?'▲':cls==='down'?'▼':'–'} ${Math.abs(d).toFixed(pts?1:0)}${pts?' pts':'%'} <span>${s.prevLabel||''}</span></div>`;
+}
+function renderAnGrowth(){
+  const el = document.getElementById('anGrowth'), s = window.anSnap; if(!el || !s) return;
+  const steps = anDriver(), viaNudge = Math.round(s.booked*NUDGE_SHARE), moved = steps ? steps.filter(x=>x.dPts!==null) : [], drag = moved.length ? moved.reduce((a,b)=>b.dPts<a.dPts?b:a) : null;
+  const tile = (l,v,d,sp)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="av-kpi"><div class="kpi-value">${v}</div>${sp||''}</div>${d}</div>`;
+  el.innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      ${tile('EMI Booked', crAmt(s.vol), anDelta(s.vol, s.prevVol))}${tile('Bookings', crNum(s.booked), anDelta(s.booked, s.prevBooked))}${tile('Average Ticket', `₹${crNum(Math.round(s.avg))}`, anDelta(s.avg, s.prevAvg))}</div>
+    <div class="card"><p class="card-title">How Bookings Came In</p>
+      ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'On their own', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
+    ${steps ? `<div class="card"><p class="card-title">From Eligible to Booked</p><p class="card-sub">How many customers reached each step, and what share of the step before.${drag ? ` Changes are ${s.prevLabel||'against the previous period'}.` : ''}</p>
+      <div class="an-tree">${steps.map((x,k)=>`${k?'<div class="an-arrow" aria-hidden="true">→</div>':''}<div class="an-step ${drag && x===drag && x.dPts<0 ? 'drag':''}">
+        <div class="an-step-label">${x.label}</div><div class="an-step-n">${crNum(x.n)}</div>
+        <div class="an-step-rate">${x.rate===null ? 'All customers' : `${(x.rate*100).toFixed(x.rate<0.1?1:0)}% of ${steps[k-1].label.toLowerCase()}`}</div>
+        ${x.dPts===null ? '<div class="kpi-delta flat">&nbsp;</div>' : `<div class="kpi-delta ${x.dPts>0?'up':x.dPts<0?'down':'flat'}">${x.dPts>0?'▲':x.dPts<0?'▼':'–'} ${Math.abs(x.dPts).toFixed(1)} pts</div>`}
+        ${drag && x===drag && x.dPts<0 ? '<div class="an-step-tag">Biggest fall</div>' : ''}</div>`).join('')}</div></div>` : ''}`;
+}
+let anOppDim = 'decile';
+function anSegments(dim){
+  const s = window.anSnap, steps = anDriver(); if(!s || !steps) return [];
+  const eligible = steps[0].n, booked = steps[4].n;
+  const defs = {
+    decile: Array.from({length:10},(_,d)=>[`Decile ${d}`, 1, 2.4-d*0.22, {f:'Decile',op:'is',v:String(d)}]),
+    propensity: [['Propensity 9 to 10',0.12,2.6,{f:'Propensity',op:'is between',v:'9 and 10'}],['Propensity 7 to 8',0.2,1.7,{f:'Propensity',op:'is between',v:'7 and 8'}],['Propensity 4 to 6',0.33,0.9,{f:'Propensity',op:'is between',v:'4 and 6'}],['Propensity 1 to 3',0.35,0.35,{f:'Propensity',op:'is between',v:'1 and 3'}]],
+    program: (PROGRAM_OPTIONS[issuerName()]||[]).slice(0,6).map((p,k)=>[p, 1+((crHash(p)%7)/7), 0.6+(crHash(p+'c')%15)/10, {f:'Program',op:'is',v:p}]),
+    ticket: [['Under ₹10,000',0.34,0.6,null],['₹10,000 to ₹25,000',0.27,1.0,null],['₹25,000 to ₹50,000',0.2,1.4,null],['₹50,000 to ₹1 lakh',0.12,1.7,null],['Over ₹1 lakh',0.07,1.2,null]],
+  }[dim];
+  const wSum = defs.reduce((n,d)=>n+d[1],0), wmSum = defs.reduce((n,d)=>n+d[1]*d[2],0);
+  const rows = defs.map(([label,w,m,filter])=>{ const e = Math.round(eligible*w/wSum), b = Math.round(booked*w*m/wmSum); return { label, e, b, conv: e ? b/e : 0, filter }; });
+  const best = Math.max(...rows.map(r=>r.conv));
+  rows.forEach(r=>{ r.gap = Math.max(0, Math.round(r.e*(best-r.conv))); });
+  return rows.sort((a,b)=>b.gap-a.gap);
+}
+function anCreateCohort(dim, k){
+  const r = anSegments(dim)[k]; if(!r || !r.filter) return;
+  emiPush(); cohortCreate(); cw.draft.name = r.label; cw.draft.groups = [[{...r.filter}]]; cwRender();
+}
+function renderAnOpp(){
+  const el = document.getElementById('anOpp'), s = window.anSnap, steps = anDriver(); if(!el || !s || !steps) return;
+  const [E, Re, C, , B] = steps.map(x=>x.n);
+  const bucket = (l,n,sub)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value">${crNum(n)}</div><div class="card-sub" style="margin:4px 0 0;">${sub}</div></div>`;
+  const rows = anSegments(anOppDim), total = rows.reduce((n,r)=>n+r.b,0)/Math.max(1,rows.reduce((n,r)=>n+r.e,0)), max = Math.max(...rows.map(r=>r.conv));
+  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';renderAnOpp()">${l}</button>`;
+  el.innerHTML = `<div class="card"><p class="card-title">Who Hasn’t Booked Yet</p>
+      <div class="av-kpi" style="margin-bottom:14px;"><div class="kpi-value">${crNum(E-B)}</div><span class="card-sub" style="margin:0;">${crPctTxt((E-B)/E)} of ${crNum(E)} eligible</span></div>
+      ${avStack([{label:'Never nudged', v:E-Re, color:AV.seq[1]},{label:'Nudged, didn’t click', v:Re-C, color:AV.seq[3]},{label:'Clicked, didn’t book', v:C-B, color:AV.seq[5]}], {unit:'Customers'})}</div>
+    <div class="card"><p class="card-title">Where More Bookings Can Come From</p><p class="card-sub">Possible extra bookings: what each segment would add if it booked at the rate of the best segment.</p>
+      <div class="cr-segs">${seg('decile','Decile')}${seg('propensity','Propensity')}${seg('program','Program')}${seg('ticket','Ticket Size')}</div>
+      <div class="table-wrap"><table class="ac-table"><thead><tr><th>Segment</th><th class="num">Eligible</th><th class="num">Booked</th><th>Booking Rate</th><th class="num">Possible Extra Bookings</th><th></th></tr></thead>
+      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;"><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.b)}</td>
+        <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td>
+        <td class="num"><b>${crNum(r.gap)}</b></td><td>${r.filter?`<button class="cg-back" onclick="anCreateCohort('${anOppDim}',${k})">Create cohort</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+</div>`;
+}
+// Incentive lift: a count of results first, then the five that moved most.
+// Follows the page's product filter and the campaigns' status filter.
+let anLiftUi = { result:'', all:false };
+function renderAnLift(){
+  const el = document.getElementById('anLift'); if(!el) return;
+  const prodEl = document.getElementById('analyticsProductFilter'), prods = AN_PRODUCTS[prodEl ? prodEl.value : 'Single'] || AN_PRODUCTS.Single;
+  const prodOf = h=>ubFind(h.id) ? h.product : batchProduct(h);
+  const live = x=>anNd.status==='ALL' || x==='ACTIVE';
+  const all = emiAllIncentives().filter(({h,i})=>cgHasControl(i) && i.results && prods.includes(prodOf(h)) && live(i.status)).map(({h,i})=>({h,i,r:cgCompare(i.results)}));
+  const count = k=>all.filter(x=>x.r.result===k).length;
+  const RES = [['Test is higher','Test is higher','success'],['Not clear yet','Not clear yet','gray'],['Control is higher','Control is higher','warning']];
+  const list = all.filter(x=>!anLiftUi.result || x.r.result===anLiftUi.result).sort((a,b)=>anLiftUi.result==='Control is higher' ? (a.r.diff||0)-(b.r.diff||0) : (b.r.diff||0)-(a.r.diff||0));
+  const shown = anLiftUi.all ? list : list.slice(0,5);
+  const chip = ([k,l])=>`<button class="cr-seg ${anLiftUi.result===k?'on':''}" aria-pressed="${anLiftUi.result===k}" onclick="anLiftUi.result=anLiftUi.result==='${k}'?'':'${k}';anLiftUi.all=false;renderAnLift()">${l} · ${count(k)}</button>`;
+  el.innerHTML = `<div class="section-heading">Incentives</div>
+    <div class="card"><p class="card-title">Incentive Lift</p><p class="card-sub">Customers who booked an EMI, with the incentive (test) and without it (control).</p>
+    ${all.length ? `<div class="cr-segs">${RES.map(chip).join('')}</div>
+    <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Applies To</th><th class="num">Conversion, Test</th><th class="num">Conversion, Control</th><th class="num">Difference</th></tr></thead>
+    <tbody>${shown.map(({h,i,r})=>{ const lift = r.diff===null ? '—' : `${r.diff>0?'+':''}${(r.diff*100).toFixed(1)} pts`, res = RES.find(x=>x[0]===r.result);
+      return `<tr tabindex="0" onclick="emiPush();openIncentiveDetails('${h.id}','${i.id}')"><td><b>${escIncentiveText(i.name)}</b><div style="margin-top:4px;"><span class="badge ${res[2]}">${res[1]}</span></div></td><td>${ubFind(h.id)?'User base':'Cohort'} · ${escIncentiveText(h.name)}</td>
+        <td class="num">${cgPct(r.testRate)}</td><td class="num">${cgPct(r.controlRate)}</td><td class="num"><b>${lift}</b></td></tr>`; }).join('') || `<tr><td colspan="5"><div class="placeholder">None.</div></td></tr>`}</tbody></table></div>
+    ${list.length > 5 ? `<button class="cg-back" style="margin-top:10px;" onclick="anLiftUi.all=!anLiftUi.all;renderAnLift()">${anLiftUi.all ? 'Show top 5' : `View all ${list.length}`}</button>` : ''}`
+    : '<div class="placeholder">No incentive with a control group for these filters.</div>'}</div>`;
+}
+
+/* =================== EMI ANALYTICS: CHARTS ===================
+   One chart per question, not one bar list for everything:
+   ordered bands → columns (booked inside requested), price levels → rate line with volume dots,
+   categories by money → treemap, many categories by rate → ranked dot plot, programs → lollipop,
+   channel share → donut, part of a whole → stacked bar. Hover any mark for its numbers. */
+// Chart chrome and palette follow Analytics Studio's chart rules (agent360 lib/chartRules).
+const AV = { blue:'#0A66F0', light:'#B6D5F8', seq:['#B6D5F8','#84B9F3','#519CED','#257DE0','#1B64BE','#0F4A96'], cat:['#0A66F0','#EB6834','#1BAF7A','#EDA100','#E87BA4','#008300','#6250D6','#E34948'],
+  grid:'#EAECF0', axis:'#D0D5DD', ref:'#475467', other:'#98A2B3', good:'#1BAF7A', warn:'#EDA100', crit:'#E34948' };
+const avEsc = t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const avTip = (lines, c)=>`data-tip="${avEsc(lines.filter(Boolean).join('\n'))}"${c?` data-c="${c}"`:''} tabindex="0"`;
+const avN = n=>Math.round(n||0).toLocaleString('en-IN');
+const avPct = (a,b)=>!b ? '—' : `${Math.round(a/b*100)}%`;
+const avAmt = v=>typeof fmtAmount==='function' ? fmtAmount(v) : `₹${avN(v)}`;
+// Charts draw at the container's real pixel width, so text stays at its set size on any screen.
+const avW = (id, fb)=>{ const el = document.getElementById(id); return Math.round((el && el.clientWidth) || fb || 520); };
+const avSvg = (W, H, aria, body)=>`<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(aria||'')}">${body}</svg>`;
+window.addEventListener('resize', (()=>{ let t; return ()=>{ clearTimeout(t); t = setTimeout(()=>{ const pg = document.getElementById('page-analytics'); if(pg && pg.classList.contains('active') && typeof renderAnalytics==='function') renderAnalytics(); }, 150); }; })());
+(function avTipInit(){
+  const tip = document.createElement('div'); tip.className = 'av-tip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  const fill = t=>{ const l = t.getAttribute('data-tip').split('\n'), c = t.getAttribute('data-c');
+    tip.innerHTML = `<div class="av-tip-h">${avEsc(l[0])}</div>${l.slice(1).map(x=>{ const [k,v] = x.split('|'); return v==null ? `<div class="av-tip-f">${avEsc(k)}</div>` : `<div class="av-tip-r">${c?`<i style="background:${c}"></i>`:''}<span>${avEsc(k)}</span><b>${avEsc(v)}</b></div>`; }).join('')}`; tip.style.display = 'block'; };
+  const place = (x,y)=>{ tip.style.left = Math.max(8, Math.min(x+14, innerWidth-tip.offsetWidth-8))+'px'; tip.style.top = (y+14+tip.offsetHeight > innerHeight ? y-tip.offsetHeight-10 : y+14)+'px'; };
+  document.addEventListener('mousemove', e=>{ const t = e.target.closest && e.target.closest('.av [data-tip]'); if(t){ fill(t); place(e.clientX, e.clientY); } else tip.style.display = 'none'; });
+  document.addEventListener('focusin', e=>{ const t = e.target.closest && e.target.closest('.av [data-tip]'); if(t){ fill(t); const r = t.getBoundingClientRect(); place(r.left+r.width/2, r.top+r.height/2); } else tip.style.display = 'none'; });
+  document.addEventListener('scroll', ()=>{ tip.style.display = 'none'; }, true);
+})();
+const avKey = (c,l)=>`<span><i class="av-key" style="background:${c}"></i>${l}</span>`;
+function avNice(max){ const p = Math.pow(10, Math.floor(Math.log10(max||1))); return [1,2,2.5,5,10].map(m=>m*p).find(s=>max/s<=4) || p*10; }
+function avTop(x,y,w,h){ const r = Math.min(4, h, w/2); return h<=0 ? '' : `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+
+// Columns: requested, with the booked share filled in. Ordered bands keep their order.
+function avColumns(rows, o={}){
+  const W = o.w||520, H = 250, pl = 4, pr = 4, pt = 22, pb = 42, ch = H-pt-pb, n = rows.length, bw = (W-pl-pr)/n, cw = Math.min(44, bw*0.5), max = Math.max(1, ...rows.map(r=>r.volume));
+  const cols = rows.map((r,k)=>{ const cx = pl+k*bw+bw/2, x = cx-cw/2, h = r.volume/max*ch, hb = r.volume ? r.booked/r.volume*h : 0, y = pt+ch-h;
+    return `<g ${avTip([r.label, `Requests|${avN(r.volume)}`, `Booked|${avN(r.booked)} · ${avPct(r.booked,r.volume)}`, r.gmv ? `Amount booked|${avAmt(r.gmv)}` : ''], AV.blue)}>
+      <rect x="${pl+k*bw}" y="${pt}" width="${bw}" height="${ch+pb}" fill="transparent"/>
+      <path class="m" d="${avTop(x, y, cw, Math.max(0, h-hb-2))}" fill="${AV.light}"/><rect class="m" x="${x}" y="${pt+ch-hb}" width="${cw}" height="${hb}" fill="${AV.blue}"/>
+      <text x="${cx}" y="${y-7}" text-anchor="middle" class="av-val">${avN(r.volume)}</text>
+      <text x="${cx}" y="${pt+ch+17}" text-anchor="middle" class="av-lbl">${avEsc(r.label)}</text>
+      <text x="${cx}" y="${pt+ch+33}" text-anchor="middle" class="av-sub">${avPct(r.booked,r.volume)} booked</text></g>`; }).join('');
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'Requests and bookings by band')}"><line x1="0" x2="${W}" y1="${pt+ch}" y2="${pt+ch}" stroke="${AV.axis}"/>${cols}</svg>
+    <div class="av-legend">${avKey(AV.blue,'Booked')}${avKey(AV.light,'Requested, not booked')}</div>`;
+}
+
+// Rate across price levels; dot size is how many requests got that level.
+function avRateLine(rows, o={}){
+  const W = o.w||520, H = 240, pl = 40, pr = 12, pt = 22, pb = 28, ch = H-pt-pb, n = rows.length, step = (W-pl-pr)/n;
+  const rate = r=>r.volume ? r.booked/r.volume : 0, rs = rows.map(rate), top = Math.max(...rs, 0.01), tick = avNice(top*100)/100, yMax = Math.ceil(top/tick)*tick || tick;
+  const X = k=>pl+step*k+step/2, Y = v=>pt+ch-v/yMax*ch, vMax = Math.max(1, ...rows.map(r=>r.volume));
+  const grid = []; for(let v=0; v<=yMax+1e-9; v+=tick) grid.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${AV.grid}"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="av-sub">${Math.round(v*100)}%</text>`);
+  const hi = rs.indexOf(Math.max(...rs)), lo = rs.indexOf(Math.min(...rs)), lab = new Set([0, n-1, hi, lo]);
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'Booking rate by level')}">${grid.join('')}
+    <polyline points="${rows.map((r,k)=>`${X(k)},${Y(rs[k])}`).join(' ')}" fill="none" stroke="${AV.blue}" stroke-width="2" stroke-linejoin="round"/>
+    ${rows.map((r,k)=>{ const rad = 4+9*Math.sqrt(r.volume/vMax); return `<g ${avTip([`${o.prefix||''}${r.label}`, `Share booked|${avPct(r.booked,r.volume)}`, `Requests|${avN(r.volume)}`, `Booked|${avN(r.booked)}`], AV.blue)}>
+      <rect x="${X(k)-step/2}" y="${pt}" width="${step}" height="${ch+pb}" fill="transparent"/>
+      <circle class="m" cx="${X(k)}" cy="${Y(rs[k])}" r="${rad}" fill="${AV.blue}" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+      ${lab.has(k) ? `<text x="${X(k)}" y="${Y(rs[k])-rad-6}" text-anchor="middle" class="av-val">${avPct(r.booked,r.volume)}</text>` : ''}
+      <text x="${X(k)}" y="${H-8}" text-anchor="middle" class="av-lbl">${avEsc(r.label)}</text></g>`; }).join('')}</svg>
+    <div class="av-legend"><span>Line: share booked</span><span>Dot size: requests</span></div>`;
+}
+
+// Treemap: area is amount booked, shade is share booked.
+function avSquarify(items, x, y, w, h){
+  const out = [], total = items.reduce((a,b)=>a+b.v,0) || 1, scale = w*h/total; let rest = items.slice(), rx = x, ry = y, rw = w, rh = h;
+  while(rest.length){ const short = Math.min(rw, rh); let row = [], best = Infinity;
+    for(const it of rest){ const t = [...row, it], s = t.reduce((a,b)=>a+b.v*scale,0), side = s/short, worst = Math.max(...t.map(q=>{ const l = q.v*scale/side; return Math.max(side/l, l/side); })); if(worst<=best){ row = t; best = worst; } else break; }
+    rest = rest.slice(row.length); const side = row.reduce((a,b)=>a+b.v*scale,0)/short; let off = 0;
+    row.forEach(q=>{ const l = q.v*scale/side; out.push(rw>=rh ? {...q, x:rx, y:ry+off, w:side, h:l} : {...q, x:rx+off, y:ry, w:l, h:side}); off += l; });
+    if(rw>=rh){ rx += side; rw -= side; } else { ry += side; rh -= side; } }
+  return out;
+}
+function avTreemap(rows, o={}){
+  const W = o.w||560, H = 260, items = rows.filter(r=>r.gmv>0).map(r=>({...r, v:r.gmv, rate:r.volume ? r.booked/r.volume : 0})).sort((a,b)=>b.v-a.v);
+  if(!items.length) return '<p class="card-sub">No bookings in this range.</p>';
+  const lo = Math.min(...items.map(i=>i.rate)), hi = Math.max(...items.map(i=>i.rate)), shade = r=>AV.seq[hi>lo ? Math.min(5, Math.floor((r-lo)/(hi-lo)*6)) : 3];
+  const cells = avSquarify(items, 0, 0, W, H).map(c=>{ const col = shade(c.rate), dark = AV.seq.indexOf(col)>=3, fit = c.w>46 && c.h>40, wide = c.w>118, chars = Math.max(3, Math.floor((c.w-16)/7)), nm = c.label.length>chars ? c.label.slice(0,chars-1)+'…' : c.label;
+    return `<g ${avTip([c.label, `Amount booked|${avAmt(c.gmv)}`, `Share booked|${avPct(c.booked,c.volume)}`, `Requests|${avN(c.volume)}`], col)}>
+      <rect class="m" x="${c.x+1}" y="${c.y+1}" width="${Math.max(0,c.w-2)}" height="${Math.max(0,c.h-2)}" rx="4" fill="${col}"/>
+      ${fit ? `<text x="${c.x+9}" y="${c.y+22}" class="av-cell ${dark?'on-dark':''}">${avEsc(nm)}</text><text x="${c.x+9}" y="${c.y+38}" class="av-cell2 ${dark?'on-dark':''}">${wide ? `${avAmt(c.gmv)} · ` : ''}${avPct(c.booked,c.volume)}</text>` : ''}</g>`; }).join('');
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'Amount booked by category')}">${cells}</svg>
+    <div class="av-legend"><span>Size: amount booked</span><span class="av-ramp">Share booked: ${Math.round(lo*100)}% ${AV.seq.map(c=>`<i style="background:${c}"></i>`).join('')} ${Math.round(hi*100)}%</span></div>`;
+}
+
+// Ranked dot plot: share booked per row, sorted, against the overall rate.
+function avDotPlot(rows, o={}){
+  const W = o.w||520, lw = 112, pr = 44, rh = 22, pt = 26, list = rows.map(r=>({...r, rate:r.volume ? r.booked/r.volume : 0})).sort((a,b)=>b.rate-a.rate), H = pt+list.length*rh+6;
+  const tb = list.reduce((a,r)=>a+r.booked,0), tv = list.reduce((a,r)=>a+r.volume,0), avg = tv ? tb/tv : 0;
+  const lo = Math.max(0, Math.floor(Math.min(...list.map(r=>r.rate), avg)*10-0.5)/10), hi = Math.min(1, Math.ceil(Math.max(...list.map(r=>r.rate), avg)*10+0.5)/10), X = v=>lw+(v-lo)/(hi-lo||1)*(W-lw-pr), vMax = Math.max(1, ...list.map(r=>r.volume));
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'Share booked by row')}">
+    <line x1="${X(avg)}" x2="${X(avg)}" y1="${pt-6}" y2="${H}" stroke="${AV.ref}" stroke-width="1.25" stroke-dasharray="5 4"/><text x="${X(avg)}" y="${pt-12}" text-anchor="middle" class="av-sub">Overall ${Math.round(avg*100)}%</text>
+    ${list.map((r,k)=>{ const y = pt+k*rh+rh/2; return `<g ${avTip([r.label, `Share booked|${avPct(r.booked,r.volume)}`, `Requests|${avN(r.volume)}`, `Booked|${avN(r.booked)}`], AV.blue)}>
+      <rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/><line x1="${lw}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${AV.grid}"/>
+      <text x="0" y="${y+4}" class="av-lbl">${avEsc(r.label)}</text>
+      <circle class="m" cx="${X(r.rate)}" cy="${y}" r="${3+4*Math.sqrt(r.volume/vMax)}" fill="${AV.blue}" stroke="#fff" stroke-width="1.5"/>
+      <text x="${W}" y="${y+4}" text-anchor="end" class="av-val">${Math.round(r.rate*100)}%</text></g>`; }).join('')}</svg>
+    <div class="av-legend"><span>Dot: share booked</span><span>Dot size: requests</span></div>`;
+}
+
+// Lollipop: amount booked per row, largest first.
+function avLollipop(rows, o={}){
+  const W = o.w||1100, lw = 230, pr = 150, rh = 28, list = rows.slice().sort((a,b)=>b.gmv-a.gmv), H = list.length*rh+4, max = Math.max(1, ...list.map(r=>r.gmv)), X = v=>lw+v/max*(W-lw-pr);
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'Amount booked by row')}">
+    ${list.map((r,k)=>{ const y = k*rh+rh/2; return `<g ${avTip([r.label, `Amount booked|${avAmt(r.gmv)}`, `Requests|${avN(r.volume)}`], AV.blue)}>
+      <rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="0" y="${y+4}" class="av-lbl">${avEsc(r.label)}</text>
+      <line x1="${lw}" x2="${X(r.gmv)}" y1="${y}" y2="${y}" stroke="${AV.light}" stroke-width="2"/><circle class="m" cx="${X(r.gmv)}" cy="${y}" r="5" fill="${AV.blue}" stroke="#fff" stroke-width="2"/>
+      <text x="${X(r.gmv)+14}" y="${y+4}" class="av-val">${avAmt(r.gmv)}</text><text x="${W}" y="${y+4}" text-anchor="end" class="av-sub">${avN(r.volume)} requests</text></g>`; }).join('')}</svg>`;
+}
+
+// Donut: share of nudges sent by channel; the table beside it carries the rates.
+function avDonut(rows, o={}){
+  const list = rows.slice().sort((a,b)=>b.volume-a.volume), tot = list.reduce((a,r)=>a+r.volume,0) || 1, R = 80, r0 = 52, C = 90; let a0 = -Math.PI/2;
+  const arc = (a1,a2)=>{ const p = (a,r)=>`${C+r*Math.cos(a)},${C+r*Math.sin(a)}`, big = a2-a1>Math.PI ? 1 : 0; return `M${p(a1,R)}A${R},${R} 0 ${big} 1 ${p(a2,R)}L${p(a2,r0)}A${r0},${r0} 0 ${big} 0 ${p(a1,r0)}Z`; };
+  const segs = list.map((r,k)=>{ const a1 = a0, a2 = a0 + r.volume/tot*Math.PI*2 - (list.length>1?0.0001:0); a0 = a1 + r.volume/tot*Math.PI*2;
+    return `<g ${avTip([r.label, `Sent|${avN(r.volume)} · ${avPct(r.volume,tot)}`, `Booked|${avN(r.booked)} · ${avPct(r.booked,r.volume)}`], AV.cat[k%AV.cat.length])}><path class="m" d="${list.length>1?arc(a1,a2):arc(-Math.PI/2, Math.PI*1.4999)}" fill="${AV.cat[k%AV.cat.length]}" stroke="#fff" stroke-width="2"/></g>`; }).join('');
+  return `<div class="av-donut"><svg class="av" viewBox="0 0 180 180" role="img" aria-label="Share of nudges sent by channel">${segs}
+      <text x="${C}" y="${C-2}" text-anchor="middle" class="av-big">${avN(tot)}</text><text x="${C}" y="${C+16}" text-anchor="middle" class="av-sub">sent</text></svg>
+    <table class="av-tbl"><thead><tr><th>Channel</th><th class="num">Share</th><th class="num">Booked</th></tr></thead><tbody>
+      ${list.map((r,k)=>`<tr><td><i class="av-key" style="background:${AV.cat[k%AV.cat.length]}"></i>${avEsc(r.label)}</td><td class="num">${avPct(r.volume,tot)}</td><td class="num">${avPct(r.booked,r.volume)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// Stacked bar: parts of one whole, with the numbers in the legend.
+function avStack(parts, o={}){
+  const tot = parts.reduce((a,p)=>a+p.v,0) || 1;
+  return `<div class="av av-stackwrap" role="img" aria-label="${avEsc(o.aria||parts.map(p=>`${p.label} ${avN(p.v)}`).join(', '))}">
+    <div class="av-stack">${parts.filter(p=>p.v>0).map(p=>`<span class="m" style="flex:${p.v} 1 0;background:${p.color}" ${avTip([p.label, `${o.unit||'Count'}|${o.fmt?o.fmt(p.v):avN(p.v)} · ${avPct(p.v,tot)}`, p.note||''], p.color)}></span>`).join('')}</div>
+    <div class="av-legend av-legend-lg">${parts.map(p=>`<span><i class="av-key" style="background:${p.color}"></i>${p.label} <b>${o.fmt?o.fmt(p.v):avN(p.v)}</b> <em>${avPct(p.v,tot)}</em></span>`).join('')}</div></div>`;
+}
+
+const AV_CUTS = {
+  analyticsChannelPie: rows=>avDonut(rows),
+  creditLimitPie: (rows,w)=>avColumns(rows, { w, aria:'Requests and bookings by credit limit' }),
+  ageBandBars: (rows,w)=>avColumns(rows, { w, aria:'Requests and bookings by age band' }),
+  amountBucketBody: (rows,w)=>avColumns(rows, { w, aria:'Requests and bookings by amount' }),
+  processingFeeBars: (rows,w)=>avRateLine(rows, { w, prefix:'Processing fee ', aria:'Share booked by processing fee offered' }),
+  interestRateBars: (rows,w)=>avRateLine(rows, { w, prefix:'Interest rate ', aria:'Share booked by interest rate offered' }),
+  stateBars: (rows,w)=>avDotPlot(rows, { w, aria:'Share booked by state' }),
+  analyticsMccBody: (rows,w)=>avHBar(rows.map(r=>({ label:r.label, v:r.gmv, vLabel:avAmt(r.gmv), note:`${avPct(r.booked,r.volume)} booked`, tip:[r.label, `Amount booked|${avAmt(r.gmv)}`, `Requests|${avN(r.volume)}`, `Booked|${avN(r.booked)} · ${avPct(r.booked,r.volume)}`] })), { w, lw:112, nw:84, aria:'Amount booked by merchant category' }),
+  byProgramBars: (rows,w)=>avHBar(rows.map(r=>({ label:r.label, v:r.gmv, vLabel:avAmt(r.gmv), note:`${avN(r.volume)} requests`, tip:[r.label, `Amount booked|${avAmt(r.gmv)}`, `Requests|${avN(r.volume)}`] })), { w, lw:230, nw:110, aria:'Amount booked by program' }),
+};
+(function hookRankedBars(){
+  const orig = renderRankedBarList;
+  renderRankedBarList = function(id, rows, labelWidth, sortByVolume, pager){
+    const f = AV_CUTS[id]; if(!f) return orig.apply(this, arguments);
+    if(pager){ [pager.countIdEl, pager.paginationIdEl].forEach(x=>{ const e = document.getElementById(x); if(e) e.innerHTML = ''; }); }
+    const el = document.getElementById(id); if(!el) return;
+    el.innerHTML = rows.length ? f(rows, Math.round(el.clientWidth || 520)) : '<p class="card-sub">No data for this range.</p>';
+  };
+})();
+
+// Horizontal bars over categories (Studio R-T4): no track, rounded data end, value at the bar's end.
+function avHBar(rows, o={}){
+  const W = o.w||1060, lw = o.lw||240, nw = o.nw||170, rh = 30, bh = 16, list = o.keepOrder ? rows : rows.slice().sort((a,b)=>b.v-a.v), H = list.length*rh, max = Math.max(1, ...list.map(r=>r.v)), span = W-lw-nw-(o.vw||72), color = o.color||AV.blue;
+  return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'')}"><line x1="${lw}" x2="${lw}" y1="0" y2="${H}" stroke="${AV.axis}"/>
+    ${list.map((r,k)=>{ const y = k*rh+rh/2, w = Math.max(2, r.v/max*span); return `<g ${avTip(r.tip||[r.label], color)}>
+      <rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="${lw-12}" y="${y+4}" text-anchor="end" class="av-lbl">${avEsc(r.label)}</text>
+      <path class="m" d="M${lw},${y-bh/2}H${lw+w-4}Q${lw+w},${y-bh/2} ${lw+w},${y-bh/2+4}V${y+bh/2-4}Q${lw+w},${y+bh/2} ${lw+w-4},${y+bh/2}H${lw}Z" fill="${color}"/>
+      <text x="${lw+w+8}" y="${y+4}" class="av-val">${avEsc(r.vLabel||avN(r.v))}</text>
+      ${r.note ? `<text x="${W}" y="${y+4}" text-anchor="end" class="av-sub">${avEsc(r.note)}</text>` : ''}</g>`; }).join('')}</svg>`;
+}
+
+// KPI sparkline, as Studio's big-number cards: a grey line, the latest point in blue.
+function avSpark(vals, o={}){
+  if(!vals || vals.length<2) return '';
+  const W = 160, H = 36, max = Math.max(...vals), min = Math.min(...vals), X = k=>2+k*(W-4)/(vals.length-1), Y = v=>H-3-(max>min ? (v-min)/(max-min) : 0.5)*(H-6), last = vals.length-1;
+  return `<svg class="av av-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||"Trend")}">
+    <polyline points="${vals.map((v,k)=>`${X(k)},${Y(v)}`).join(' ')}" fill="none" stroke="${AV.other}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(last)}" cy="${Y(vals[last])}" r="3" fill="${AV.blue}"/></svg>`;
+}
+
+(function hookAnalytics(){ const orig = renderAnalytics; renderAnalytics = function(){ const r = orig.apply(this, arguments); try{ renderAnGrowth(); renderAnOpp(); renderAnCampaigns(); renderAnLift(); }catch(e){ console.error(e); } return r; }; })();
+(function hookCustomer(){ const orig = renderCustomer; renderCustomer = function(){ const r = orig.apply(this, arguments);
+  const root = document.getElementById('custViewRoot'), first = root && root.querySelector('.card'); if(first) first.insertAdjacentHTML('afterend', custEmiTimelineHtml(custCurrent())); return r; }; })();
+
 </script>
 </body>
 </html>
