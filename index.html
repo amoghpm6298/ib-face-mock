@@ -20019,15 +20019,16 @@ function renderAnGrowth(){
       ${tile('EMI Booked', crAmt(s.vol), anDelta(s.vol, s.prevVol))}${tile('Bookings', crNum(s.booked), anDelta(s.booked, s.prevBooked))}${tile('Average Ticket', `₹${crNum(Math.round(s.avg))}`, anDelta(s.avg, s.prevAvg))}</div>`;
   const more = document.getElementById('anGrowthMore'); if(!more) return;
   more.innerHTML = `
-    <div class="card"><p class="card-title">How Bookings Came In</p>
-      ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'On their own', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
+    <div class="card"><p class="card-title">How Bookings Came In</p><p class="card-sub">Bookings whose request carried a nudge’s tracking link, and those that didn’t.</p>
+      ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'No nudge link', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
     ${steps ? `<div class="card"><p class="card-title">From Eligible to Booked</p><p class="card-sub">Customers at each step. The bar is the share who carried on from the step before.${drag ? ` Changes are ${s.prevLabel||'against the previous period'}.` : ''}</p>
       ${avStepFunnel(steps)}</div>` : ''}`;
 }
 let anOppDim = 'decile';
+const AN_MIN_NUDGED = 500;   // fewer nudged customers than this: too few to compare
 function anSegments(dim){
   const s = window.anSnap, steps = anDriver(); if(!s || !steps) return [];
-  const eligible = steps[0].n, booked = steps[steps.length-1].n;
+  const eligible = steps[0].n;
   const defs = {
     decile: Array.from({length:10},(_,d)=>[`Decile ${d}`, 1, 2.4-d*0.22, {f:'Decile',op:'is',v:String(d)}]),
     propensity: [['Propensity 9 to 10',0.12,2.6,{f:'Propensity',op:'is between',v:'9 and 10'}],['Propensity 7 to 8',0.2,1.7,{f:'Propensity',op:'is between',v:'7 and 8'}],['Propensity 4 to 6',0.33,0.9,{f:'Propensity',op:'is between',v:'4 and 6'}],['Propensity 1 to 3',0.35,0.35,{f:'Propensity',op:'is between',v:'1 and 3'}]],
@@ -20040,38 +20041,45 @@ function anSegments(dim){
     age: AGE_BANDS.map((a,k)=>[a, [0.22,0.3,0.24,0.15,0.09][k], [0.8,1.2,1.3,1,0.7][k], null]),
     state: CUSTOMER_STATES.map(st=>[st, 0.5+(crHash(st)%10)/10, 0.6+(crHash(st+'c')%12)/10, null]),
   }[dim];
-  const wSum = defs.reduce((n,d)=>n+d[1],0), wmSum = defs.reduce((n,d)=>n+d[1]*d[2],0);
-  const rows = defs.map(([label,w,m,filter])=>{ const e = Math.round(eligible*w/wSum), b = Math.round(booked*w*m/wmSum); return { label, e, b, conv: e ? b/e : 0, filter }; });
-  const best = Math.max(...rows.map(r=>r.conv));
-  rows.forEach(r=>{ r.gap = Math.max(0, Math.round(r.e*(best-r.conv))); });
-  return rows.sort((a,b)=>b.gap-a.gap);
+  // Per segment: eligible customers, how many of them were nudged, and bookings by nudged customers
+  // (their link carries the nudge's tracking tag). Booking rate is booked ÷ nudged, so a segment that
+  // was barely reached doesn't look unresponsive. Totals match the funnel: nudged = messaged,
+  // booked = bookings through a nudge's link.
+  const nudgedTotal = steps[1].n, bookedTotal = Math.round(s.booked*NUDGE_SHARE);
+  const raw = defs.map(([label,w,m,filter])=>({ label, w, m, filter, ns:0.55+(crHash(label+'|n')%40)/100 }));
+  const wSum = raw.reduce((a,r)=>a+r.w,0), nSum = raw.reduce((a,r)=>a+r.w*r.ns,0), bSum = raw.reduce((a,r)=>a+r.w*r.ns*r.m,0);
+  const rows = raw.map(r=>{ const e = Math.round(eligible*r.w/wSum), n = Math.round(nudgedTotal*r.w*r.ns/nSum), b = Math.round(bookedTotal*r.w*r.ns*r.m/bSum);
+    return { label:r.label, e, n, b, conv: n ? b/n : 0, filter:r.filter, small: n < AN_MIN_NUDGED }; });
+  // Recorded numbers only, in the segment's own order; each rate is compared with the overall rate.
+  rows.overall = rows.reduce((a,r)=>a+r.b,0) / Math.max(1, rows.reduce((a,r)=>a+r.n,0));
+  return rows;
 }
-// Segments picked in the table become a new cohort: one group per segment, any of them matches.
-let anOppSel = [];
-function anOppToggle(label, on){ anOppSel = on ? [...new Set([...anOppSel, label])] : anOppSel.filter(x=>x!==label); renderAnOpp(); }
-function anOppToggleAll(on){ anOppSel = on ? anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label) : []; renderAnOpp(); }
+// One segment picked in the table becomes a new cohort with that segment's filter.
+let anOppSel = '';
 function anCreateCohort(){
-  const rows = anSegments(anOppDim).filter(r=>r.filter && anOppSel.includes(r.label)); if(!rows.length) return;
-  emiPush(); cohortCreate(); cw.draft.name = rows.length===1 ? rows[0].label : `${rows[0].label} and ${rows.length-1} more`; cw.draft.groups = rows.map(r=>[{...r.filter}]); cwRender();
-  anOppSel = [];
+  const r = anSegments(anOppDim).find(x=>x.filter && x.label===anOppSel); if(!r) return;
+  // Open on the product being viewed, and an active user base for it.
+  const prods = AN_PRODUCTS[(document.getElementById('analyticsProductFilter')||{}).value] || AN_PRODUCTS.Single;
+  const ub = emiUserBases().find(u=>u.status==='ACTIVE' && prods.includes(u.product));
+  emiPush(); cohortCreate(ub && ub.id); cw.draft.product = ub ? ub.product : prods[0]; cw.draft.name = r.label; cw.draft.groups = [[{...r.filter}]]; cwRender();
+  anOppSel = '';
 }
 function renderAnOpp(){
   const el = document.getElementById('anOpp'), s = window.anSnap, steps = anDriver(); if(!el || !s || !steps) return;
   const [E, Re, C] = steps.map(x=>x.n), B = steps[steps.length-1].n, os = (document.getElementById('analyticsProductFilter')||{}).value==='Outstanding';
   if(os && (anOppDim==='ticket' || anOppDim==='mcc')) anOppDim = 'decile';
-  const pickable = anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label), sel = anOppSel.filter(l=>pickable.includes(l));
-  const rows = anSegments(anOppDim), total = rows.reduce((n,r)=>n+r.b,0)/Math.max(1,rows.reduce((n,r)=>n+r.e,0)), max = Math.max(...rows.map(r=>r.conv));
-  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';anOppSel=[];renderAnOpp()">${l}</button>`;
+  const sel = anSegments(anOppDim).some(r=>r.filter && r.label===anOppSel) ? anOppSel : '';
+  const rows = anSegments(anOppDim), total = rows.overall, max = Math.max(...rows.map(r=>r.conv));
+  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';anOppSel='';renderAnOpp()">${l}</button>`;
   el.innerHTML = `<div class="card"><p class="card-title">Who Hasn’t Booked Yet</p>
       <div class="av-kpi" style="margin-bottom:14px;"><div class="kpi-value">${crNum(E-B)}</div><span class="card-sub" style="margin:0;">${crPctTxt((E-B)/E)} of ${crNum(E)} eligible</span></div>
       ${avStack([{label:'Never nudged', v:E-Re, color:AV.seq[1]},{label:'Nudged, didn’t click', v:Re-C, color:AV.seq[3]},{label:'Clicked, didn’t book', v:C-B, color:AV.seq[5]}], {unit:'Customers'})}</div>
-    <div class="card"><div class="an-card-head"><p class="card-title">Where More Bookings Can Come From</p>
-      <button class="btn primary small" ${sel.length ? '' : 'disabled'} onclick="anCreateCohort()">Create Cohort${sel.length ? ` (${sel.length})` : ''}</button></div><p class="card-sub">Possible extra bookings: what each segment would add if it booked at the rate of the best segment.</p>
+    <div class="card"><div class="an-card-head"><p class="card-title">Booking Rate by Segment</p>
+      <button class="btn primary small" ${sel ? '' : 'disabled'} onclick="anCreateCohort()">Create Cohort</button></div><p class="card-sub">Booking rate is bookings ÷ customers nudged, compared with the overall rate of ${(total*100).toFixed(2)}%.</p>
       <div class="cr-segs">${seg('decile','Decile')}${seg('propensity','Propensity')}${seg('program','Program')}${seg('limit','Credit Limit')}${os ? '' : seg('ticket','Ticket Size')+seg('mcc','Merchant Category')}${seg('age','Age Band')}${seg('state','State')}</div>
-      <div class="table-wrap"><table class="ac-table"><thead><tr><th class="an-chk">${pickable.length ? `<input type="checkbox" aria-label="Select all segments" ${sel.length && sel.length===pickable.length ? 'checked' : ''} onchange="anOppToggleAll(this.checked)">` : ''}</th><th>Segment</th><th class="num">Eligible</th><th class="num">Booked</th><th>Booking Rate</th><th class="num">Possible Extra Bookings</th></tr></thead>
-      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;" class="${sel.includes(r.label)?'an-sel':''}"><td class="an-chk">${r.filter ? `<input type="checkbox" aria-label="Select ${escIncentiveText(r.label)}" ${sel.includes(r.label)?'checked':''} onchange="anOppToggle(${escIncentiveText(JSON.stringify(r.label))}, this.checked)">` : `<input type="checkbox" disabled title="No cohort filter for this segment">`}</td><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.b)}</td>
-        <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td>
-        <td class="num"><b>${crNum(r.gap)}</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table class="ac-table"><thead><tr><th class="an-chk"></th><th>Segment</th><th class="num">Eligible</th><th class="num" title="Share of eligible customers sent at least one nudge">Nudged</th><th class="num">Booked</th><th>Booking Rate</th></tr></thead>
+      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;" class="${sel===r.label?'an-sel':''}"><td class="an-chk">${r.filter ? `<input type="radio" name="anOppPick" aria-label="Select ${escIncentiveText(r.label)}" ${sel===r.label?'checked':''} onchange="anOppSel=${escIncentiveText(JSON.stringify(r.label))};renderAnOpp()">` : `<input type="radio" disabled title="No cohort filter for this segment">`}</td><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.n)} <span class="ac-kind" style="display:inline;">${Math.round(r.n/r.e*100)}%</span></td><td class="num">${crNum(r.b)}</td>
+        <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.small ? '<span class="ac-trend" title="Fewer than 500 customers nudged">Too few to compare</span>' : r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td></tr>`).join('')}</tbody></table></div>
 </div>`;
 }
 // Incentive lift: a count of results first, then the five that moved most.
