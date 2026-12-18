@@ -1616,20 +1616,44 @@
   .ac-fill{display:block;height:100%;background:#0A66EF;border-radius:3px;}
   .ac-trend{font-size:12px;color:#667085;} .ac-trend.up{color:#067647;} .ac-trend.down{color:#B42318;}
   .an-tree{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 0;}
-  .an-step{flex:1 1 0;min-width:140px;border:1px solid var(--gray-200);border-radius:12px;padding:14px 16px;position:relative;}
+  .an-step{flex:1 1 0;min-width:96px;border:1px solid var(--gray-200);border-radius:12px;padding:12px;position:relative;}
   .an-step.drag{border-color:#B42318;box-shadow:inset 0 0 0 1px #B42318;}
   .an-step-label{font-size:12px;font-weight:600;color:#667085;text-transform:uppercase;letter-spacing:.04em;}
   .an-step-n{font-size:22px;font-weight:600;color:#101828;margin:6px 0 2px;font-variant-numeric:tabular-nums;}
   .an-step-rate{font-size:12.5px;color:#425466;margin-bottom:4px;}
   .an-step-tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:#B42318;background:#FEF3F2;border-radius:10px;padding:2px 8px;}
   .an-arrow{align-self:center;color:#98A2B3;font-size:18px;}
-  .an-panel > :first-child > .section-heading:first-child{margin-top:4px;padding-top:0;border-top:none;}
-  /* Growth already shows bookings, value and the funnel; Journey Health keeps what happens after a request. */
-  .an-panel[data-tab="Journey Health"] #funnelCard{display:none;}
-  .an-panel [data-part="Nudge Performance"]{display:none;}
-  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero{grid-template-columns:repeat(2,1fr);}
-  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero > .kpi-card:nth-child(2),
-  .an-panel[data-tab="Journey Health"] #businessKpiSections .kpi-hero > .kpi-card:nth-child(4){display:none;}
+    /* Analytics tabs: one column of cards, even gaps; the product is named in the filter, not on every card. */
+  .an-panel, .an-panel > div:not(.card){display:flex;flex-direction:column;gap:20px;}
+  .an-panel .card, .an-panel .kpi-grid{margin:0 !important;}
+  .an-panel [id$="ProductLabel"]{display:none;}
+  .an-sf{display:flex;flex-direction:column;gap:2px;margin-top:4px;}
+  .an-sf-row{display:grid;grid-template-columns:150px 90px minmax(0,1fr) 230px;align-items:center;gap:16px;padding:7px 8px;border-radius:8px;font-size:13px;color:#344054;}
+  .an-sf-row:hover{background:#F9FAFB;} .an-sf-l{font-weight:500;color:#101828;} .an-sf-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#101828;}
+  .an-sf-t{height:14px;background:#F2F4F7;border-radius:4px;overflow:hidden;position:relative;} .an-sf-b{display:block;height:100%;background:#0A66F0;border-radius:4px;}
+  .an-sf-row.worst .an-sf-b{background:#EB6834;} .an-sf-start{position:absolute;left:8px;top:-1px;font-size:11px;color:#667085;}
+  .an-sf-r{color:#475467;white-space:nowrap;} .an-sf-r b{color:#101828;font-variant-numeric:tabular-nums;}
+  .an-sf-tag{margin-left:8px;font-size:11px;font-weight:600;color:#B93815;background:#FEF6EE;border-radius:10px;padding:2px 8px;}
+  .an-cg{display:grid;grid-template-columns:minmax(90px,1.2fr) minmax(80px,1fr) repeat(5,minmax(0,1fr));gap:3px;font-size:13px;align-items:stretch;}
+  .an-cg-h{font-size:11px;font-weight:600;color:#667085;text-transform:uppercase;letter-spacing:.04em;padding:0 10px 6px;}
+  .an-cg-c{padding:0 10px;display:flex;align-items:center;color:#101828;font-weight:500;} .an-cg .num{justify-content:flex-end;text-align:right;font-variant-numeric:tabular-nums;}
+  .an-cg-v{height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums;}
+  .an-cg-h.tot,.an-cg-v.tot{margin-left:12px;}
+  .an-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;} .an-card-head .card-title{margin:0;}
+  .an-chk{width:36px;padding-right:0 !important;} .an-chk input{width:16px;height:16px;cursor:pointer;accent-color:#0A66EF;} .an-chk input:disabled{cursor:not-allowed;opacity:.4;}
+  tr.an-sel td{background:#F5F9FF;}
+  .an-cg-link{background:none;border:0;padding:0;font:inherit;font-weight:500;color:#0A66EF;cursor:pointer;} .an-cg-link.on{text-decoration:underline;text-underline-offset:3px;}
+  .an-tl{display:flex;align-items:center;gap:0;overflow-x:auto;padding:26px 0 24px;}
+  .an-tl-node{flex:none;border:1px solid #D0D5DD;border-radius:18px;padding:7px 14px;font-size:13px;font-weight:500;color:#101828;background:#fff;white-space:nowrap;}
+  .an-tl-gap{flex:1 1 0;min-width:110px;display:flex;flex-direction:column;align-items:center;position:relative;padding:0 8px;}
+  .an-tl-gap::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #B6D5F8;}
+  .an-tl-gap b{position:relative;background:#fff;padding:0 6px;font-size:14px;color:#101828;font-variant-numeric:tabular-nums;transform:translateY(-12px);}
+  .an-tl-gap span{position:relative;background:#fff;padding:0 6px;font-size:11.5px;color:#667085;white-space:nowrap;transform:translateY(10px);}
+  .an-heat{display:grid;grid-template-columns:36px repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:#667085;}
+  .an-heat > span{display:flex;align-items:center;} .an-heat > i{height:20px;border-radius:3px;display:block;}
+  .an-heat-key{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:#667085;} .an-heat-key i{width:14px;height:12px;border-radius:3px;display:block;}
+  .an-group{font-size:13px;font-weight:600;color:#344054;margin:16px 0 8px;} .an-group:first-of-type{margin-top:4px;}
+  .an-group span{font-weight:400;color:#667085;}
   /* EMI audiences: results bars, cohort filters and SQL, timeline */
   .cr-bars{display:flex;flex-direction:column;gap:10px;}
   .cr-row{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;align-items:center;gap:12px;font-size:13px;color:#425466;}
@@ -2006,8 +2030,7 @@
     right after the funnel/timing it explains — the funnel shows *where*
     people are lost, this shows *why*, not scattered among unrelated cuts. -->
     <div class="card" style="margin-bottom:20px;" id="rejectReasonsCard">
-      <p class="card-title">Rejection Reasons<span id="rejectReasonsProductLabel"></span></p>
-      <p class="card-sub" id="rejectReasonsSub">Where this product's Failed requests are actually failing</p>
+      <p class="card-title">Why Requests Didn’t Book<span id="rejectReasonsProductLabel"></span></p>
       <div id="rejectReasonsBars"></div>
     </div>
 
@@ -2178,8 +2201,7 @@
     count shown in Business KPIs above — same "technical diagnostic,
     secondary to business metrics" placement as Journey Errors Trend below. -->
     <div class="card" id="apiErrorTypesCard">
-      <p class="card-title">API Error Types<span id="apiErrorTypesProductLabel"></span></p>
-      <p class="card-sub">API errors customers faced during the journey, by type.</p>
+      <p class="card-title">API Errors by Type<span id="apiErrorTypesProductLabel"></span></p>
       <div id="apiErrorTypesBars"></div>
     </div>
 
@@ -2193,7 +2215,7 @@
     screenshots placed these same tiles, too). Same visibility rule as
     businessKpiCard — one product at a time. -->
     <div class="card" style="margin-top:20px;" id="journeyErrorsTrendCard">
-      <p class="card-title">Journey Errors Trend<span id="journeyErrorsTrendProductLabel"></span></p>
+      <p class="card-title">Errors Customers Saw<span id="journeyErrorsTrendProductLabel"></span></p>
       <p class="card-sub">API errors and error screens, each day.</p>
       <div class="trend-legend">
         <span><span class="lc-key" style="background:#EB6834;"></span>API Errors</span>
@@ -2863,6 +2885,8 @@ const STAGE_META = {
 // something went wrong on our side (an unmatched auth txn aging past 7 days,
 // or a reversed/returned purchase), so they shouldn't read the same as Failed.
 const TERMINAL = ['BOOKED','FAILED','PARTIAL','EXPIRED','CANCELLED'];
+// Reasons that mean the request failed on the way (a system error), not that the bank said no.
+const FAIL_TECH = ['Booking API returned 5xx','Settlement amount mismatch'];
 
 function stagesFor(bank, type){
   if(type==='Outstanding'){
@@ -5162,37 +5186,41 @@ function maxDatasetDate(){
 
 // EMI Analytics is split into tabs, one per section, so the key numbers are
 // never more than a click away. Built once from the section headings.
-let anTab = 'Growth';
+let anTab = 'Overview';
 // Four questions, in the order a growth owner asks them. Old sections fold
 // into them; each part keeps a small heading inside its tab.
-const AN_TABS = ['Growth','Opportunities','Nudges & Incentives','Journey Health'];
+// One tab per decision the growth team makes: how are we doing, who to target, what to send,
+// what to offer, and where the journey loses people.
+const AN_TABS = ['Overview','Customers','Nudges','Incentives','Journey'];
+// Each tab tells one story, top to bottom. Cards are placed by id in that order;
+// anything not listed is kept off screen (its renderer still runs).
+const AN_LAYOUT = {
+  'Overview': ['anGrowth', '#trendChart', 'anGrowthMore'],
+  'Customers': ['anOpp'],
+  'Nudges': ['anChFunnel', 'anCampaigns', 'anHeatCard', 'anVisits'],
+  'Incentives': ['anLift', '#processingFeeBars'],
+  'Journey': ['anAfterOpen', 'anSteps', 'anConvDay', '#businessKpiCard', 'anWaiting', '#rejectReasonsCard', '#journeyErrorsTrendCard', '#apiErrorTypesCard'],
+};
 function anBuildTabs(){
   const page = document.querySelector('#page-analytics > .page'); if(!page || page.querySelector('.an-tabs')) return;
-  const NAMES = { 'Headline & Momentum':'Growth', 'Funnel & Drop-off':'Journey Health', 'Nudge Performance':'Nudges & Incentives', "Who's Converting":'Opportunities', 'Technical Health':'Journey Health', 'Campaigns':'Nudges & Incentives' };
-  const SUB = { 'Funnel & Drop-off':'Funnel', 'Nudge Performance':'Nudges', "Who's Converting":'Segments in Detail', 'Technical Health':'Technical', 'Campaigns':'Nudges' };
-  const heads = [...page.querySelectorAll(':scope > .section-heading')]; if(!heads.length) return;
+  const first = page.querySelector(':scope > .section-heading'); if(!first) return;
   const tabs = document.createElement('div'); tabs.className = 'tabs an-tabs';
-  heads[0].before(tabs);
-  const panels = {};
-  AN_TABS.forEach(name=>{ const p = document.createElement('div'); p.className = 'an-panel'; p.dataset.tab = name; panels[name] = p;
-    const t = document.createElement('div'); t.className = 'tab'; t.textContent = name; t.setAttribute('role','tab'); t.tabIndex = 0; t.onclick = ()=>anShowTab(name); t.onkeydown = e=>{ if(e.key==='Enter') anShowTab(name); }; tabs.appendChild(t); });
+  first.before(tabs);
+  const hidden = document.createElement('div'); hidden.id = 'anHidden'; hidden.hidden = true;
   let last = tabs;
-  AN_TABS.forEach(name=>{ last.after(panels[name]); last = panels[name]; });
-  heads.forEach(h=>{
-    const label = h.textContent.trim(), p = panels[NAMES[label]]; if(!p) return;
-    let n = h.nextElementSibling;
-    const bucket = document.createElement('div'); bucket.dataset.part = label;
-    if(SUB[label]){ const sh = document.createElement('div'); sh.className = 'section-heading'; sh.textContent = SUB[label]; bucket.appendChild(sh); }
-    while(n && !n.classList.contains('section-heading')){ const next = n.nextElementSibling; bucket.appendChild(n); n = next; }
-    p.appendChild(bucket); h.remove();
+  AN_TABS.forEach(name=>{
+    const t = document.createElement('div'); t.className = 'tab'; t.textContent = name; t.setAttribute('role','tab'); t.tabIndex = 0; t.onclick = ()=>anShowTab(name); t.onkeydown = e=>{ if(e.key==='Enter') anShowTab(name); }; tabs.appendChild(t);
+    const p = document.createElement('div'); p.className = 'an-panel'; p.dataset.tab = name;
+    AN_LAYOUT[name].forEach(key=>{
+      if(key[0]==='#'){ const el = document.getElementById(key.slice(1)); const card = el && (el.classList.contains('card') ? el : el.closest('.card')); if(card) p.appendChild(card); }
+      else p.appendChild(document.getElementById(key) || Object.assign(document.createElement('div'), { id:key }));
+    });
+    last.after(p); last = p;
   });
-  // Growth opens with the headline and the steps to booked; Nudges & Incentives with the nudge table;
-  // Opportunities with headroom; Journey Health with requests.
-  panels['Growth'].prepend(Object.assign(document.createElement('div'), { id:'anGrowth' }));
-  panels['Opportunities'].prepend(Object.assign(document.createElement('div'), { id:'anOpp' }));
-  const camp = panels['Nudges & Incentives'].querySelector('[data-part="Campaigns"]'); if(camp){ panels['Nudges & Incentives'].prepend(camp); camp.after(Object.assign(document.createElement('div'), { id:'anLift' })); }
-  const kpi = document.getElementById('businessKpiCard');
-  if(kpi){ const b = document.createElement('div'); b.innerHTML = '<div class="section-heading">Requests</div>'; b.appendChild(kpi); panels['Journey Health'].prepend(b); }
+  // Everything left over (old section headings, cards no tab uses) goes off screen.
+  let n = last.nextElementSibling;
+  while(n){ const next = n.nextElementSibling; hidden.appendChild(n); n = next; }
+  last.after(hidden);
   anShowTab(anTab);
 }
 function anShowTab(name){
@@ -5282,6 +5310,7 @@ function renderAnalytics(){
   const bDays = [];
   if(bDates.length){ for(let d = new Date(bDates[0]); d <= bDates[bDates.length-1]; d.setDate(d.getDate()+1)) bDays.push(new Date(d)); }
   window.anDaily = bDays.map(d=>byDay[d.getMonth()+'-'+d.getDate()]||0);
+  window.anDayLabels = bDays.map(d=>`${d.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]}`);
   lineChart('trendChart', { labels:bDays.map(d=>`${d.getDate()} ${MONTH_ABBR[d.getMonth()]}`), height:220, empty:'No bookings in this range.', ...lcPartialEdges(bDays),
     series:[{ name:'Bookings', color:'#0A66EF', values:bDays.map(d=>byDay[d.getMonth()+'-'+d.getDate()]||0), area:true }],
     fmt:v=>Math.round(v).toLocaleString('en-IN') });
@@ -5303,52 +5332,21 @@ function renderAnalytics(){
   // Products" state) — these always render, no visibility toggle needed.
   document.getElementById('businessKpiProductLabel').textContent = ' — ' + TYPE_META[productFilter].label;
     const fmtCr = n => '₹'+(n/10000000).toFixed(2)+' Cr';
-    const fmtK = n => '₹'+(n/1000).toFixed(1)+'k';
     const pc = cases.filter(c=>c.type===productFilter);
-    // Single/Multi get the same Requested/Success/Pending/Reject breakdown
-    // as Outstanding now, not the flat Count/Total Volume/Average trio from
-    // the first pass. That trio was copied from the real tool's reference
-    // screenshot without accounting for *why* the real tool shows it that
-    // way — Txn-to-EMI there is a legacy, near-instant flow with no
-    // meaningful backlog. This prototype's whole premise (Master PRD) is
-    // the new auth-consent path, where a Single/Multi case genuinely sits
-    // Pending — through AUTH_RECEIVED, CONSENT_REQUESTED/GIVEN,
-    // SETTLEMENT_RECEIVED, RECON_MATCHED, BOOKING_INITIATED — before ever
-    // reaching a terminal state, exactly like Outstanding's file-based wait.
-    // Showing only a flat total for Single/Multi would hide that backlog.
     const requested = pc;
     const success = pc.filter(c=>c.state==='BOOKED'||c.state==='PARTIAL');
     const pending = pc.filter(c=>!TERMINAL.includes(c.state));
-    const reject = pc.filter(c=>c.state==='FAILED'||c.state==='EXPIRED'||c.state==='CANCELLED');
     const vol = arr => arr.reduce((s,c)=>s+c.amount,0);
     const reqVol = vol(requested);
     const avg = requested.length ? reqVol/requested.length : 0;
-    // Four headline numbers with their change against the previous period;
-    // the rest of the breakdown sits in one line under them.
     const isBooked = c=>c.state==='BOOKED'||c.state==='PARTIAL';
     const ppc = prevCases ? prevCases.filter(c=>c.type===productFilter) : null;
-    const rate = arr=>arr.length ? arr.filter(isBooked).length/arr.length*100 : 0;
-    const delta = (cur, prev, isPts)=>{
-      if(prev==null) return '';
-      if(!ppc.length) return '';
-      if(!isPts && !prev) return `<div class="kpi-delta flat">None ${prevLabel.replace('vs ','in ')}</div>`;
-      const d = isPts ? cur - prev : (cur - prev)/prev*100;
-      const cls = Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down';
-      const txt = isPts ? `${Math.abs(d).toFixed(1)} pts` : `${Math.abs(d).toFixed(0)}%`;
-      return `<div class="kpi-delta ${cls}">${cls==='up'?'▲':cls==='down'?'▼':'–'} ${txt} <span>${prevLabel}</span></div>`;
-    };
-    const tile = (label, value, d)=>`<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${d}</div>`;
-    const html = `<div class="kpi-grid kpi-hero">
-      ${tile('Requests', requested.length.toLocaleString('en-IN'), delta(requested.length, ppc && ppc.length))}
-      ${tile('Booked', success.length.toLocaleString('en-IN'), delta(success.length, ppc && ppc.filter(isBooked).length))}
-      ${tile('Conversion Rate', rate(requested).toFixed(1)+'%', delta(rate(requested), ppc && rate(ppc), true))}
-      ${tile('Booked Volume', fmtCr(vol(success)), delta(vol(success), ppc && vol(ppc.filter(isBooked))))}
-    </div>
-    <div class="kpi-more">
-      <span><b>Requested volume</b> ${fmtCr(reqVol)}</span>
-      <span><b>Average ticket</b> ${fmtK(avg)}</span>
-    </div>
-    ${typeof avStack==='function' ? `<div style="margin-top:16px;">${avStack([{label:'Booked', v:success.length, color:AV.good, note:`Amount|${fmtCr(vol(success))}`},{label:'Pending', v:pending.length, color:AV.warn, note:`Amount|${fmtCr(vol(pending))}`},{label:'Rejected', v:reject.length, color:AV.crit, note:`Amount|${fmtCr(vol(reject))}`}], {unit:'Requests'})}</div>` : ''}`;
+    // Outcomes. A FAILED request is either rejected by the bank (its eligibility checks)
+    // or failed (a system error on the way); the reason decides which.
+    const failedTech = c=>c.state==='FAILED' && FAIL_TECH.includes(c.failReason);
+    const rejected = pc.filter(c=>c.state==='FAILED' && !failedTech(c)), failed = pc.filter(failedTech), expired = pc.filter(c=>c.state==='EXPIRED'||c.state==='CANCELLED');
+    const html = `<div class="av-kpi" style="margin-bottom:14px;justify-content:flex-start;align-items:baseline;gap:8px;"><div class="kpi-value">${requested.length.toLocaleString('en-IN')}</div><span class="card-sub" style="margin:0;">requests · ${fmtCr(reqVol)}</span></div>
+    ${typeof avStack==='function' ? avStack([{label:'Booked', v:success.length, color:AV.good, note:`Amount|${fmtCr(vol(success))}`},{label:'Pending', v:pending.length, color:AV.warn, note:`Amount|${fmtCr(vol(pending))}`},{label:'Rejected by the bank', v:rejected.length, color:AV.crit, note:`Amount|${fmtCr(vol(rejected))}`},{label:'Failed', v:failed.length, color:'#EB6834', note:`Amount|${fmtCr(vol(failed))}`},{label:'Expired', v:expired.length, color:AV.other, note:`Amount|${fmtCr(vol(expired))}`}].filter(x=>x.v), {unit:'Requests'}) : ''}`;
     document.getElementById('businessKpiSections').innerHTML = html;
     window.anSnap = { bank, product:productFilter, requests:requested.length, booked:success.length, vol:vol(success), avg,
       prevBooked: ppc && ppc.length ? ppc.filter(isBooked).length : null, prevVol: ppc && ppc.length ? vol(ppc.filter(isBooked)) : null,
@@ -5366,7 +5364,7 @@ function renderAnalytics(){
     const errorTypeMax = errorTypeRows.length ? errorTypeRows[0][1] : 1;
     const errTot = errorTypeRows.reduce((a,r)=>a+r[1],0);
     document.getElementById('apiErrorTypesBars').innerHTML = !errorTypeRows.length ? '<p class="card-sub">No API errors for this product in this range.</p>'
-      : typeof avHBar==='function' ? avHBar(errorTypeRows.map(([type,count])=>({ label:type, v:count, note:`${Math.round(count/errTot*100)}% of errors`, tip:[type, `Errors|${count}`, `Share|${Math.round(count/errTot*100)}%`] })), { w:avW('apiErrorTypesBars', 1060), lw:240, nw:110, color:'#E34948', aria:'API errors by type' })
+      : typeof avHBar==='function' ? avHBar(errorTypeRows.map(([type,count])=>({ label:type, v:count, note:`${Math.round(count/errTot*100)}% of errors`, tip:[type, `Errors|${count}`, `Share|${Math.round(count/errTot*100)}%`] })), { w:avW('apiErrorTypesBars', 1060), lw:240, nw:110, aria:'API errors by type' })
       : errorTypeRows.map(([type,count])=>`<div class="funnel-row"><div class="funnel-label" style="width:220px;">${type}</div><div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${Math.round((count/errorTypeMax)*100)}%;background:var(--error-border);"></div></div><div class="funnel-count">${count}</div></div>`).join('');
 
     // Journey Errors Trend — same counts as the tiles above, bucketed by
@@ -5658,7 +5656,7 @@ function renderAnalytics(){
       if(deltas.length){
         const srt = deltas.sort((x,y)=>x-y), q = f=>srt[Math.min(srt.length-1, Math.floor(f*srt.length))];
         const med = q(0.5), p90 = q(0.9);
-        if(p90 >= 0.05) stageTimingRows.push({label:`${STAGE_META[from].label} → ${STAGE_META[to].label}`, med, p90});
+        if(p90 >= 0.05) stageTimingRows.push({label:`${STAGE_META[from].label} → ${STAGE_META[to].label}`, from, med, p90});
       }
     }
     const tMax = Math.max(1, ...stageTimingRows.map(r=>r.p90));
@@ -5671,6 +5669,27 @@ function renderAnalytics(){
           <div class="funnel-count" style="width:auto;min-width:150px;font-weight:500;">${hrs(r.med)} <span style="color:#667085;font-weight:400;">· ${hrs(r.p90)}</span></div>
         </div>`).join('')
       : '<p class="card-sub">Not enough cases with both timestamps yet for this product.</p>';
+
+    // Pending requests by the stage they're at: how many, how many have waited longer
+    // than 9 in 10 requests take to move on, and how long the stage usually takes.
+    const waitEl = document.getElementById('anWaiting');
+    if(waitEl){
+      const now = maxDatasetDate(), usual = Object.fromEntries(stageTimingRows.map(r=>[r.from, r]));
+      // A pending request is at the last stage it has a time for.
+      const stageOf = c=>[...order].reverse().find(st=>c.stamps && c.stamps[st]);
+      const waiting = cases.filter(c=>c.type===productFilter && !TERMINAL.includes(c.state));
+      const rows = order.map(st=>{
+        const at = waiting.filter(c=>stageOf(c)===st), u = usual[st];
+        const hrsIn = c=>{ const d = parseStamp(c.stamps[st]); return d ? (now-d)/3600000 : 0; };
+        const next = order[order.indexOf(st)+1];
+        return { st, waitFor: next ? STAGE_META[next].label : 'Booked', n:at.length, late: u ? at.filter(c=>hrsIn(c)>u.p90).length : 0, u };
+      }).filter(r=>r.n);
+      waitEl.className = 'card';
+      waitEl.innerHTML = `<p class="card-title">Where Pending Requests Are Waiting</p>
+        ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Waiting For</th><th class="num">Requests</th><th class="num" title="Waited longer than 9 in 10 requests take to move on from this stage">Waiting Longer Than Usual</th><th class="num" title="Median, and the time 9 in 10 requests move on within">Usually Moves On Within</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr style="cursor:default;"><td>${r.waitFor}</td><td class="num">${r.n.toLocaleString('en-IN')}</td><td class="num">${!r.u ? '—' : r.late ? `<b>${r.late.toLocaleString('en-IN')}</b>` : '0'}</td><td class="num">${r.u ? `${hrs(r.u.med)} <span style="color:#667085;">· ${hrs(r.u.p90)}</span>` : '—'}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="placeholder">No pending requests.</div>'}`;
+    }
 
     // Conversion by Amount Bucket — uses every case of this product
     // (unlike the funnel/time-in-stage above, not excluding settled-direct
@@ -5697,23 +5716,17 @@ function renderAnalytics(){
     // Table view of the same reasons Exceptions charts on EMI Conversions,
     // scoped to whichever product the global filter has selected.
     document.getElementById('rejectReasonsProductLabel').textContent = ' — ' + TYPE_META[productFilter].label;
-    document.getElementById('rejectReasonsSub').textContent = `Where ${TYPE_META[productFilter].label}'s Failed requests are actually failing`;
-    const rejectedCases = pcAll.filter(c=>c.state==='FAILED' && c.failReason);
-    const reasonCounts = {};
-    rejectedCases.forEach(c=>{ reasonCounts[c.failReason] = (reasonCounts[c.failReason]||0)+1; });
-    // Bar list, not a table — nominal, matches Exceptions' own "By Failure
-    // Reason" bar (same underlying reason vocabulary, same shape), rather
-    // than the same data reading as a table here and a chart there.
-    const reasonRows = Object.entries(reasonCounts).sort((a,b)=>b[1]-a[1]);
-    const reasonMax = reasonRows.length ? reasonRows[0][1] : 1;
-    document.getElementById('rejectReasonsBars').innerHTML = reasonRows.length && typeof avHBar==='function' ? avHBar(reasonRows.map(([reason,count])=>({ label:reason, v:count, note:`${Math.round(count/rejectedCases.length*100)}% of rejects`, tip:[reason, `Rejected|${count}`, `Share|${Math.round(count/rejectedCases.length*100)}%`] })), { w:avW('rejectReasonsBars', 1060), lw:320, nw:110, color:'#E34948', aria:'Rejections by reason' })
-      : reasonRows.length ? reasonRows.map(([reason,count])=>`
-      <div class="funnel-row">
-        <div class="funnel-label" style="width:340px;">${reason}</div>
-        <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${Math.round((count/reasonMax)*100)}%;background:var(--error-border);"></div></div>
-        <div class="funnel-count">${count}</div>
-        <div class="funnel-meta">${rejectedCases.length ? Math.round((count/rejectedCases.length)*100) : 0}% of rejects</div>
-      </div>`).join('') : '<p class="card-sub">No Failed requests for this product in this range.</p>';
+    // Why requests didn't book: the bank's rejections and the system failures, each with its reasons.
+    const notBooked = pcAll.filter(c=>c.state==='FAILED');
+    const group = (title, list, unit)=>{
+      if(!list.length) return '';
+      const counts = {}; list.forEach(c=>{ const k = c.failReason || 'No reason given'; counts[k] = (counts[k]||0)+1; });
+      const rows = Object.entries(counts).sort((x,y)=>y[1]-x[1]);
+      return `<div class="an-group">${title} <span>· ${list.length.toLocaleString('en-IN')}</span></div>` + avHBar(rows.map(([reason,count])=>({ label:reason, v:count, note:`${Math.round(count/list.length*100)}% of ${unit}`, tip:[reason, `Requests|${count}`, `Share|${Math.round(count/list.length*100)}%`] })), { w:avW('rejectReasonsBars', 1060), lw:320, nw:110, aria:`${title} by reason` });
+    };
+    document.getElementById('rejectReasonsBars').innerHTML = notBooked.length
+      ? group('Rejected by the bank', notBooked.filter(c=>!FAIL_TECH.includes(c.failReason)), 'rejected') + group('Failed', notBooked.filter(c=>FAIL_TECH.includes(c.failReason)), 'failed')
+      : '<p class="card-sub">No rejected or failed requests in this range.</p>';
   }
 
   // Nudge → Conversion — same journeyId grouping as Batch Creation, extended
@@ -19926,7 +19939,7 @@ function custEmiTimelineHtml(c){
 }
 
 /* =================== EMI ANALYTICS: CAMPAIGNS TAB =================== */
-/* Nudges & Incentives tab, nudges part: one ranked table of EMI nudges.
+/* Nudges tab: one ranked table of EMI nudges.
    Booking rate = booked ÷ messaged. Totals match Growth's numbers. */
 const AN_PRODUCTS = { Single:['Transaction to EMI','Auth Transaction to EMI'], Multi:['Multi-Transaction to EMI'], Outstanding:['Outstanding to EMI'] };
 let anNd = { status:'ACTIVE', src:'', channel:'', sort:'booked', all:false };
@@ -19955,7 +19968,7 @@ function renderAnCampaigns(){
   const msg = rows.reduce((n,r)=>n+r.messaged,0), avg = msg ? rows.reduce((n,r)=>n+r.booked,0)/msg : 0, max = Math.max(0, ...rows.map(r=>r.rate));
   const shown = anNd.all ? rows : rows.slice(0,10);
   const pct = x=>`${(x*100).toFixed(x<0.01?2:1)}%`;
-  const sel = (label, key, opts)=>`<select aria-label="${label}" onchange="anNd.${key}=this.value;anNd.all=false;renderAnCampaigns();renderAnLift()">${opts.map(([v,l])=>`<option value="${v}" ${anNd[key]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const sel = (label, key, opts)=>`<select aria-label="${label}" onchange="anNd.${key}=this.value;anNd.all=false;renderAnCampaigns();renderAnLift();renderAnEngage()">${opts.map(([v,l])=>`<option value="${v}" ${anNd[key]===v?'selected':''}>${l}</option>`).join('')}</select>`;
   el.innerHTML = `<div class="card"><p class="card-title">Nudge Performance</p>
     <div class="filters" style="margin:10px 0 12px;">
       ${sel('Status','status',[['ACTIVE','Active'],['ALL','All statuses']])}
@@ -19980,9 +19993,13 @@ const NUDGE_SHARE = 0.79;   // bookings that came through a nudge's link
 function anSeed(k){ const s = window.anSnap||{}; return crHash(`${s.bank}|${s.product}|${(document.getElementById('analyticsRange')||{}).value}|${k}`); }
 function anDriver(){
   const s = window.anSnap; if(!s || !s.funnel) return null;
-  const f = s.funnel, eligible = f[0].count, clicked = f[1].count, started = f[3].count, booked = f[4].count;
+  // Reaching customers (eligible, messaged), then each action the customer takes in the journey
+  // (IndusInd Journeys Figma), one event each: open the link → tick consent and tap Review and Convert →
+  // tap Verify & Proceed (sends the OTP) → verify the OTP (creates the request) → booked.
+  const f = s.funnel, eligible = f[0].count, clicked = f[1].count, otp = f[2].count, verified = f[3].count, booked = f[4].count;
   const reached = Math.max(clicked, Math.round(eligible*(0.72+(anSeed('reach')%8)/100)));
-  const steps = [['Eligible', eligible, null], ['Messaged', reached, reached/eligible], ['Clicked', clicked, clicked/reached], ['Requested', started, started/clicked], ['Booked', booked, booked/started]];
+  const agreed = Math.min(clicked, Math.round(otp/(0.7+(anSeed('agree')%15)/100)));
+  const steps = [['Eligible', eligible, null], ['Messaged', reached, reached/eligible], ['Opened Link', clicked, clicked/reached], ['Agreed to Terms', agreed, agreed/clicked], ['Requested OTP', otp, otp/agreed], ['Verified OTP', verified, verified/otp], ['Booked', booked, booked/verified]];
   const hasPrev = s.prevBooked!==null && s.prevBooked!==undefined;
   return steps.map(([l,n,r],k)=>({ label:l, n, rate:r, dPts: r===null || !hasPrev ? null : ((anSeed('d'+k)%61)-30)/10 }));
 }
@@ -19999,25 +20016,29 @@ function renderAnGrowth(){
   const tile = (l,v,d,sp)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="av-kpi"><div class="kpi-value">${v}</div>${sp||''}</div>${d}</div>`;
   el.innerHTML = `
     <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-      ${tile('EMI Booked', crAmt(s.vol), anDelta(s.vol, s.prevVol))}${tile('Bookings', crNum(s.booked), anDelta(s.booked, s.prevBooked))}${tile('Average Ticket', `₹${crNum(Math.round(s.avg))}`, anDelta(s.avg, s.prevAvg))}</div>
+      ${tile('EMI Booked', crAmt(s.vol), anDelta(s.vol, s.prevVol))}${tile('Bookings', crNum(s.booked), anDelta(s.booked, s.prevBooked))}${tile('Average Ticket', `₹${crNum(Math.round(s.avg))}`, anDelta(s.avg, s.prevAvg))}</div>`;
+  const more = document.getElementById('anGrowthMore'); if(!more) return;
+  more.innerHTML = `
     <div class="card"><p class="card-title">How Bookings Came In</p>
       ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'On their own', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
-    ${steps ? `<div class="card"><p class="card-title">From Eligible to Booked</p><p class="card-sub">How many customers reached each step, and what share of the step before.${drag ? ` Changes are ${s.prevLabel||'against the previous period'}.` : ''}</p>
-      <div class="an-tree">${steps.map((x,k)=>`${k?'<div class="an-arrow" aria-hidden="true">→</div>':''}<div class="an-step ${drag && x===drag && x.dPts<0 ? 'drag':''}">
-        <div class="an-step-label">${x.label}</div><div class="an-step-n">${crNum(x.n)}</div>
-        <div class="an-step-rate">${x.rate===null ? 'All customers' : `${(x.rate*100).toFixed(x.rate<0.1?1:0)}% of ${steps[k-1].label.toLowerCase()}`}</div>
-        ${x.dPts===null ? '<div class="kpi-delta flat">&nbsp;</div>' : `<div class="kpi-delta ${x.dPts>0?'up':x.dPts<0?'down':'flat'}">${x.dPts>0?'▲':x.dPts<0?'▼':'–'} ${Math.abs(x.dPts).toFixed(1)} pts</div>`}
-        ${drag && x===drag && x.dPts<0 ? '<div class="an-step-tag">Biggest fall</div>' : ''}</div>`).join('')}</div></div>` : ''}`;
+    ${steps ? `<div class="card"><p class="card-title">From Eligible to Booked</p><p class="card-sub">Customers at each step. The bar is the share who carried on from the step before.${drag ? ` Changes are ${s.prevLabel||'against the previous period'}.` : ''}</p>
+      ${avStepFunnel(steps)}</div>` : ''}`;
 }
 let anOppDim = 'decile';
 function anSegments(dim){
   const s = window.anSnap, steps = anDriver(); if(!s || !steps) return [];
-  const eligible = steps[0].n, booked = steps[4].n;
+  const eligible = steps[0].n, booked = steps[steps.length-1].n;
   const defs = {
     decile: Array.from({length:10},(_,d)=>[`Decile ${d}`, 1, 2.4-d*0.22, {f:'Decile',op:'is',v:String(d)}]),
     propensity: [['Propensity 9 to 10',0.12,2.6,{f:'Propensity',op:'is between',v:'9 and 10'}],['Propensity 7 to 8',0.2,1.7,{f:'Propensity',op:'is between',v:'7 and 8'}],['Propensity 4 to 6',0.33,0.9,{f:'Propensity',op:'is between',v:'4 and 6'}],['Propensity 1 to 3',0.35,0.35,{f:'Propensity',op:'is between',v:'1 and 3'}]],
     program: (PROGRAM_OPTIONS[issuerName()]||[]).slice(0,6).map((p,k)=>[p, 1+((crHash(p)%7)/7), 0.6+(crHash(p+'c')%15)/10, {f:'Program',op:'is',v:p}]),
-    ticket: [['Under ₹10,000',0.34,0.6,null],['₹10,000 to ₹25,000',0.27,1.0,null],['₹25,000 to ₹50,000',0.2,1.4,null],['₹50,000 to ₹1 lakh',0.12,1.7,null],['Over ₹1 lakh',0.07,1.2,null]],
+    ticket: [['Under ₹10,000',0.34,0.6,'is at most','10000'],['₹10,000 to ₹25,000',0.27,1.0,'is between','10000 and 25000'],['₹25,000 to ₹50,000',0.2,1.4,'is between','25000 and 50000'],['₹50,000 to ₹1 lakh',0.12,1.7,'is between','50000 and 100000'],['Over ₹1 lakh',0.07,1.2,'is at least','100000']]
+      .map(([l,w,m,op,v])=>[l,w,m,{f:'Transaction amount',op,v,days:'30'}]),
+    limit: CREDIT_LIMIT_BANDS.map((b,k)=>[b.label, [0.3,0.35,0.2,0.15][k], [0.6,1,1.3,1.6][k], {f:'Credit limit', ...(b.max===Infinity ? {op:'is at least', v:String(b.min)} : b.min ? {op:'is between', v:`${b.min} and ${b.max}`} : {op:'is at most', v:String(b.max)})}]),
+    mcc: MCC_CATEGORIES.map(m=>[m, 0.6+(crHash(m)%9)/10, 0.6+(crHash(m+'c')%12)/10, {f:'Merchant category (MCC)',op:'is',v:m,days:'30'}]),
+    // Age band and state come from the bank's file; there's no cohort filter for them.
+    age: AGE_BANDS.map((a,k)=>[a, [0.22,0.3,0.24,0.15,0.09][k], [0.8,1.2,1.3,1,0.7][k], null]),
+    state: CUSTOMER_STATES.map(st=>[st, 0.5+(crHash(st)%10)/10, 0.6+(crHash(st+'c')%12)/10, null]),
   }[dim];
   const wSum = defs.reduce((n,d)=>n+d[1],0), wmSum = defs.reduce((n,d)=>n+d[1]*d[2],0);
   const rows = defs.map(([label,w,m,filter])=>{ const e = Math.round(eligible*w/wSum), b = Math.round(booked*w*m/wmSum); return { label, e, b, conv: e ? b/e : 0, filter }; });
@@ -20025,25 +20046,32 @@ function anSegments(dim){
   rows.forEach(r=>{ r.gap = Math.max(0, Math.round(r.e*(best-r.conv))); });
   return rows.sort((a,b)=>b.gap-a.gap);
 }
-function anCreateCohort(dim, k){
-  const r = anSegments(dim)[k]; if(!r || !r.filter) return;
-  emiPush(); cohortCreate(); cw.draft.name = r.label; cw.draft.groups = [[{...r.filter}]]; cwRender();
+// Segments picked in the table become a new cohort: one group per segment, any of them matches.
+let anOppSel = [];
+function anOppToggle(label, on){ anOppSel = on ? [...new Set([...anOppSel, label])] : anOppSel.filter(x=>x!==label); renderAnOpp(); }
+function anOppToggleAll(on){ anOppSel = on ? anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label) : []; renderAnOpp(); }
+function anCreateCohort(){
+  const rows = anSegments(anOppDim).filter(r=>r.filter && anOppSel.includes(r.label)); if(!rows.length) return;
+  emiPush(); cohortCreate(); cw.draft.name = rows.length===1 ? rows[0].label : `${rows[0].label} and ${rows.length-1} more`; cw.draft.groups = rows.map(r=>[{...r.filter}]); cwRender();
+  anOppSel = [];
 }
 function renderAnOpp(){
   const el = document.getElementById('anOpp'), s = window.anSnap, steps = anDriver(); if(!el || !s || !steps) return;
-  const [E, Re, C, , B] = steps.map(x=>x.n);
-  const bucket = (l,n,sub)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value">${crNum(n)}</div><div class="card-sub" style="margin:4px 0 0;">${sub}</div></div>`;
+  const [E, Re, C] = steps.map(x=>x.n), B = steps[steps.length-1].n, os = (document.getElementById('analyticsProductFilter')||{}).value==='Outstanding';
+  if(os && (anOppDim==='ticket' || anOppDim==='mcc')) anOppDim = 'decile';
+  const pickable = anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label), sel = anOppSel.filter(l=>pickable.includes(l));
   const rows = anSegments(anOppDim), total = rows.reduce((n,r)=>n+r.b,0)/Math.max(1,rows.reduce((n,r)=>n+r.e,0)), max = Math.max(...rows.map(r=>r.conv));
-  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';renderAnOpp()">${l}</button>`;
+  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';anOppSel=[];renderAnOpp()">${l}</button>`;
   el.innerHTML = `<div class="card"><p class="card-title">Who Hasn’t Booked Yet</p>
       <div class="av-kpi" style="margin-bottom:14px;"><div class="kpi-value">${crNum(E-B)}</div><span class="card-sub" style="margin:0;">${crPctTxt((E-B)/E)} of ${crNum(E)} eligible</span></div>
       ${avStack([{label:'Never nudged', v:E-Re, color:AV.seq[1]},{label:'Nudged, didn’t click', v:Re-C, color:AV.seq[3]},{label:'Clicked, didn’t book', v:C-B, color:AV.seq[5]}], {unit:'Customers'})}</div>
-    <div class="card"><p class="card-title">Where More Bookings Can Come From</p><p class="card-sub">Possible extra bookings: what each segment would add if it booked at the rate of the best segment.</p>
-      <div class="cr-segs">${seg('decile','Decile')}${seg('propensity','Propensity')}${seg('program','Program')}${seg('ticket','Ticket Size')}</div>
-      <div class="table-wrap"><table class="ac-table"><thead><tr><th>Segment</th><th class="num">Eligible</th><th class="num">Booked</th><th>Booking Rate</th><th class="num">Possible Extra Bookings</th><th></th></tr></thead>
-      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;"><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.b)}</td>
+    <div class="card"><div class="an-card-head"><p class="card-title">Where More Bookings Can Come From</p>
+      <button class="btn primary small" ${sel.length ? '' : 'disabled'} onclick="anCreateCohort()">Create Cohort${sel.length ? ` (${sel.length})` : ''}</button></div><p class="card-sub">Possible extra bookings: what each segment would add if it booked at the rate of the best segment.</p>
+      <div class="cr-segs">${seg('decile','Decile')}${seg('propensity','Propensity')}${seg('program','Program')}${seg('limit','Credit Limit')}${os ? '' : seg('ticket','Ticket Size')+seg('mcc','Merchant Category')}${seg('age','Age Band')}${seg('state','State')}</div>
+      <div class="table-wrap"><table class="ac-table"><thead><tr><th class="an-chk">${pickable.length ? `<input type="checkbox" aria-label="Select all segments" ${sel.length && sel.length===pickable.length ? 'checked' : ''} onchange="anOppToggleAll(this.checked)">` : ''}</th><th>Segment</th><th class="num">Eligible</th><th class="num">Booked</th><th>Booking Rate</th><th class="num">Possible Extra Bookings</th></tr></thead>
+      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;" class="${sel.includes(r.label)?'an-sel':''}"><td class="an-chk">${r.filter ? `<input type="checkbox" aria-label="Select ${escIncentiveText(r.label)}" ${sel.includes(r.label)?'checked':''} onchange="anOppToggle(${escIncentiveText(JSON.stringify(r.label))}, this.checked)">` : `<input type="checkbox" disabled title="No cohort filter for this segment">`}</td><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.b)}</td>
         <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td>
-        <td class="num"><b>${crNum(r.gap)}</b></td><td>${r.filter?`<button class="cg-back" onclick="anCreateCohort('${anOppDim}',${k})">Create cohort</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+        <td class="num"><b>${crNum(r.gap)}</b></td></tr>`).join('')}</tbody></table></div>
 </div>`;
 }
 // Incentive lift: a count of results first, then the five that moved most.
@@ -20060,8 +20088,7 @@ function renderAnLift(){
   const list = all.filter(x=>!anLiftUi.result || x.r.result===anLiftUi.result).sort((a,b)=>anLiftUi.result==='Control is higher' ? (a.r.diff||0)-(b.r.diff||0) : (b.r.diff||0)-(a.r.diff||0));
   const shown = anLiftUi.all ? list : list.slice(0,5);
   const chip = ([k,l])=>`<button class="cr-seg ${anLiftUi.result===k?'on':''}" aria-pressed="${anLiftUi.result===k}" onclick="anLiftUi.result=anLiftUi.result==='${k}'?'':'${k}';anLiftUi.all=false;renderAnLift()">${l} · ${count(k)}</button>`;
-  el.innerHTML = `<div class="section-heading">Incentives</div>
-    <div class="card"><p class="card-title">Incentive Lift</p><p class="card-sub">Customers who booked an EMI, with the incentive (test) and without it (control).</p>
+  el.innerHTML = `<div class="card"><p class="card-title">Incentive Lift</p><p class="card-sub">Customers who booked an EMI, with the incentive (test) and without it (control).</p>
     ${all.length ? `<div class="cr-segs">${RES.map(chip).join('')}</div>
     <div class="table-wrap"><table><thead><tr><th>Incentive</th><th>Applies To</th><th class="num">Conversion, Test</th><th class="num">Conversion, Control</th><th class="num">Difference</th></tr></thead>
     <tbody>${shown.map(({h,i,r})=>{ const lift = r.diff===null ? '—' : `${r.diff>0?'+':''}${(r.diff*100).toFixed(1)} pts`, res = RES.find(x=>x[0]===r.result);
@@ -20069,6 +20096,72 @@ function renderAnLift(){
         <td class="num">${cgPct(r.testRate)}</td><td class="num">${cgPct(r.controlRate)}</td><td class="num"><b>${lift}</b></td></tr>`; }).join('') || `<tr><td colspan="5"><div class="placeholder">None.</div></td></tr>`}</tbody></table></div>
     ${list.length > 5 ? `<button class="cg-back" style="margin-top:10px;" onclick="anLiftUi.all=!anLiftUi.all;renderAnLift()">${anLiftUi.all ? 'Show top 5' : `View all ${list.length}`}</button>` : ''}`
     : '<div class="placeholder">No incentive with a control group for these filters.</div>'}</div>`;
+}
+
+// Engagement: how customers move through the journey, built from the journey's events
+// (link opened, each step, errors), the same events the Growth funnel counts.
+function renderAnEngage(){
+  const s = window.anSnap, steps = anDriver(); if(!s || !steps || !document.getElementById('anChFunnel')) return;
+  const at = l=>steps.find(x=>x.label===l).n, R = k=>anSeed(k);
+  const opened = at('Opened Link'), agreed = at('Agreed to Terms'), otp = at('Requested OTP'), verified = at('Verified OTP'), booked = at('Booked');
+  const pct = (a,b)=>b ? `${(a/b*100).toFixed(a/b<0.1?1:0)}%` : '—';
+
+  // Funnel by channel: each step split across channels; better channels keep more customers at every step.
+  const CH = [['WhatsApp',0.4,1.12,'WHATSAPP'],['SMS',0.34,1,'SMS'],['Email',0.14,0.8,'EMAIL'],['RCS',0.12,1.05,'RCS']];
+  const totals = [opened, agreed, otp, verified, booked];
+  const byCh = CH.map(([name,w,m,code])=>({ name, code, n: totals.map((t,k)=>{ const sum = CH.reduce((a,c)=>a+c[1]*Math.pow(c[2],k),0); return Math.round(t*w*Math.pow(m,k)/sum); }) }));
+  // Each cell: share of the channel's customers who carried on to that step. Darker = better within the column.
+  const COLS = [['Agreed to Terms',0,1],['Requested OTP',1,2],['Verified OTP',2,3],['Booked',3,4],['Opened to Booked',0,4]];
+  const shadeCell = (v, col)=>{ const vals = byCh.map(c=>c.n[col[2]]/c.n[col[1]]), lo = Math.min(...vals), hi = Math.max(...vals), t = hi>lo ? (v-lo)/(hi-lo) : 0.5, i = Math.round(t*3)+1; return { bg:AV.seq[i], fg: i>=3 ? '#fff' : '#101828' }; };
+  const chTable = `<div class="av an-cg" role="img" aria-label="Share who carried on at each step, by channel">
+    <div class="an-cg-h">Channel</div><div class="an-cg-h num">Opened Link</div>${COLS.map(([l],k)=>`<div class="an-cg-h${k===4?' tot':''}">${k===4 ? l : '→ '+l}</div>`).join('')}
+    ${byCh.map(c=>`<div class="an-cg-c"><button class="an-cg-link${anNd.channel===c.code?' on':''}" title="Show this channel's nudges" onclick="anNd.channel=anNd.channel==='${c.code}'?'':'${c.code}';anNd.all=false;renderAnCampaigns();renderAnEngage();document.getElementById('anCampaigns').scrollIntoView({behavior:'smooth',block:'start'})">${c.name}</button></div><div class="an-cg-c num">${crNum(c.n[0])}</div>${COLS.map((col,k)=>{ const v = c.n[col[2]]/c.n[col[1]], sh = shadeCell(v, col);
+      return `<div class="an-cg-v${k===4?' tot':''}" style="background:${sh.bg};color:${sh.fg}" ${avTip([`${c.name} · ${col[0]}`, `Carried on|${pct(c.n[col[2]],c.n[col[1]])}`, `Customers|${crNum(c.n[col[2]])} of ${crNum(c.n[col[1]])}`], sh.bg)}>${pct(c.n[col[2]],c.n[col[1]])}</div>`; }).join('')}`).join('')}</div>
+    <div class="an-heat-key">Lower ${AV.seq.slice(1,5).map(c=>`<i style="background:${c}"></i>`).join('')} Higher <span style="margin-left:6px;">· within each column</span></div>`;
+
+  // Time between steps, from each customer's event times.
+  const dur = m=>m<1 ? `${Math.round(m*60)} sec` : m<60 ? `${Math.round(m)} min` : m<48*60 ? `${(m/60).toFixed(m<600?1:0)} hr` : `${(m/1440).toFixed(1)} days`;
+  const TT = [['Messaged','Opened Link',95+R('t1')%60,1080+R('t1b')%300],['Opened Link','Agreed to Terms',2.5+(R('t2')%20)/10,2200+R('t2b')%900],['Agreed to Terms','Requested OTP',0.4+(R('t3')%5)/10,3+R('t3b')%4],['Requested OTP','Verified OTP',0.6+(R('t4')%6)/10,4+R('t4b')%5]];
+  const ttTable = `<div class="an-tl">${TT.map(([a,,med,p90],k)=>`<div class="an-tl-node">${a}</div><div class="an-tl-gap"><b>${dur(med)}</b><span>9 in 10 within ${dur(p90)}</span></div>`).join('')}<div class="an-tl-node">${TT[TT.length-1][1]}</div></div>`;
+
+  // What happened after the link opened: went on, left, or hit an error screen.
+  const ERR = [['Link expired',0.38],['Not eligible',0.27],['No eligible transactions',0.2],['Account or card blocked',0.15]];
+  const errors = Math.round(opened*(0.05+(R('err')%4)/100)), left = Math.max(0, opened-agreed-errors);
+  const errRows = ERR.map(([l,w])=>({ label:l, v:Math.round(errors*w) }));
+
+  // Visits a customer made before agreeing.
+  const VIS = [['1 visit',0.6],['2 visits',0.21],['3 visits',0.1],['4 visits',0.05],['5 or more',0.04]];
+
+  const put = (id, html)=>{ const c = document.getElementById(id); if(c){ c.className = 'card'; c.innerHTML = html; } };
+  const bw = id=>avW(id, 1060)-50;
+  put('anChFunnel', `<p class="card-title">Funnel by Channel</p><p class="card-sub">Share who carried on at each step, by the channel of the nudge they opened.</p>${chTable}`);
+  put('anConvDay', `<p class="card-title">Opened to Verified, by Day</p><p class="card-sub">Share of customers who opened the link and verified the OTP.</p><div class="lc" id="anConvTrend"></div>`);
+  put('anSteps', `<p class="card-title">Time Between Steps</p><p class="card-sub">Median time from one step to the next.</p>${ttTable}`);
+  put('anAfterOpen', `<p class="card-title">After Opening the Link</p>
+      ${avStack([{label:'Agreed to terms', v:agreed, color:AV.blue},{label:'Left without agreeing', v:left, color:AV.other},{label:'Saw an error', v:errors, color:'#EB6834'}], {unit:'Customers'})}
+      <div class="an-group" style="margin-top:20px;">Errors <span>· ${crNum(errors)}</span></div>
+      ${avHBar(errRows.map(r=>({ ...r, note:`${pct(r.v,errors)} of errors`, tip:[r.label, `Customers|${crNum(r.v)}`] })), { w:bw('anAfterOpen'), lw:220, nw:110, aria:'Errors after opening the link' })}`);
+  put('anVisits', `<p class="card-title">Visits Before Agreeing</p><p class="card-sub">How many times customers opened the link before they agreed to the terms.</p>
+      ${avHBar(VIS.map(([l,w])=>({ label:l, v:Math.round(agreed*w), note:`${Math.round(w*100)}% of customers`, tip:[l, `Customers|${crNum(Math.round(agreed*w))}`] })), { w:bw('anVisits'), lw:120, nw:130, keepOrder:true, aria:'Visits before agreeing' })}`);
+  put('anHeatCard', `<p class="card-title">When Customers Open the Link</p><p class="card-sub">Link opens by day and hour.</p><div id="anHeat"></div>`);
+
+  // Daily opened-to-verified rate.
+  const labels = window.anDayLabels || [], base = opened ? verified/opened*100 : 0;
+  lineChart('anConvTrend', { labels, height:200, empty:'No link opens in this range.',
+    series:[{ name:'Opened to verified', color:'#0A66EF', values:labels.map((_,i)=>+(base*(0.8+(crHash(s.bank+s.product+'cv'+i)%40)/100)).toFixed(2)) }],
+    fmt:v=>v.toFixed(1)+'%', tickFmt:v=>v.toFixed(1)+'%' });
+
+  // Opens by weekday and hour: busy late morning and evening, quiet at night.
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], HOUR = [1,0.5,0.3,0.2,0.2,0.4,1.2,2.6,4,5.2,6.4,7,6.8,6,5.2,4.8,5,5.6,6.6,7.8,8.6,7.4,5,2.4];
+  const wsum = HOUR.reduce((a,b)=>a+b,0)*7;
+  const cell = (d,h)=>Math.round(opened*HOUR[h]*(d>=5?1.15:1)*(0.85+(crHash(s.bank+d+'h'+h)%30)/100)/wsum);
+  const grid = DAYS.map((_,d)=>HOUR.map((__,h)=>cell(d,h))), hMax = Math.max(1, ...grid.flat());
+  const shade = v=>!v ? '#F2F4F7' : AV.seq[Math.min(AV.seq.length-1, Math.floor(v/hMax*AV.seq.length))];
+  const hh = h=>`${String(h).padStart(2,'0')}:00`;
+  document.getElementById('anHeat').innerHTML = `<div class="av an-heat" role="img" aria-label="Link opens by day and hour">
+    <span></span>${HOUR.map((_,h)=>`<span style="justify-content:center;">${h%3===0?String(h).padStart(2,'0'):''}</span>`).join('')}
+    ${DAYS.map((d,di)=>`<span>${d}</span>${grid[di].map((v,h)=>`<i style="background:${shade(v)}" ${avTip([`${d}, ${hh(h)} to ${hh((h+1)%24)}`, `Opened|${crNum(v)}`], AV.blue)}></i>`).join('')}`).join('')}</div>
+    <div class="an-heat-key">Fewer ${['#F2F4F7',...AV.seq].map(c=>`<i style="background:${c}"></i>`).join('')} More</div>`;
 }
 
 /* =================== EMI ANALYTICS: CHARTS ===================
@@ -20186,8 +20279,8 @@ function avDonut(rows, o={}){
   const arc = (a1,a2)=>{ const p = (a,r)=>`${C+r*Math.cos(a)},${C+r*Math.sin(a)}`, big = a2-a1>Math.PI ? 1 : 0; return `M${p(a1,R)}A${R},${R} 0 ${big} 1 ${p(a2,R)}L${p(a2,r0)}A${r0},${r0} 0 ${big} 0 ${p(a1,r0)}Z`; };
   const segs = list.map((r,k)=>{ const a1 = a0, a2 = a0 + r.volume/tot*Math.PI*2 - (list.length>1?0.0001:0); a0 = a1 + r.volume/tot*Math.PI*2;
     return `<g ${avTip([r.label, `Sent|${avN(r.volume)} · ${avPct(r.volume,tot)}`, `Booked|${avN(r.booked)} · ${avPct(r.booked,r.volume)}`], AV.cat[k%AV.cat.length])}><path class="m" d="${list.length>1?arc(a1,a2):arc(-Math.PI/2, Math.PI*1.4999)}" fill="${AV.cat[k%AV.cat.length]}" stroke="#fff" stroke-width="2"/></g>`; }).join('');
-  return `<div class="av-donut"><svg class="av" viewBox="0 0 180 180" role="img" aria-label="Share of nudges sent by channel">${segs}
-      <text x="${C}" y="${C-2}" text-anchor="middle" class="av-big">${avN(tot)}</text><text x="${C}" y="${C+16}" text-anchor="middle" class="av-sub">sent</text></svg>
+  return `<div class="av-donut"><svg class="av" viewBox="0 0 180 180" role="img" aria-label="Requests by nudge channel">${segs}
+      <text x="${C}" y="${C-2}" text-anchor="middle" class="av-big">${avN(tot)}</text><text x="${C}" y="${C+16}" text-anchor="middle" class="av-sub">requests</text></svg>
     <table class="av-tbl"><thead><tr><th>Channel</th><th class="num">Share</th><th class="num">Booked</th></tr></thead><tbody>
       ${list.map((r,k)=>`<tr><td><i class="av-key" style="background:${AV.cat[k%AV.cat.length]}"></i>${avEsc(r.label)}</td><td class="num">${avPct(r.volume,tot)}</td><td class="num">${avPct(r.booked,r.volume)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -20223,14 +20316,27 @@ const AV_CUTS = {
 
 // Horizontal bars over categories (Studio R-T4): no track, rounded data end, value at the bar's end.
 function avHBar(rows, o={}){
-  const W = o.w||1060, lw = o.lw||240, nw = o.nw||170, rh = 30, bh = 16, list = o.keepOrder ? rows : rows.slice().sort((a,b)=>b.v-a.v), H = list.length*rh, max = Math.max(1, ...list.map(r=>r.v)), span = W-lw-nw-(o.vw||72), color = o.color||AV.blue;
+  const W = o.w||1060, lw = o.lw||240, nw = o.nw||170, rh = 30, bh = 16, list = o.keepOrder ? rows : rows.slice().sort((a,b)=>b.v-a.v), H = list.length*rh, max = Math.max(1, ...list.map(r=>r.v)), span = W-lw-(o.vw||72)-(list.some(r=>r.note) ? Math.min(nw,150) : 0), color = o.color||AV.blue;
   return `<svg class="av" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${avEsc(o.aria||'')}"><line x1="${lw}" x2="${lw}" y1="0" y2="${H}" stroke="${AV.axis}"/>
     ${list.map((r,k)=>{ const y = k*rh+rh/2, w = Math.max(2, r.v/max*span); return `<g ${avTip(r.tip||[r.label], color)}>
       <rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
       <text x="${lw-12}" y="${y+4}" text-anchor="end" class="av-lbl">${avEsc(r.label)}</text>
       <path class="m" d="M${lw},${y-bh/2}H${lw+w-4}Q${lw+w},${y-bh/2} ${lw+w},${y-bh/2+4}V${y+bh/2-4}Q${lw+w},${y+bh/2} ${lw+w-4},${y+bh/2}H${lw}Z" fill="${color}"/>
-      <text x="${lw+w+8}" y="${y+4}" class="av-val">${avEsc(r.vLabel||avN(r.v))}</text>
-      ${r.note ? `<text x="${W}" y="${y+4}" text-anchor="end" class="av-sub">${avEsc(r.note)}</text>` : ''}</g>`; }).join('')}</svg>`;
+      <text x="${lw+w+8}" y="${y+4}" class="av-val">${avEsc(r.vLabel||avN(r.v))}${r.note ? `<tspan class="av-sub" dx="8">${avEsc(r.note)}</tspan>` : ''}</text></g>`; }).join('')}</svg>`;
+}
+
+// Step funnel: one row per step, with the count and a bar for the share who carried on from the
+// step before, so a steep funnel still reads (a bar sized by count would vanish after the first drop).
+// The step that keeps the fewest is marked. Optional dPts: change in that share against the last period.
+function avStepFunnel(steps){
+  const rated = steps.filter(x=>x.rate!==null), worst = rated.length ? rated.reduce((a,b)=>b.rate<a.rate?b:a) : null;
+  const pc = r=>`${(r*100).toFixed(r<0.1?1:0)}%`;
+  return `<div class="av an-sf" role="img" aria-label="Customers at each step and the share who carried on">${steps.map((x,k)=>{
+    const lost = x.rate===null ? 0 : steps[k-1].n - x.n, isW = x===worst;
+    return `<div class="an-sf-row${isW?' worst':''}" ${avTip([x.label, `Customers|${avN(x.n)}`, x.rate===null ? '' : `Carried on|${pc(x.rate)} of ${steps[k-1].label.toLowerCase()}`, x.rate===null ? '' : `Dropped|${avN(lost)}`], AV.blue)}>
+      <div class="an-sf-l">${avEsc(x.label)}</div><div class="an-sf-n">${avN(x.n)}</div>
+      <div class="an-sf-t">${x.rate===null ? '<span class="an-sf-start">Start</span>' : `<span class="m an-sf-b" style="width:${Math.max(1.5, x.rate*100)}%"></span>`}</div>
+      <div class="an-sf-r">${x.rate===null ? '' : `<b>${pc(x.rate)}</b> carried on`}${x.dPts==null ? '' : ` <span class="kpi-delta ${x.dPts>0?'up':x.dPts<0?'down':'flat'}" style="display:inline;margin:0;">${x.dPts>0?'▲':x.dPts<0?'▼':'–'} ${Math.abs(x.dPts).toFixed(1)} pts</span>`}${isW ? '<span class="an-sf-tag">Biggest drop</span>' : ''}</div></div>`; }).join('')}</div>`;
 }
 
 // KPI sparkline, as Studio's big-number cards: a grey line, the latest point in blue.
@@ -20242,7 +20348,7 @@ function avSpark(vals, o={}){
     <circle cx="${X(last)}" cy="${Y(vals[last])}" r="3" fill="${AV.blue}"/></svg>`;
 }
 
-(function hookAnalytics(){ const orig = renderAnalytics; renderAnalytics = function(){ const r = orig.apply(this, arguments); try{ renderAnGrowth(); renderAnOpp(); renderAnCampaigns(); renderAnLift(); }catch(e){ console.error(e); } return r; }; })();
+(function hookAnalytics(){ const orig = renderAnalytics; renderAnalytics = function(){ const r = orig.apply(this, arguments); try{ renderAnGrowth(); renderAnEngage(); renderAnOpp(); renderAnCampaigns(); renderAnLift(); }catch(e){ console.error(e); } return r; }; })();
 (function hookCustomer(){ const orig = renderCustomer; renderCustomer = function(){ const r = orig.apply(this, arguments);
   const root = document.getElementById('custViewRoot'), first = root && root.querySelector('.card'); if(first) first.insertAdjacentHTML('afterend', custEmiTimelineHtml(custCurrent())); return r; }; })();
 
