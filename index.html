@@ -1649,6 +1649,20 @@
   .an-tl-gap::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #B6D5F8;}
   .an-tl-gap b{position:relative;background:#fff;padding:0 6px;font-size:14px;color:#101828;font-variant-numeric:tabular-nums;transform:translateY(-12px);}
   .an-tl-gap span{position:relative;background:#fff;padding:0 6px;font-size:11.5px;color:#667085;white-space:nowrap;transform:translateY(10px);}
+  .crumb-link{cursor:pointer;color:var(--blue-cta);} .crumb-link:hover{text-decoration:underline;}
+  .pn-count{font-size:12px;color:var(--gray-500);text-align:right;margin-top:4px;} .pn-err{font-size:12px;color:var(--error-text);margin-top:4px;}
+  .pn-phone{background:linear-gradient(160deg,#1F2937,#374151);border-radius:24px;padding:28px 14px 40px;max-width:360px;margin:4px auto;}
+  .pn-card{background:rgba(255,255,255,.92);border-radius:16px;padding:12px 14px;font-size:13px;color:#101828;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+  .pn-app{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#475467;letter-spacing:.02em;margin-bottom:6px;} .pn-icon{width:18px;height:18px;border-radius:5px;background:#0A66EF;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;} .pn-now{margin-left:auto;font-weight:400;}
+  .pn-title{font-weight:600;margin-bottom:2px;word-break:break-word;} .pn-msg{color:#344054;word-break:break-word;}
+  .pn-img{margin-top:10px;height:120px;border-radius:10px;background:#E4E7EC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#667085;padding:0 10px;text-align:center;word-break:break-all;}
+  .pn-cta{margin-top:10px;border-top:1px solid #E4E7EC;padding-top:8px;color:#0A66EF;font-weight:600;font-size:12.5px;}
+  .comms-helper{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:10px;padding:5px 10px;border-radius:43px;background:#F5F5F5;font-size:12px;font-weight:500;color:var(--gray-600);} .comms-helper b{color:#101828;font-weight:500;}
+  .comms-var-menu{position:absolute;z-index:20;left:0;right:0;top:100%;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--gray-200);border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.08);padding:4px 0;}
+  .comms-var-g{font-size:11px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px 4px;} .comms-var-i{padding:6px 12px;font-size:13px;cursor:pointer;font-family:ui-monospace,monospace;} .comms-var-i:hover{background:var(--gray-50);}
+  .comms-prev-toggle{display:inline-flex;border:1px solid var(--gray-300);border-radius:8px;overflow:hidden;margin-bottom:12px;} .comms-prev-toggle button{border:0;background:#fff;padding:6px 14px;font:500 13px/1 inherit;cursor:pointer;color:var(--gray-700);} .comms-prev-toggle button.on{background:#EEF4FF;color:#0A66EF;}
+  .comms-prev{width:100%;height:520px;border:1px solid var(--gray-200);border-radius:8px;background:#fff;display:block;} .comms-prev.mobile{width:375px;max-width:100%;margin:0 auto;}
+  .comms-editor{border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;} .comms-editor-h{background:#1F2937;color:#E5E7EB;font-size:12px;font-weight:600;padding:8px 12px;} .comms-editor pre{margin:0;padding:12px;background:#111827;color:#D1D5DB;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto;}
   .an-heat{display:grid;grid-template-columns:36px repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:#667085;}
   .an-heat > span{display:flex;align-items:center;} .an-heat > i{height:20px;border-radius:3px;display:block;}
   .an-heat-key{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:#667085;} .an-heat-key i{width:14px;height:12px;border-radius:3px;display:block;}
@@ -2431,11 +2445,11 @@
     <div class="filters" id="commsFilters"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:24%">Template Name</th><th>Template Category</th><th>Status</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
+        <thead><tr><th>ID</th><th style="width:22%">Template Name</th><th>Template Category</th><th>Status</th><th>Issuer</th><th>Channel Type</th><th>Created On</th><th>Vendor</th><th>Account Name</th><th style="width:40px"></th></tr></thead>
         <tbody id="commsListBody"></tbody>
       </table>
     </div>
-    <p class="card-sub" id="commsListCount" style="margin-top:10px;"></p>
+    <div id="commsListCount"></div>
   </div>
 </div>
 
@@ -3258,7 +3272,7 @@ const LAST = ['Sharma','Verma','Iyer','Reddy','Kapoor','Menon','Chawla','Bhatia'
 // (EMI Analytics) actually has something to page through in the demo.
 const IBL_CAMPAIGNS = ['Festive EMI Push','Electronics Category Push','Furniture Category Push','Multi-Txn Consolidation','OS-to-EMI Cross-sell','Travel Category Push','Dining Category Push','Education Category Push','High-Ticket Retention Push','Weekend Flash EMI','Grocery Category Push','Home Appliances Push'];
 const YES_CAMPAIGNS = ['Settled Txn Nudge','OS Cross-sell','Multi Consolidation Pilot','Healthcare Category Push','Travel Season Push','Electronics Festive Push','First EMI Nudge','Lapsed Customer Win-back'];
-const CHANNELS = ['SMS','WhatsApp','PWA','Email','RCS'];
+const CHANNELS = ['SMS','WhatsApp','PWA','Email','RCS','Push'];
 
 function pick(arr,n){ return arr[n % arr.length]; }
 
@@ -3739,7 +3753,7 @@ CASES.push(...generateSettledDirectIBLCases(700));
     c.creditLimit = Math.round((lo + roll(k+'|limitv')*(hi-lo-1000))/1000)*1000;
     // PWA visits come without a nudge; the messaging channels get realistic shares.
     if(c.channel && c.channel!=='PWA'){
-      c.channel = draw(['WhatsApp','SMS','Email','RCS'], [.42,.36,.12,.1], [.63,.55,.44,.59], ok, roll(c.id+'|ch'));
+      c.channel = draw(['WhatsApp','SMS','Email','RCS','Push'], [.38,.32,.11,.09,.1], [.63,.55,.44,.59,.6], ok, roll(c.id+'|ch'));
       if(c.nudge) c.nudge.channel = c.channel;
     }
   });
@@ -5459,7 +5473,7 @@ function renderAnalytics(){
 
   // By-channel — donut of share of nudges sent, conv. rate in the legend
   // (a rate can't be a pie slice, it doesn't sum to a whole).
-  const CHANNELS = ['SMS','WhatsApp','PWA','Email','RCS'];
+  const CHANNELS = ['SMS','WhatsApp','PWA','Email','RCS','Push'];
   const channelRows = CHANNELS.map(ch=>{
     const cc = filteredCases.filter(c=>c.channel===ch);
     const sent = cc.filter(c=>c.nudge.sent!=='—').length;
@@ -5905,8 +5919,8 @@ const NUDGE_VARIANTS = [
 ];
 // Real render order is EMAIL, SMS, RCS, WHATSAPP — and only EMAIL is
 // Title-case in the real app, the rest render as their raw all-caps values.
-const COMM_CHANNELS = ['EMAIL','SMS','RCS','WHATSAPP'];
-const CHANNEL_LABELS = {EMAIL:'Email', SMS:'SMS', RCS:'RCS', WHATSAPP:'WHATSAPP'};
+const COMM_CHANNELS = ['EMAIL','SMS','RCS','WHATSAPP','PUSH'];
+const CHANNEL_LABELS = {EMAIL:'Email', SMS:'SMS', RCS:'RCS', WHATSAPP:'WHATSAPP', PUSH:'Push Notification'};
 
 // Real, exhaustive delivery-status vocabulary from the comms vendor
 // (Bifrost) callbacks — common statuses apply regardless of channel, the
@@ -8887,7 +8901,7 @@ function renderNudgeCommConfigModal(){
         ${selectedTemplate ? cpPickedTemplateHint(selectedTemplate) : nudgeTemplateGoneHint(s.templateId)}
         ${!templates.length ? `<div class="f-hint">No enabled ${ch} templates for this account. Create one in Comms. Templates, or enable one.</div>` : ''}
       </div>
-      ${s.showPreview && selectedTemplate ? `<div class="card" style="background:var(--gray-25);box-shadow:none;margin-bottom:16px;">${selectedTemplate.message||selectedTemplate.body||''}</div>` : ''}
+      ${s.showPreview && selectedTemplate ? (selectedTemplate.channelType==='PUSH' ? `<div style="margin-bottom:16px;">${pushPreviewHtml(selectedTemplate)}</div>` : `<div class="card" style="background:var(--gray-25);box-shadow:none;margin-bottom:16px;">${selectedTemplate.message||selectedTemplate.body||''}</div>`) : ''}
       ${selectedTemplate ? `
         <div class="toggle-row"><div><div class="toggle-row-label">Enable Tracking</div><div class="toggle-row-sub">Add information to links in the template for advanced tracking</div></div>
         <div class="toggle ${s.tracking?'on':''}" onclick="nudgeCommModalState.tracking=!nudgeCommModalState.tracking;renderNudgeCommConfigModal()"></div></div>
@@ -9505,6 +9519,8 @@ const TEST_EXAMPLES = { customerFirstName:'Asha', customerLastName:'Rao', email:
   benefitName:'Welcome Benefit', benefitOutcomeValue:'500', pointsRedeemed:'2,000', pointsAvailable:'6,450', merchantName:'Amazon', txnRef:'RD-88213',
   'current-month':'December', 'current-date':'15 Dec 2026' };
 const TEST_MOBILE_CHANNELS = ['SMS','WHATSAPP','RCS'];
+// A push goes to an app install, so a push test goes to test customers' account IDs, not to typed numbers.
+const TEST_ACCOUNT_CHANNELS = ['PUSH'];
 let testComm = null;
 function testCommChannels(b){ return Object.keys((b&&b.configured)||{}).filter(k=>b.configured[k]); }
 function testVarsIn(text){ const out = []; String(text||'').replace(/\$\{\s*([A-Za-z0-9_.\-]+)\s*\}/g, (m,v)=>{ if(!out.includes(v)) out.push(v); return m; }); return out; }
@@ -9572,10 +9588,11 @@ function testCommParts(){
   const t = testComm;
   const part = (ch, name, text, tpl)=>{ const zip = !!(tpl && tpl.contentUrl && !tpl.body && !text);
     return { channel:ch, name, text, zip, vars: zip ? (tpl.zipPlaceholders||[]) : testVarsIn(text), status: tpl ? tplStatus(tpl) : 'ENABLED' }; };
-  if(t.ctx==='template'){ const d = t.tpl; return [part(d.channelType, d.name, d.channelType==='EMAIL' ? (d.body||d.message||'') : (d.message||''), d)]; }
+  const textOf = d=>d.channelType==='EMAIL' ? (d.body||d.message||'') : d.channelType==='PUSH' ? [d.title, d.message, d.deepLink].filter(Boolean).join('\n') : (d.message||'');
+  if(t.ctx==='template'){ const d = t.tpl; return [part(d.channelType, d.name, textOf(d), d)]; }
   const b = testBlocks()[t.block];
   return testCommChannels(b).map(ch=>{ const c = b.configured[ch], tpl = COMMS_TEMPLATES.find(x=>x.id===c.templateId);
-    return part(ch, c.templateName || (tpl&&tpl.name) || CHANNEL_LABELS[ch], c.message || (tpl ? (tpl.channelType==='EMAIL' ? (tpl.body||tpl.message||'') : (tpl.message||'')) : ''), tpl); });
+    return part(ch, c.templateName || (tpl&&tpl.name) || CHANNEL_LABELS[ch], c.message || (tpl ? textOf(tpl) : ''), tpl); });
 }
 // The real-accounts test runs the nudge's workflow, which the nudge engine
 // allows only before the nudge goes live.
@@ -9589,12 +9606,12 @@ function testAccountsBlock(){
 function testAccountsAllowed(){ return !testAccountsBlock(); }
 function openTestComm(blockIdx){
   const blocks = testBlocks().map((b,i)=>i).filter(i=>testCommChannels(testBlocks()[i]).length);
-  testComm = { tab:'send', ctx:'nudge', block: blockIdx!=null ? blockIdx : blocks[0], blocks, mode: testAccountsAllowed() ? 'accounts' : 'sample', file:null, err:'', mobiles:'', emails:'', values:{}, tried:false };
+  testComm = { tab:'send', ctx:'nudge', block: blockIdx!=null ? blockIdx : blocks[0], blocks, mode: testAccountsAllowed() ? 'accounts' : 'sample', file:null, err:'', mobiles:'', emails:'', accountIds:'', values:{}, tried:false };
   renderTestComm();
 }
 function openTemplateTest(tpl){
   cwizTestRef = tpl.id;
-  testComm = { tab:'send', ctx:'template', tpl, mode:'sample', file:null, err:'', mobiles:'', emails:'', values:{}, tried:false };
+  testComm = { tab:'send', ctx:'template', tpl, mode:'sample', file:null, err:'', mobiles:'', emails:'', accountIds:'', values:{}, tried:false };
   renderTestComm();
 }
 function testCommPick(input){
@@ -9611,7 +9628,8 @@ const testEmailOk = e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function testSampleErrors(){
   const t = testComm, parts = testCommParts(), e = {};
   const needMobile = parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)), needEmail = parts.some(p=>p.channel==='EMAIL');
-  const ms = testList(t.mobiles), es = testList(t.emails);
+  const ms = testList(t.mobiles), es = testList(t.emails), as = testList(t.accountIds), needAcct = parts.some(p=>TEST_ACCOUNT_CHANNELS.includes(p.channel));
+  if(needAcct){ if(!as.length) e.accountIds = 'Enter at least one account ID.'; else if(as.length>TEST_MAX_RECIPIENTS) e.accountIds = `Up to ${TEST_MAX_RECIPIENTS} account IDs.`; }
   if(needMobile){ if(!ms.length) e.mobiles = 'Enter at least one mobile number.'; else if(ms.some(m=>!testMobileOk(m))) e.mobiles = `Not a valid mobile number: ${ms.find(m=>!testMobileOk(m))}`; else if(ms.length>TEST_MAX_RECIPIENTS) e.mobiles = `Up to ${TEST_MAX_RECIPIENTS} mobile numbers.`; }
   if(needEmail){ if(!es.length) e.emails = 'Enter at least one email address.'; else if(es.some(x=>!testEmailOk(x))) e.emails = `Not a valid email address: ${es.find(x=>!testEmailOk(x))}`; else if(es.length>TEST_MAX_RECIPIENTS) e.emails = `Up to ${TEST_MAX_RECIPIENTS} email addresses.`; }
   const vars = [...new Set(parts.flatMap(p=>p.vars))];
@@ -9641,9 +9659,9 @@ function testCommSend(){
   t.tried = true;
   if(Object.keys(testSampleErrors()).length){ renderTestComm(); return; }
   const parts = testCommParts();
-  const n = (parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)) ? testList(t.mobiles).length : 0) + (parts.some(p=>p.channel==='EMAIL') ? testList(t.emails).length : 0);
+  const n = (parts.some(p=>TEST_MOBILE_CHANNELS.includes(p.channel)) ? testList(t.mobiles).length : 0) + (parts.some(p=>p.channel==='EMAIL') ? testList(t.emails).length : 0) + (parts.some(p=>TEST_ACCOUNT_CHANNELS.includes(p.channel)) ? testList(t.accountIds).length : 0);
   const ref = t.ctx==='template' ? { source:'template', refId:t.tpl.id } : { source:'nudge', refId:testNudgeRef() };
-  testRecord(parts.flatMap(p=>(p.channel==='EMAIL' ? testList(t.emails) : testList(t.mobiles)).map(r=>Object.assign({ way:'sample', channel:p.channel, recipient:r }, ref))));
+  testRecord(parts.flatMap(p=>(p.channel==='EMAIL' ? testList(t.emails) : TEST_ACCOUNT_CHANNELS.includes(p.channel) ? testList(t.accountIds) : testList(t.mobiles)).map(r=>Object.assign({ way:'sample', channel:p.channel, recipient:r }, ref))));
   showToast(`Test sent to ${n} recipient${n>1?'s':''}`); Object.assign(t, { tab:'log', tried:false }); renderTestComm();
 }
 function renderTestComm(){
@@ -9685,6 +9703,8 @@ function renderTestComm(){
       : `
         ${needMobile ? `<div class="f-group"><label class="f-label">Mobile Numbers</label><input class="f-input" value="${escIncentiveText(t.mobiles)}" placeholder="e.g. 9876543210, 9812345678" oninput="testComm.mobiles=this.value;testLiveErrors()">
           <div class="f-hint" id="test-err-mobiles" style="color:var(--error-text);">${err.mobiles||''}</div></div>` : ''}
+        ${parts.some(p=>TEST_ACCOUNT_CHANNELS.includes(p.channel)) ? `<div class="f-group"><label class="f-label">Account IDs</label><div class="f-hint" style="margin:0 0 6px;">Push goes to the app, so use test customers whose app is installed.</div><input class="f-input" value="${escIncentiveText(t.accountIds||'')}" placeholder="e.g. ACC-778107, ACC-778215" oninput="testComm.accountIds=this.value;testLiveErrors()">
+          <div class="f-hint" id="test-err-accountIds" style="color:var(--error-text);">${err.accountIds||''}</div></div>` : ''}
         ${needEmail ? `<div class="f-group"><label class="f-label">Email Addresses</label><input class="f-input" value="${escIncentiveText(t.emails)}" placeholder="e.g. asha@example.com, ravi@example.com" oninput="testComm.emails=this.value;testLiveErrors()">
           <div class="f-hint" id="test-err-emails" style="color:var(--error-text);">${err.emails||''}</div></div>` : ''}
         <div class="f-group"><label class="f-label">Placeholder Values</label>
@@ -9702,7 +9722,7 @@ function renderTestComm(){
 function testLiveErrors(){
   if(!testComm || !testComm.tried) return;
   const e = testSampleErrors();
-  ['mobiles','emails'].forEach(k=>{ const el = document.getElementById('test-err-'+k); if(el) el.textContent = e[k]||''; });
+  ['mobiles','emails','accountIds'].forEach(k=>{ const el = document.getElementById('test-err-'+k); if(el) el.textContent = e[k]||''; });
 }
 /* ---- test log: every test send, kept apart from real sends ----
    One row per recipient per channel (sample values) or per uploaded file
@@ -11846,7 +11866,7 @@ let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, sear
     JOURNEY_BATCHES.push(b); created.push(b);
   });
   // Nudges: several per cohort, plus some for the entire base.
-  const ch = ['SMS','WHATSAPP','EMAIL','RCS'];
+  const ch = ['SMS','WHATSAPP','EMAIL','RCS','PUSH'];
   const std = [['Convert your recent purchase','Transaction amount','Greater than or equal to','5000','7'],['Weekend reminder','Transaction amount','Greater than or equal to','2000','3'],['Last days of your EMI offer','Active EMI on the transaction','Equals','false','30'],
     ['Big purchase this week','Transaction amount','Greater than or equal to','25000','7'],['Split your statement','Outstanding amount','Greater than or equal to','10000',null],['Before your due date','Outstanding amount','Greater than or equal to','5000',null],
     ['Pay your bill in parts','Outstanding amount','Greater than or equal to','3000',null],['High balance this month','Outstanding amount','Greater than or equal to','50000',null],['Last day before your due date','Outstanding amount','Greater than or equal to','5000',null],['Statement reminder','Outstanding amount','Greater than or equal to','2000',null],['Electronics purchase','Merchant category','Is','Electronics','14'],['Second reminder','Transaction amount','Greater than or equal to','2000','14'],
@@ -11907,14 +11927,14 @@ let rulesUi = { setId:'', tab:'txn', editing:null, draft:null, create:null, sear
         : [['Convert your recent purchase','Transaction amount','5000'],['Weekend reminder','Transaction amount','2500'],['Big purchase this week','Transaction amount','25000'],['Your EMI offer ends soon','Transaction amount','2500']])
     .forEach(([title,attr,val],j)=>NUDGES.push({ id:`ND-${97000+n++}`, triggerType:'standard', nudgeType:'SYSTEM', emi:true, startFrom:b.id, name:title, description:'',
       scopeType:'Issuer', scopeName:`${Y} (All Programs)`, issuer:Y, programs:[], startDate:start, endDate:end, status: st==='COMPLETED' ? 'EXPIRED' : st==='SCHEDULED' ? 'SCHEDULED' : (j===3 ? 'PENDING_REVIEW' : 'ACTIVE'),
-      labels:['EMI'], createdBy:by, createdOn:start, variant:null, channels:[['SMS','WHATSAPP','EMAIL','RCS'][(k+j)%4]],
+      labels:['EMI'], createdBy:by, createdOn:start, variant:null, channels:[['SMS','WHATSAPP','EMAIL','RCS','PUSH'][(k+j)%5]],
       commBlocks:[{name:'Send', sendDate:'2026-09-01', sendTime:'11:00', configured:{}}],
       conditions:[{entity: os ? 'Outstanding to EMI' : 'Transaction to EMI', attribute:attr, operator:'Greater than or equal to', value:val, ...(os?{}:{window:'7'})}] }));
   });
   [['Eligible purchase — convert to EMI','Transaction to EMI'],['Statement generated — split your bill','Outstanding to EMI'],['EMI booked','Transaction to EMI'],['EMI request failed','Transaction to EMI'],['OTP not completed — continue your EMI','Transaction to EMI']]
     .forEach(([title,prod],j)=>NUDGES.push({ id:`EV-${97500+j}`, triggerType:'event-based', nudgeType:'SYSTEM', emi:true, startFrom:'ALL', name:title, description:'',
       scopeType:'Issuer', scopeName:`${Y} (All Programs)`, issuer:Y, programs:[], startDate:'01 Aug 2026', endDate:'Ongoing', status:'ACTIVE', labels:['EMI'], createdBy:'Simran Kaur', createdOn:'28 Jul 2026',
-      channels:[['SMS','WHATSAPP'][j%2]], userBaseMode:'All Customers', eventCategory:'Transaction Events', eventType:'Transaction', delayType:'Immediate', delay:'0', delayUnit:'minutes', emiProduct:prod,
+      channels:[['SMS','WHATSAPP','PUSH'][j%3]], userBaseMode:'All Customers', eventCategory:'Transaction Events', eventType:'Transaction', delayType:'Immediate', delay:'0', delayUnit:'minutes', emiProduct:prod,
       conditions:[{entity:prod, attribute: prod==='Outstanding to EMI' ? 'Outstanding amount' : 'Transaction amount', operator:'Greater than or equal to', value:'2500'}] }));
   REPORTS.push({ id:'RPT-Y1', issuer:'YES', name:'Daily bookings file', description:'Every EMI booked the day before.', cohorts:['BATCH-5800','BATCH-5802'], window:'active', start:'', end:'',
     columns:[['hf_loan_reference_number','Loan Reference'],['bank_unique_id','Account Number'],['plan_code','Plan Code'],['loan_amount','Loan Amount'],['tenure','Tenure'],['emi','EMI'],['emi_booking_confirmation_date','Confirmed On']],
@@ -13749,9 +13769,9 @@ function tplToggleItem(t, after){
   const on = tplStatus(t)==='ENABLED';
   return `<div class="dropdown-menu-item" onclick="tplSetStatus('${t.id}','${on?'DISABLED':'ENABLED'}','${after}')">${on?'Disable':'Enable'}</div>`;
 }
-const CP_CHANNELS = ['SMS','WHATSAPP','EMAIL','RCS'];
+const CP_CHANNELS = ['SMS','WHATSAPP','EMAIL','RCS','PUSH'];
 const CP_COLUMNS = ['ALL', ...CP_CHANNELS];
-const CP_CHANNEL_LABELS = { ALL:'All channels', SMS:'SMS', WHATSAPP:'WhatsApp', EMAIL:'Email', RCS:'RCS' };
+const CP_CHANNEL_LABELS = { ALL:'All channels', SMS:'SMS', WHATSAPP:'WhatsApp', EMAIL:'Email', RCS:'RCS', PUSH:'Push Notification' };
 const CP_PERIODS = [['day','a day','daily'],['week','a week','weekly']];
 
 const ISSUERS = [
@@ -13885,8 +13905,9 @@ function renderIssuerView(){
 function openCategoryTemplates(catId){
   const issuer = ISSUERS.find(x=>x.id===issuerState.id).name;
   const used = COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.messageCategory===catId);
-  commsState = { tab:CHANNEL_TABS.find(ch=>used.some(t=>t.channelType===ch.v)).v, namePrefix:'', issuer, vendor:'', account:'',
+  commsState = { tab:CHANNEL_TABS.find(ch=>used.some(t=>t.channelType===ch.v)).v, namePrefix:'', issuer, vendors:[], accounts:[], status:'',
     category:cpPolicy(issuer).categories.find(c=>c.id===catId).name };
+  listReset('comms');
   switchPage('comms-list');
 }
 function cpTemplatesUsing(issuer, catId){ return COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.messageCategory===catId).length; }
@@ -14079,8 +14100,8 @@ function renderPolicySettings(i){
    list/create/view (channel tabs, Issuer→Account→Name progressive reveal,
    per-channel Configure modal, default variable list).
    ========================================================================= */
-const CHANNEL_TABS = [{v:'SMS',l:'SMS'},{v:'EMAIL',l:'Email'},{v:'RCS',l:'RCS'},{v:'WHATSAPP',l:'WhatsApp'}];
-const CHANNEL_CONFIG_LABELS = {SMS:'SMS', EMAIL:'E-mail', RCS:'RCS', WHATSAPP:'WhatsApp'};
+const CHANNEL_TABS = [{v:'SMS',l:'SMS'},{v:'EMAIL',l:'Email'},{v:'RCS',l:'RCS'},{v:'WHATSAPP',l:'WhatsApp'},{v:'PUSH',l:'Push Notification'}];
+const CHANNEL_CONFIG_LABELS = {SMS:'SMS', EMAIL:'E-mail', RCS:'RCS', WHATSAPP:'WhatsApp', PUSH:'Push Notification'};
 const VENDOR_OPTIONS = {'IndusInd Bank (IBL)':'Karix', 'Yes Bank':'Gupshup'};
 // The first 40 are from communication-template/constants.js's own templateVariables.
 // The list here used to be a 17-entry subset, so two thirds of the real
@@ -14478,56 +14499,138 @@ function renderCustomerComms(){
     <div class="pagination">${paginationHtml(page, Math.ceil(list.length/CUST_PAGE), 'custCommsGoto')}</div>`;
 }
 
-let commsState = { tab:'SMS', namePrefix:'', issuer:'IndusInd Bank (IBL)', vendor:'', account:'', category:'', status:'' };
-function commsFilterChange(k,v){ commsState[k]=v; renderCommsList(); }
-function commsSwitchTab(v){ commsState.tab=v; renderCommsList(); }
+/* ============ COMMUNICATION TEMPLATES — matches ironbank-face
+   communicationHub/communication-template (list [type]/page, create layout +
+   createCommunicationTemplate + addCommunicationModal, viewCommunicationTemplate).
+   Additions on top of live: Status (Enabled/Disabled), Template Category and
+   Message Limits, Send Test, the issuer pill. ============ */
+let commsState = { tab:'SMS', namePrefix:'', issuer:'IndusInd Bank (IBL)', vendors:[], accounts:[], category:'', status:'' };
+// Vendor template fields, as bifrost's FieldType defines them (displayName, description, placeholder).
+const COMMS_VENDOR_FIELDS = {
+  SMS: [{ f:'dltTemplateId', label:'DLT Template ID', desc:'TRAI DLT registry template ID for SMS content', ph:'Enter DLT template ID' }],
+  EMAIL: [{ f:'subject', label:'E-mail Subject', desc:'Enter the E-mail subject', ph:'Enter subject line' }],
+  WHATSAPP: [{ f:'whatsappMessageFormat', label:'WhatsApp Message Format', desc:'Select the format of WhatsApp message', ph:'Select WhatsApp message format', options:WHATSAPP_TEMPLATE_TYPES }],
+  RCS: [],
+};
+// Whether a vendor's config has a url field: only then can an Email body be uploaded as a .zip.
+const COMMS_VENDOR_HAS_URL = { Karix:true, Gupshup:false };
+// Push Notification (BRD section 9): title, message, CTA label and deep link, all required, plus one image.
+// Character limits aren't set yet, so the fields show a count only.
+const PUSH_FIELDS = [
+  { f:'title', label:'Title', desc:'Shown in bold at the top of the notification', ph:'Enter title', count:true },
+  { f:'ctaButtonLabel', label:'CTA Button Label', desc:'Label text for the button on the notification', ph:'Enter CTA button label' },
+  { f:'deepLink', label:'Deep Link', desc:'Where the button opens. A URL, or a link variable such as ${shortUrl}', ph:'Enter deep link' },
+];
+const PUSH_IMAGE = { label:'Upload Image', description:'One image. Supported Types: .jpg, .jpeg, .png' };
+function pushLinkOk(v){ v = (v||'').trim(); return /^https?:\/\/\S+$/.test(v) || /^\$\{[A-Za-z0-9_]+\}/.test(v); }
+function pushReady(c){ return !!((c.title||'').trim() && (c.message||'').trim() && (c.ctaButtonLabel||'').trim() && pushLinkOk(c.deepLink)); }
+// How the notification looks on a phone. Variables show as written.
+function pushPreviewHtml(t){
+  const issuer = (t.partnerName||'').replace(/ Bank.*/,'').toUpperCase() || 'BANK';
+  return `<div class="pn-phone"><div class="pn-card">
+    <div class="pn-app"><span class="pn-icon">${escIncentiveText(issuer.slice(0,1))}</span>${escIncentiveText(issuer)} BANK<span class="pn-now">now</span></div>
+    <div class="pn-title">${escIncentiveText(t.title||'Title')}</div>
+    <div class="pn-msg">${escIncentiveText(t.message||'Message')}</div>
+    ${t.imageUrl ? `<div class="pn-img">${ic('file')}<span>${escIncentiveText(t.imageFileName||'image')}</span></div>` : ''}
+    ${t.ctaButtonLabel ? `<div class="pn-cta">${escIncentiveText(t.ctaButtonLabel)}</div>` : ''}
+  </div></div>`;
+}
+// Push Notification templates (BRD: PN_Title, PN_Subtitle, PN_CTA_Name, PN_Deeplink, one image).
+COMMS_TEMPLATES.push(
+  { id:'CT-3410', messageCategory:'PROMOTIONAL', name:'EMI Offer Push', channelType:'PUSH', partnerName:'IndusInd Bank (IBL)', vendorName:'Adobe Campaign', accountName:'IBL-Adobe-Push', createdOn:'02 Dec 2026, 11:20',
+    title:'Split your ${merchantName} purchase', message:'Hi ${customerFirstName}, convert your purchase into easy EMIs in 2 taps.', ctaButtonLabel:'Convert Now', deepLink:'${shortUrl}', imageUrl:'https://cdn.example.com/emi_offer.jpg', imageFileName:'Hyperface_EMI_OFFER_PNIMAGE.jpg' },
+  { id:'CT-3411', messageCategory:'PROMOTIONAL', name:'Card Upgrade Push', channelType:'PUSH', partnerName:'Yes Bank', vendorName:'Adobe Campaign', accountName:'YBL-Adobe-Push', createdOn:'24 Sep 2026, 12:00',
+    title:'Pick up where you left off!', message:"Don't wait to elevate your lifestyle! Upgrade your YES BANK Credit Card today", ctaButtonLabel:'Upgrade Now', deepLink:'https://irisbyyesbank.page.link/midas?CardsNavigators/CreditCard/CCUpgrade:true', imageUrl:'https://cdn.example.com/cc_upgrade.jpg', imageFileName:'Hyperface_CC_WELCOME_PN_20260924_120000_PNIMAGE.jpg' });
+// Seed data: fill the vendor fields and a vendor config id the way the API returns them.
+COMMS_TEMPLATES.forEach(t=>{
+  if(t.channelType==='SMS' && !t.dltTemplateId) t.dltTemplateId = '1107' + String(Math.abs(hashCode(t.id))).padStart(15,'0').slice(-15);
+  if(t.channelType==='EMAIL' && !t.subject) t.subject = t.name;
+  if(t.channelType==='WHATSAPP' && !t.whatsappMessageFormat) t.whatsappMessageFormat = 'TEXT';
+  if(!t.vendorConfigId) t.vendorConfigId = 'vc_' + (Math.abs(hashCode(t.vendorName+t.accountName))%900000+100000);
+});
+function commsChLabel(ch){ return ch==='EMAIL' ? 'Email' : ch==='PUSH' ? 'Push Notification' : ch; }
+// Accounts for an issuer and channel, each with its own vendor (the vendor comes from the account).
+function commsAccounts(issuer, ch){
+  const seen = {}, out = [];
+  COMMS_TEMPLATES.filter(t=>t.partnerName===issuer && t.channelType===ch).forEach(t=>{ if(!seen[t.accountName]){ seen[t.accountName] = 1; out.push({ name:t.accountName, vendor:t.vendorName, configId:t.vendorConfigId }); } });
+  if(!out.length && issuer){ const v = VENDOR_OPTIONS[issuer] || 'Karix'; out.push({ name:`${issuer.split(' ')[0]}-${v}-${ch==='EMAIL'?'Mktg':'Txns'}`, vendor:v, configId:'vc_'+(Math.abs(hashCode(issuer+ch))%900000+100000) }); }
+  return out;
+}
+function commsFilterChange(k,v){
+  commsState[k]=v; listReset('comms'); renderCommsList();
+  if(k==='namePrefix'){ const el = document.querySelector('#commsFilters input[type=text]'); if(el){ el.focus(); el.setSelectionRange(v.length, v.length); } }
+}
+function commsSwitchTab(v){ commsState = { tab:v, namePrefix:'', issuer:commsState.issuer, vendors:[], accounts:[], category:'', status:'' }; listReset('comms'); renderCommsList(); }
+function commsAddMulti(k, v){ if(!v) return; commsState[k] = commsState[k].includes(v) ? commsState[k].filter(x=>x!==v) : [...commsState[k], v]; listReset('comms'); renderCommsList(); }
+function commsClearFilters(){ commsState = { tab:commsState.tab, namePrefix:'', issuer:commsState.issuer, vendors:[], accounts:[], category:'', status:'' }; listReset('comms'); renderCommsList(); }
+function commsDelete(id, after){
+  const i = COMMS_TEMPLATES.findIndex(x=>x.id===id); if(i<0) return;
+  const ch = COMMS_TEMPLATES[i].channelType; COMMS_TEMPLATES.splice(i,1);
+  if(after==='view'){ commsState.tab = ch; switchPage('comms-list'); }
+  renderCommsList(); showToast(`${ch} template deleted successfully`);
+}
+// All Filters: a drawer with Vendor and Account Name, each a list of checkboxes; Reset and Apply.
+function commsOpenAllFilters(){
+  commsState.staged = { vendors:[...commsState.vendors], accounts:[...commsState.accounts] };
+  const inTab = COMMS_TEMPLATES.filter(t=>t.channelType===commsState.tab && t.partnerName===commsState.issuer);
+  const cb = (key, v)=>`<label><input type="checkbox" ${commsState.staged[key].includes(v)?'checked':''} onchange="const a=commsState.staged['${key}'];this.checked?a.push(${escIncentiveText(JSON.stringify(v))}):a.splice(a.indexOf(${escIncentiveText(JSON.stringify(v))}),1)"> ${escIncentiveText(v)}</label>`;
+  const acc = (title, key, vals)=>vals.length ? `<details class="off-filter-acc" open><summary>${title}${ic('chevdown')}</summary><div class="body">${vals.map(v=>cb(key, v)).join('')}</div></details>` : '';
+  openSideDrawer(`<div class="sd-head"><div class="sd-title">Filter by</div><button class="drawer-close" onclick="closeSideDrawer()">×</button></div>
+    <div class="sd-body">${acc('Vendor','vendors',[...new Set(inTab.map(t=>t.vendorName))])}${acc('Account Name','accounts',[...new Set(inTab.map(t=>t.accountName))])}</div>
+    <div class="sd-foot"><button class="btn secondary" onclick="commsState.vendors=[];commsState.accounts=[];closeSideDrawer();listReset('comms');renderCommsList()">Reset</button><button class="btn primary" onclick="commsState.vendors=commsState.staged.vendors;commsState.accounts=commsState.staged.accounts;commsState.namePrefix='';closeSideDrawer();listReset('comms');renderCommsList()">Apply</button></div>`, Math.max(360, Math.round(window.innerWidth*0.25)));
+}
 function renderCommsList(){
-  document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${commsState.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
-  const filtersDisabled = !!commsState.namePrefix;
-  // The issuer is the list's scope, always set, so it does not lock the search.
-  const searchDisabled = !!(commsState.vendor||commsState.account||commsState.category||commsState.status);
+  const S = commsState;
+  document.getElementById('commsTabs').innerHTML = CHANNEL_TABS.map(t=>`<div class="nlist-tab ${S.tab===t.v?'active':''}" onclick="commsSwitchTab('${t.v}')">${t.l}</div>`).join('');
+  // As live: typing a name locks the filters, and any filter locks the search. The issuer is the list's scope, so it locks neither.
+  const filtersDisabled = !!S.namePrefix;
+  const searchDisabled = !!(S.vendors.length||S.accounts.length||S.category||S.status);
   const issuers = [...new Set(COMMS_TEMPLATES.map(t=>t.partnerName))];
-  const vendors = [...new Set(COMMS_TEMPLATES.map(t=>t.vendorName))];
-  const accounts = [...new Set(COMMS_TEMPLATES.map(t=>t.accountName))];
-  // Categories belong to an issuer, so the filter lists that issuer's when one is picked.
-  const categories = [...new Set(ISSUERS.filter(i=>!commsState.issuer||i.name===commsState.issuer).flatMap(i=>cpPolicy(i.name).categories.map(c=>c.name)))];
+  const inTab = COMMS_TEMPLATES.filter(t=>t.channelType===S.tab && t.partnerName===S.issuer);
+  const categories = cpPolicy(S.issuer).categories.map(c=>c.name);
+  const multi = (key, label, vals)=>vals.length ? `<select aria-label="Filter by ${label}" ${filtersDisabled?'disabled':''} onchange="commsAddMulti('${key}',this.value)"><option value="">${S[key].length ? `${escIncentiveText(S[key][0])}${S[key].length>1?` + ${S[key].length-1} more`:''}` : label}</option>${vals.map(v=>`<option value="${escIncentiveText(v)}">${S[key].includes(v)?'✓ ':''}${escIncentiveText(v)}</option>`).join('')}</select>` : '';
   document.getElementById('commsFilters').innerHTML = `
-    ${issuerPillHtml(commsState.issuer || DEFAULT_ISSUER, issuers, "commsState.category='';commsFilterChange('issuer',this.value)")}
-    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('vendor',this.value)"><option value="">Vendor</option>${vendors.map(v=>`<option ${commsState.vendor===v?'selected':''}>${v}</option>`).join('')}</select>
-    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('account',this.value)"><option value="">Account Name</option>${accounts.map(a=>`<option ${commsState.account===a?'selected':''}>${a}</option>`).join('')}</select>
-    <select ${filtersDisabled?'disabled':''} onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${escIncentiveText(c)}" ${commsState.category===c?'selected':''}>${escIncentiveText(c)}</option>`).join('')}<option value="__unset" ${commsState.category==='__unset'?'selected':''}>Not set</option></select>
-    <select ${filtersDisabled?'disabled':''} aria-label="Status" onchange="commsFilterChange('status',this.value)"><option value="">Status</option>${Object.entries(TPL_STATUS).map(([k,v])=>`<option value="${k}" ${commsState.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
-    <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${commsState.namePrefix}" oninput="commsFilterChange('namePrefix',this.value)">
-    ${(commsState.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsState={tab:commsState.tab,namePrefix:'',issuer:commsState.issuer,vendor:'',account:'',category:'',status:''};renderCommsList();">Clear Filters</button>` : ''}`;
+    ${issuerPillHtml(S.issuer || DEFAULT_ISSUER, issuers, "commsState.category='';commsState.vendors=[];commsState.accounts=[];commsFilterChange('issuer',this.value)")}
+    ${multi('vendors','Vendor',[...new Set(inTab.map(t=>t.vendorName))])}
+    ${multi('accounts','Account Name',[...new Set(inTab.map(t=>t.accountName))])}
+    <select ${filtersDisabled?'disabled':''} aria-label="Template Category" onchange="commsFilterChange('category',this.value)"><option value="">Template Category</option>${categories.map(c=>`<option value="${escIncentiveText(c)}" ${S.category===c?'selected':''}>${escIncentiveText(c)}</option>`).join('')}<option value="__unset" ${S.category==='__unset'?'selected':''}>Not set</option></select>
+    <select ${filtersDisabled?'disabled':''} aria-label="Status" onchange="commsFilterChange('status',this.value)"><option value="">Status</option>${Object.entries(TPL_STATUS).map(([k,v])=>`<option value="${k}" ${S.status===k?'selected':''}>${v.label}</option>`).join('')}</select>
+    <button class="off-allf" ${filtersDisabled?'disabled':''} onclick="commsOpenAllFilters()">${ic('sliders')}All Filters</button>
+    ${(S.namePrefix||searchDisabled) ? `<button class="btn secondary small" onclick="commsClearFilters()">Clear Filters</button>` : ''}
+    <input type="text" ${searchDisabled?'disabled':''} placeholder="${searchDisabled?'Clear other filters to enable search':'Search by Template Name'}" value="${escIncentiveText(S.namePrefix)}" oninput="commsFilterChange('namePrefix',this.value)">`;
 
-  const list = COMMS_TEMPLATES.filter(t=> t.channelType===commsState.tab
-    && (!commsState.namePrefix || t.name.toLowerCase().includes(commsState.namePrefix.toLowerCase()))
-    && (!commsState.issuer || t.partnerName===commsState.issuer)
-    && (!commsState.vendor || t.vendorName===commsState.vendor)
-    && (!commsState.account || t.accountName===commsState.account)
-    && (!commsState.status || tplStatus(t)===commsState.status)
-    && (!commsState.category || (commsState.category==='__unset' ? cpTemplateCategory(t).unset : !cpTemplateCategory(t).unset && cpTemplateCategory(t).cat.name===commsState.category)));
-  document.getElementById('commsListCount').textContent = `${list.length} template${list.length===1?'':'s'}`;
-  document.getElementById('commsListBody').innerHTML = list.map(t=>`
-    <tr onclick="openCommsView('${t.id}')">
-      <td><b>${t.name}</b></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td>${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
-      <td onclick="event.stopPropagation()">
+  const list = inTab.filter(t=>(!S.namePrefix || t.name.toLowerCase().includes(S.namePrefix.toLowerCase()))
+    && (!S.vendors.length || S.vendors.includes(t.vendorName))
+    && (!S.accounts.length || S.accounts.includes(t.accountName))
+    && (!S.status || tplStatus(t)===S.status)
+    && (!S.category || (S.category==='__unset' ? cpTemplateCategory(t).unset : !cpTemplateCategory(t).unset && cpTemplateCategory(t).cat.name===S.category)));
+  const pg = listPage('comms', list, renderCommsList, 10);
+  const wrap = document.getElementById('commsListBody').closest('.table-wrap');
+  const empty = !COMMS_TEMPLATES.some(t=>t.channelType===S.tab && t.partnerName===S.issuer);
+  wrap.style.display = empty ? 'none' : '';
+  document.getElementById('commsListCount').outerHTML = `<div id="commsListCount">${empty ? `<div class="placeholder" style="padding:48px 16px;text-align:center;">${ic('file')}<div style="font-weight:600;color:#101828;margin-top:10px;">No templates to display</div><div style="margin:4px 0 16px;">Add template to automate communication</div><button class="btn primary" onclick="openCommsCreate()">+ Create Template</button></div>` : pg.foot}</div>`;
+  document.getElementById('commsListBody').innerHTML = pg.rows.map(t=>`
+    <tr style="cursor:default;">
+      <td class="mono" style="white-space:nowrap;">${t.id}</td>
+      <td><a href="#" class="tbl-link" onclick="event.preventDefault();openCommsView('${t.id}')"><b>${escIncentiveText(t.name)}</b></a></td><td>${cpCategoryBadge(t)}</td><td>${tplStatusBadge(t)}</td><td>${t.partnerName}</td><td>${t.channelType}</td><td style="white-space:nowrap;">${t.createdOn}</td><td>${t.vendorName}</td><td>${t.accountName}</td>
+      <td>
         <div class="dropdown-wrap">
           <div class="dropdown-trigger" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
           <div class="dropdown-menu">
             <div class="dropdown-menu-item" onclick="openCommsEdit('${t.id}')">Edit</div>
             <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${t.id}'))">Send Test</div>
             ${tplToggleItem(t,'list')}
-            <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${t.id}');COMMS_TEMPLATES.splice(i,1);renderCommsList();}">Delete</div>
+            <div class="dropdown-menu-item danger" onclick="commsDelete('${t.id}','list')">Delete</div>
           </div>
         </div>
       </td>
-    </tr>`).join('') || `<tr><td colspan="9"><div class="placeholder">No templates to display. Add template to automate communication.</div></td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="10"><div class="placeholder">No templates match these filters.</div></td></tr>`;
 }
 
 let cwiz = null;
 function openCommsCreate(){
-  cwiz = { isEdit:false, draft:{ id:null, status:'ENABLED', channelType:commsState.tab, partnerName:'', accountName:'', name:'', vendorName:'', message:'', body:'', whatsappMessageFormat:'TEXT', mediaUrl:'', mediaFileName:'', configured:false } };
+  cwiz = { isEdit:false, draft:{ id:null, status:'ENABLED', channelType:commsState.tab, partnerName:commsState.issuer||'', accountName:'', name:'', vendorName:'', vendorConfigId:'', message:'', body:'', subject:'', dltTemplateId:'', contentUrl:'', whatsappMessageFormat:'', mediaUrl:'', mediaFileName:'', configured:false } };
+  commsAutoAccount();
   switchPage('comms-create'); renderCommsCreate();
 }
 function openCommsEdit(id){
@@ -14536,6 +14639,23 @@ function openCommsEdit(id){
   switchPage('comms-create'); renderCommsCreate();
 }
 function cField(k,v){ cwiz.draft[k]=v; }
+// As live: one account for the issuer and channel is picked for you.
+function commsAutoAccount(){
+  const d = cwiz.draft, accs = commsAccounts(d.partnerName, d.channelType);
+  if(accs.length===1) commsPickAccount(accs[0].name, true);
+}
+// Picking an account sets its vendor, and clears the channel configuration.
+function commsPickAccount(name, quiet){
+  const d = cwiz.draft, a = commsAccounts(d.partnerName, d.channelType).find(x=>x.name===name);
+  d.accountName = a ? a.name : ''; d.vendorName = a ? a.vendor : ''; d.vendorConfigId = a ? a.configId : '';
+  commsClearConfig();
+  if(!quiet) renderCommsCreate();
+}
+function commsClearConfig(){
+  const d = cwiz.draft;
+  ['message','body','subject','dltTemplateId','contentUrl','whatsappMessageFormat','mediaUrl','mediaFileName','title','ctaButtonLabel','deepLink','imageUrl','imageFileName'].forEach(k=>d[k]='');
+  d.zipPlaceholders = []; d.configured = false;
+}
 function commsMessageLimitsHtml(d){
   const policy = cpPolicy(d.partnerName);
   const cat = policy.categories.find(c=>c.id===d.messageCategory);
@@ -14558,164 +14678,190 @@ function commsDltWarning(d, policy, cat){
   if(!cpIsNeverLimited(cat) && policy.quiet.on) return '';
   return `<div class="wiz-warn cp-warn" style="margin-top:8px;">Registered with DLT as Promotional. Operators will hold it at night whatever its category here.</div>`;
 }
+function commsCanSave(d){ return !!(d.partnerName && d.accountName && (d.name||'').trim() && d.messageCategory); }
 function renderCommsCreate(){
   const d = cwiz.draft;
   const ch = CHANNEL_CONFIG_LABELS[d.channelType];
+  const issuers = cwiz.isEdit ? [d.partnerName] : Object.keys(PROGRAM_OPTIONS);
+  const accs = cwiz.isEdit ? [{ name:d.accountName }] : commsAccounts(d.partnerName, d.channelType);
+  // A field with one option shows as a read-only box, as live does.
+  const pick = (label, sub, opts, val, onchange)=>`<div class="f-group"><label class="f-label">${label}</label><div class="f-hint" style="margin:0 0 6px;">${sub}</div>
+    ${opts.length===1 ? `<div style="background:var(--gray-100);color:var(--gray-700);display:flex;align-items:center;height:36px;padding:0 12px;border:1px solid var(--gray-300);border-radius:8px;font-size:14px;">${escIncentiveText(opts[0])}</div>`
+      : `<select class="f-input" onchange="${onchange}"><option value="">Select</option>${opts.map(o=>`<option ${val===o?'selected':''}>${escIncentiveText(o)}</option>`).join('')}</select>`}</div>`;
   document.getElementById('commsCreateRoot').innerHTML = `
-    <div class="crumb">Communication Template / ${ch} / ${cwiz.isEdit?'Edit Template':'New Template'}</div>
-    <h1 class="page-title" style="margin-bottom:20px;">${cwiz.isEdit?'Edit Template':'New Template'}</h1>
-    <div style="max-width:640px;padding-bottom:90px;">
-      <div class="f-group"><label class="f-label">Issuer</label><div class="f-hint" style="margin:0 0 6px;">Select the Issuer</div>
-        <select class="f-input" onchange="cField('partnerName',this.value);cField('accountName','');cField('messageCategory','');cField('vendorName',VENDOR_OPTIONS[this.value]||'');renderCommsCreate()">
-          <option value="">Select issuer</option>${Object.keys(PROGRAM_OPTIONS).map(i=>`<option ${d.partnerName===i?'selected':''}>${i}</option>`).join('')}
-        </select>
-      </div>
-      ${d.partnerName ? `<div class="f-group"><label class="f-label">Account Name</label><div class="f-hint" style="margin:0 0 6px;">Select the account name</div>
-        <select class="f-input" onchange="cField('accountName',this.value);renderCommsCreate()">
-          <option value="">Select account</option><option ${d.accountName===d.partnerName.split(' ')[0]+'-'+d.vendorName+'-Txns'?'selected':''}>${d.partnerName.split(' ')[0]}-${d.vendorName}-Txns</option>
-        </select>
-        ${d.accountName?`<span class="badge gray" style="margin-top:8px;">Vendor: ${d.vendorName}</span>`:''}
-      </div>` : ''}
-      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${d.name||''}" oninput="cField('name',this.value)" onchange="renderCommsCreate()" placeholder="Enter Template Name"></div>` : ''}
-      ${d.name ? `
+    <div class="crumb"><span class="crumb-link" onclick="commsState.tab='${d.channelType}';listReset('comms');switchPage('comms-list')">Communication Template</span> &gt; <span class="crumb-link" onclick="commsState.tab='${d.channelType}';listReset('comms');switchPage('comms-list')">${commsChLabel(d.channelType)}</span> &gt; ${cwiz.isEdit?'Edit Template':'New Template'}</div>
+    <div style="max-width:640px;padding:12px 0 90px;">
+      ${pick('Issuer','Select the Issuer', issuers, d.partnerName, "cField('partnerName',this.value);cField('accountName','');cField('vendorName','');cField('messageCategory','');commsClearConfig();commsAutoAccount();renderCommsCreate()")}
+      ${d.partnerName ? `${pick('Account Name','Select the account name', accs.map(a=>a.name), d.accountName, "commsPickAccount(this.value)")}
+        ${d.accountName && d.vendorName ? `<div style="font-size:13px;color:var(--gray-600);margin:-8px 0 16px;">Vendor: <span style="color:var(--blue-cta);font-weight:600;">${escIncentiveText(d.vendorName)}</span></div>` : ''}` : ''}
+      ${d.accountName ? `<div class="f-group"><label class="f-label">Template Name</label><div class="f-hint" style="margin:0 0 6px;">Name of the template</div><input class="f-input" type="text" value="${escIncentiveText(d.name||'')}" oninput="cField('name',this.value);document.getElementById('commsSaveBtn').disabled=!commsCanSave(cwiz.draft)" placeholder="Enter Template Name"></div>
         <div class="comm-tile">
           <div class="comm-tile-left"><div class="comm-tile-icon">${ic('message')}</div><div><div class="comm-tile-name">${ch}${d.configured?'<span class="comm-tag">Configured</span>':''}</div><div class="comm-tile-sub">Configure the ${ch} template to be sent</div></div></div>
-          ${d.configured ? `<button class="icon-btn" aria-label="Edit channel" title="Edit" onclick="openCommsConfigModal()">${ic('pencil')}</button>` : `<button class="btn secondary comm-config-btn" onclick="openCommsConfigModal()">${ic('sliders')} Configure</button>`}
+          ${d.configured ? `<div style="display:flex;gap:6px;"><button class="icon-btn" aria-label="Edit" title="Edit" onclick="openCommsConfigModal()">${ic('pencil')}</button><button class="icon-btn" aria-label="Delete" title="Delete" onclick="commsClearConfig();renderCommsCreate()">${ic('trash')}</button></div>` : `<button class="btn secondary comm-config-btn" onclick="openCommsConfigModal()">${ic('sliders')} Configure</button>`}
         </div>
         ${commsMessageLimitsHtml(d)}` : ''}
     </div>
     <div class="wiz-footer" style="position:fixed;bottom:0;left:256px;right:0;">
-      <button class="btn secondary" onclick="switchPage('comms-list')">Back</button>
+      <button class="btn secondary" onclick="commsState.tab='${d.channelType}';listReset('comms');switchPage('comms-list')">Back</button>
       <div style="display:flex;gap:10px;">
-        <button class="btn primary" ${!(d.partnerName&&d.accountName&&d.name&&d.messageCategory)?'disabled style="opacity:.5;"':''} onclick="submitComms()">Save</button>
+        <button class="btn primary" id="commsSaveBtn" ${commsCanSave(d)?'':'disabled'} onclick="submitComms()">Save</button>
       </div>
     </div>`;
 }
-// Verified against addCommunicationModal.js: `className="flex justify-end"`,
-// `role="dialog"` — a real right-side panel (550px non-Email, 600px Email
-// config + an extra 600px HTML-editor panel to its left when body-type is
-// "Enter Body Manually") — NOT a centered dialog. Uses #sideDrawer.
+// The configuration side panel (addCommunicationModal): vendor fields, the message or
+// E-mail body with Add Variable and the helper line under it, WhatsApp media.
 function openCommsConfigModal(){
-  cwiz.emailBodyType = cwiz.emailBodyType || 'MANUAL';
-  cwiz.configTab = 'CONFIGURE';
-  renderCommsConfigDrawer();
-}
-// Mirrors handleFieldOptionSelect: picking a different WhatsApp format
-// clears mediaUrl and mediaFileName, because a file uploaded for one format
-// is not a valid asset for another.
-function commsSetWhatsappFormat(v){
-  cwiz.draft.whatsappMessageFormat = v;
-  cwiz.draft.mediaUrl = '';
-  cwiz.draft.mediaFileName = '';
-  renderCommsConfigDrawer();
-}
-function commsSetConfigTab(t){ cwiz.configTab = t; renderCommsConfigDrawer(); }
-function renderCommsConfigDrawer(){
   const d = cwiz.draft;
-  const ch = CHANNEL_CONFIG_LABELS[d.channelType];
-  const bodyField = d.channelType==='EMAIL' ? 'body' : 'message';
-  const isEmail = d.channelType==='EMAIL';
-  const isManual = cwiz.emailBodyType==='MANUAL';
-  // Media upload only exists for the three non-TEXT formats (the real
-  // modal's showMediaUpload), and each carries its own limits and types.
-  const mediaCfg = d.channelType==='WHATSAPP' ? WHATSAPP_MEDIA_CONFIG[d.whatsappMessageFormat] : null;
-  // Preview is an Email-only tab, and it is reachable only when the body is
-  // being typed rather than uploaded as a .zip — there is nothing to render
-  // a preview from until the HTML exists here.
-  const canPreview = isEmail && isManual;
-  const onPreview = canPreview && cwiz.configTab==='PREVIEW';
+  cwiz.emailBodyType = d.contentUrl ? 'UPLOAD' : 'MANUAL';
+  cwiz.configTab = 'CONFIGURE'; cwiz.previewScreen = 'MOBILE'; cwiz.varOpen = false;
+  cwiz.cfg = JSON.parse(JSON.stringify(d));
+  renderCommsConfigDrawer();
+}
+function commsCfg(k,v){ cwiz.cfg[k] = v; }
+function commsSetConfigTab(t){ commsSyncBody(); cwiz.configTab = t; renderCommsConfigDrawer(); }
+function commsSyncBody(){ const el = document.getElementById('commsBodyInput'); if(el) cwiz.cfg[cwiz.cfg.channelType==='EMAIL'?'body':'message'] = el.value; }
+// Picking a different WhatsApp format clears the media, as live does.
+function commsSetVendorField(f, v){
+  commsSyncBody(); cwiz.cfg[f] = v;
+  if(f==='whatsappMessageFormat'){ cwiz.cfg.mediaUrl = ''; cwiz.cfg.mediaFileName = ''; }
+  renderCommsConfigDrawer();
+}
+// Add Variable inserts ${variable} where the cursor is. Typing ${ opens the same list.
+function commsInsertVar(v){
+  const el = document.getElementById('commsBodyInput'); if(!el) return;
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+  const before = el.value.slice(0, s).replace(/\$\{$/, '');
+  el.value = before + '${' + v + '}' + el.value.slice(e);
+  const pos = before.length + v.length + 3; el.focus(); el.setSelectionRange(pos, pos);
+  commsSyncBody(); commsToggleVars(false);
+}
+function commsToggleVars(open){ const m = document.getElementById('commsVarMenu'); if(m) m.style.display = open ? 'block' : 'none'; }
+function commsBodyInput(el){ commsSyncBody(); commsToggleVars(/\$\{$/.test(el.value.slice(0, el.selectionStart))); commsRefreshSave(); const n = document.getElementById('commsMsgCount'); if(n) n.textContent = `${el.value.length} characters`; }
+function commsCfgHasBody(){ const c = cwiz.cfg; return c.channelType==='PUSH' ? pushReady(c) : !!(c.message || c.body || c.contentUrl); }
+function commsRefreshSave(){ const b = document.getElementById('commsCfgSave'); if(b) b.disabled = !commsCfgHasBody(); }
+function commsHelperText(){ return `<div class="comms-helper">Type <b>\${ }</b> or click on <span style="color:var(--blue-cta);">{•}</span> to add variable. For example: <b>\${customerLastName}</b></div>`; }
+function commsBodyField(label, value, extraStyle, count){
+  return `<div class="f-group" style="position:relative;"><label class="f-label">${label}</label>${count ? `<div class="f-hint" style="margin:0 0 6px;">The notification text, under the title</div>` : ''}
+    <textarea class="f-input${extraStyle?' mono':''}" id="commsBodyInput" style="min-height:${extraStyle?220:160}px;" oninput="commsBodyInput(this)" onblur="setTimeout(()=>commsToggleVars(false),150)">${escIncentiveText(value||'')}</textarea>
+    <button class="btn secondary small" style="margin-top:8px;" onmousedown="event.preventDefault()" onclick="const t=document.getElementById('commsBodyInput');t.focus();commsToggleVars(document.getElementById('commsVarMenu').style.display!=='block')">{•} Add Variable</button>
+    <div id="commsVarMenu" class="comms-var-menu" style="display:none;">${templateVariableGroups().map(g=>`<div class="comms-var-g">${escIncentiveText(g.label)}</div>${g.vars.map(v=>`<div class="comms-var-i" onmousedown="event.preventDefault();commsInsertVar('${v}')">${v}</div>`).join('')}`).join('')}</div>
+    ${commsHelperText()}${count ? `<div class="pn-count" id="commsMsgCount">${(value||'').length} characters</div>` : ''}</div>`;
+}
+function renderCommsConfigDrawer(){
+  const c = cwiz.cfg, ch = CHANNEL_CONFIG_LABELS[c.channelType], isEmail = c.channelType==='EMAIL', isManual = cwiz.emailBodyType==='MANUAL';
+  const uploadOk = COMMS_VENDOR_HAS_URL[c.vendorName] !== false;
+  const vf = (COMMS_VENDOR_FIELDS[c.channelType]||[]).map(x=>`<div class="f-group"><label class="f-label">${x.label}</label><div class="f-hint" style="margin:0 0 6px;">${x.desc}</div>
+    ${x.options ? `<select class="f-input" onchange="commsSetVendorField('${x.f}',this.value)"><option value="">${x.ph}</option>${x.options.map(([v,l])=>`<option value="${v}" ${c[x.f]===v?'selected':''}>${l}</option>`).join('')}</select>`
+      : `<input class="f-input" type="text" placeholder="${x.ph}" value="${escIncentiveText(c[x.f]||'')}" oninput="commsCfg('${x.f}',this.value)">`}</div>`).join('');
+  const mediaCfg = c.channelType==='WHATSAPP' ? WHATSAPP_MEDIA_CONFIG[c.whatsappMessageFormat] : null;
+  const isPush = c.channelType==='PUSH';
+  const canPreview = (isEmail && isManual) || isPush, onPreview = canPreview && cwiz.configTab==='PREVIEW';
+  const pf = x=>`<div class="f-group"><label class="f-label">${x.label}</label><div class="f-hint" style="margin:0 0 6px;">${x.desc}</div>
+    <input class="f-input" type="text" placeholder="${x.ph}" value="${escIncentiveText(c[x.f]||'')}" oninput="commsCfg('${x.f}',this.value);commsRefreshSave();${x.count?`this.parentElement.querySelector('.pn-count').textContent=this.value.length+' characters';`:''}${x.f==='deepLink'?`this.parentElement.querySelector('.pn-err').style.display=this.value.trim()&&!pushLinkOk(this.value)?'block':'none';`:''}">
+    ${x.count ? `<div class="pn-count">${(c[x.f]||'').length} characters</div>` : ''}
+    ${x.f==='deepLink' ? `<div class="pn-err" style="display:${(c.deepLink||'').trim()&&!pushLinkOk(c.deepLink)?'block':'none'};">Enter a URL starting with http:// or https://, or a link variable.</div>` : ''}</div>`;
+  const tab = (v, l, ok)=>`<div class="nlist-tab ${cwiz.configTab===v?'active':''}" style="flex:1;display:flex;justify-content:center;margin:0;${ok?'':'opacity:.4;pointer-events:none;'}" onclick="commsSetConfigTab('${v}')">${l}</div>`;
   openSideDrawer(`
     <div class="sd-head"><div class="sd-title">${ch} Configuration</div><div class="sd-icon-btn" onclick="closeSideDrawer()">✕</div></div>
-    ${isEmail ? `<div class="nlist-tabs" style="padding:0 20px;">
-      <div class="nlist-tab ${!onPreview?'active':''}" onclick="commsSetConfigTab('CONFIGURE')">Configure</div>
-      <div class="nlist-tab ${onPreview?'active':''}" style="${canPreview?'':'opacity:.4;cursor:not-allowed;'}" ${canPreview?`onclick="commsSetConfigTab('PREVIEW')"`:''} title="${canPreview?'':'Preview is available once the body is entered manually'}">Preview</div>
-    </div>` : ''}
+    <div class="nlist-tabs" style="padding:0;margin:0;display:flex;gap:0;">${tab('CONFIGURE','Configure',true)}${isEmail||isPush ? tab('PREVIEW','Preview',canPreview) : ''}</div>
     <div class="sd-body">
-      ${onPreview ? `
-        <div class="f-group"><label class="f-label">Preview</label>
-          <div class="f-hint" style="margin:0 0 8px;">How the body renders. Variables are shown as written, not filled in.</div>
-          <div class="card" style="box-shadow:none;background:#fff;min-height:220px;">${d.body || '<span style="color:var(--gray-500);font-size:13px;">Nothing to preview yet.</span>'}</div>
-        </div>
-      ` : `
-      ${isEmail ? `
-        <div class="f-group"><label class="f-label">E-mail Body</label>
+      ${onPreview && isPush ? pushPreviewHtml(c) : onPreview ? `
+        <div class="comms-prev-toggle"><button class="${cwiz.previewScreen==='MOBILE'?'on':''}" onclick="cwiz.previewScreen='MOBILE';renderCommsConfigDrawer()">Mobile</button><button class="${cwiz.previewScreen==='DESKTOP'?'on':''}" onclick="cwiz.previewScreen='DESKTOP';renderCommsConfigDrawer()">Desktop</button></div>
+        ${c.body ? `<iframe title="code-preview" class="comms-prev ${cwiz.previewScreen==='MOBILE'?'mobile':''}" srcdoc="${escIncentiveText(c.body)}"></iframe>` : '<div class="placeholder">No Preview Available</div>'}
+      ` : isEmail ? `
+        <div class="f-group"><label class="f-label">E-mail Body</label><div class="f-hint" style="margin:0 0 6px;">Enter body manually or upload file</div>
           <div class="binary-pick">
-            <div class="pick-card ${isManual?'sel':''}" onclick="cwiz.emailBodyType='MANUAL';renderCommsConfigDrawer()"><div class="pick-card-title">Enter Body Manually</div><div class="pick-card-sub">Enter body manually in HTML text editor</div></div>
-            <div class="pick-card ${!isManual?'sel':''}" onclick="cwiz.emailBodyType='UPLOAD';renderCommsConfigDrawer()"><div class="pick-card-title">Upload HTML Snippet</div><div class="pick-card-sub">Upload a .zip file of HTML and assets</div></div>
+            <div class="pick-card ${isManual?'sel':''}" onclick="commsSyncBody();cwiz.emailBodyType='MANUAL';renderCommsConfigDrawer()"><div class="pick-card-title">Enter Body Manually</div><div class="pick-card-sub">Enter body manually in HTML text editor</div></div>
+            <div class="pick-card ${!isManual?'sel':''}" style="${uploadOk?'':'opacity:.45;cursor:not-allowed;'}" ${uploadOk?`onclick="commsSyncBody();cwiz.emailBodyType='UPLOAD';renderCommsConfigDrawer()"`:''}><div class="pick-card-title">Upload HTML Snippet</div><div class="pick-card-sub">Upload a .zip file of HTML and assets</div></div>
           </div>
         </div>
-        ${isManual ? `
-          <div class="f-group"><label class="f-label">E-mail Body (HTML)</label>
-            <div class="f-hint" style="margin:0 0 6px;">Type \${ } or click on {•} to add a variable. For example: \${customerLastName}</div>
-            <textarea class="f-input mono" id="commsBodyInput" style="min-height:220px;" placeholder="HTML Text Editor">${d.body||''}</textarea>
-          </div>
-        ` : `
-          <div class="f-group"><label class="f-label">HTML Snippet</label>
-            <div class="upload-box" onclick="cField('contentUrl','template_bundle.zip');cField('zipPlaceholders',['customerFirstName','shortUrl']);renderCommsConfigDrawer()">${ic('file')}<div>${d.contentUrl||'Size limit: 50MB. Supported Types: .zip'}</div></div>
-          </div>
-        `}
+        ${vf}
+        ${isManual ? commsBodyField('E-mail Body (HTML)', c.body, true) : `
+          <div class="f-group"><div class="upload-box" onclick="commsCfg('contentUrl','template_bundle.zip');commsCfg('zipPlaceholders',['customerFirstName','shortUrl']);renderCommsConfigDrawer()">${ic('file')}<div>${c.contentUrl||'Size limit: 50MB. Supported Types: .zip'}</div></div></div>`}
+      ` : isPush ? `
+        ${pf(PUSH_FIELDS[0])}
+        ${commsBodyField('Message', c.message, false, true)}
+        ${pf(PUSH_FIELDS[1])}${pf(PUSH_FIELDS[2])}
+        <div class="f-group"><label class="f-label">Image</label>
+          <div class="upload-box" onclick="commsSyncBody();commsCfg('imageFileName','Hyperface_PNIMAGE.jpg');commsCfg('imageUrl','https://cdn.example.com/pn_image.jpg');renderCommsConfigDrawer()">${ic('file')}<div>${c.imageFileName ? escIncentiveText(c.imageFileName) : PUSH_IMAGE.description}</div></div>
+          ${c.imageUrl ? `<button class="btn secondary small" style="margin-top:8px;" onclick="commsSyncBody();commsCfg('imageUrl','');commsCfg('imageFileName','');renderCommsConfigDrawer()">Remove image</button>` : ''}
+        </div>
       ` : `
-        <div class="f-group"><label class="f-label">Message Body</label>
-          <div class="f-hint" style="margin:0 0 6px;">Type \${ } or click on {•} to add a variable. For example: \${customerLastName}</div>
-          <textarea class="f-input" id="commsBodyInput" style="min-height:160px;" placeholder="Enter message text">${d.message||''}</textarea>
-        </div>
-      `}
-      ${(isEmail && isManual) || !isEmail ? `
-        <div class="f-group"><label class="f-label">Add Variable</label>
-          <select class="f-input" onchange="document.getElementById('commsBodyInput').value += '\${'+this.value+'}'">
-            <option value="">Select variable</option>${templateVariableGroups().map(g=>`<optgroup label="${escIncentiveText(g.label)}">${g.vars.map(v=>`<option>${v}</option>`).join('')}</optgroup>`).join('')}
-          </select>
-        </div>` : ''}
-      ${d.channelType==='WHATSAPP' ? `
-        <div class="f-group"><label class="f-label">Message Format</label>
-          <div class="f-hint" style="margin:0 0 6px;">Delivered with this account's vendor configuration.</div>
-          <select class="f-input" onchange="commsSetWhatsappFormat(this.value)">
-            ${WHATSAPP_TEMPLATE_TYPES.map(([v,l])=>`<option value="${v}" ${(d.whatsappMessageFormat||'TEXT')===v?'selected':''}>${l}</option>`).join('')}
-          </select>
-        </div>
+        ${vf}
+        ${commsBodyField('Message Body', c.message)}
         ${mediaCfg ? `<div class="f-group"><label class="f-label">${mediaCfg.label}</label>
-          <div class="upload-box" onclick="cField('mediaFileName','media_asset');cField('mediaUrl','https://cdn.example.com/media_asset');renderCommsConfigDrawer()">${ic('file')}<div>${d.mediaFileName || mediaCfg.description}</div></div>
-        </div>` : ''}` : ''}
+          <div class="upload-box" onclick="commsSyncBody();commsCfg('mediaFileName','media_asset');commsCfg('mediaUrl','https://cdn.example.com/media_asset');renderCommsConfigDrawer()">${ic('file')}<div>${c.mediaFileName || mediaCfg.description}</div></div>
+        </div>` : ''}
       `}
     </div>
     <div class="sd-foot">
       <button class="btn secondary" onclick="closeSideDrawer()">Cancel</button>
-      <button class="btn primary" onclick="commsSaveConfig()">Save</button>
-    </div>`, isEmail ? (isManual && !onPreview ? 1200 : 600) : 550);
+      <button class="btn primary" id="commsCfgSave" ${commsCfgHasBody()?'':'disabled'} onclick="commsSaveConfig()">Save</button>
+    </div>`, isEmail ? 600 : 550);
 }
 function commsSaveConfig(){
-  const d = cwiz.draft;
-  const el = document.getElementById('commsBodyInput');
-  if(el) cField(d.channelType==='EMAIL' ? 'body' : 'message', el.value);
-  cField('configured', true);
-  closeSideDrawer();
-  renderCommsCreate();
+  commsSyncBody();
+  const c = cwiz.cfg;
+  if(c.channelType==='WHATSAPP' && ['IMAGE','VIDEO','DOCUMENT'].includes(c.whatsappMessageFormat) && !c.mediaUrl){ showToast('Please upload media before saving.', 'error'); return; }
+  if(c.channelType==='PUSH' && !c.imageUrl){ showToast('Please upload image before saving.', 'error'); return; }
+  if(c.channelType==='EMAIL'){ if(cwiz.emailBodyType==='MANUAL'){ c.contentUrl = ''; c.zipPlaceholders = []; } else c.body = ''; }
+  Object.assign(cwiz.draft, c, { configured:true });
+  closeSideDrawer(); renderCommsCreate();
 }
+function commsNowStamp(){ const n = new Date(); return `${String(n.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]} ${n.getFullYear()}, ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`; }
+// As live: a new template goes back to the list; an edited one opens its page.
 function submitComms(){
-  const d = cwiz.draft;
-  if(cwiz.isEdit){ const idx=COMMS_TEMPLATES.findIndex(t=>t.id===d.id); COMMS_TEMPLATES[idx]=d; }
-  else { d.id='CT-'+(3400+Math.floor(Math.random()*90)); d.createdOn='Today'; COMMS_TEMPLATES.unshift(d); }
-  switchPage('comms-list'); openCommsView(d.id);
+  const d = cwiz.draft; delete d.configured; delete d.mediaFileName;
+  if(cwiz.isEdit){ const idx = COMMS_TEMPLATES.findIndex(t=>t.id===d.id); COMMS_TEMPLATES[idx] = d; openCommsView(d.id); showToast(`${d.channelType} template updated successfully`); return; }
+  d.id = 'CT-'+(3400+Math.floor(Math.random()*90)); d.createdOn = commsNowStamp(); COMMS_TEMPLATES.unshift(d);
+  commsState.tab = d.channelType; commsState.issuer = d.partnerName; listReset('comms');
+  switchPage('comms-list'); showToast(`${d.channelType} template created successfully`);
+}
+// Created On on the template page, as live formats it.
+function commsLongDate(s){ const dt = new Date(String(s).replace(',', '')); return isNaN(dt) ? s : dt.toLocaleString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+function commsPreviewBody(id){
+  const d = COMMS_TEMPLATES.find(t=>t.id===id); cwiz = cwiz || {}; cwiz.viewPrev = cwiz.viewPrev || 'MOBILE';
+  openSideDrawer(`<div class="sd-head"><div class="sd-title">Preview</div><div class="sd-icon-btn" onclick="closeSideDrawer()">✕</div></div>
+    <div class="sd-body"><div class="comms-prev-toggle"><button class="${cwiz.viewPrev==='MOBILE'?'on':''}" onclick="cwiz.viewPrev='MOBILE';commsPreviewBody('${id}')">Mobile</button><button class="${cwiz.viewPrev==='DESKTOP'?'on':''}" onclick="cwiz.viewPrev='DESKTOP';commsPreviewBody('${id}')">Desktop</button></div>
+      <iframe title="code-preview" class="comms-prev ${cwiz.viewPrev==='MOBILE'?'mobile':''}" srcdoc="${escIncentiveText(d.body)}"></iframe></div>
+    <div class="sd-foot"><span></span><button class="btn secondary" onclick="closeSideDrawer()">Close</button></div>`, Math.round(window.innerWidth/2));
+}
+function commsPushPreview(id){
+  const d = COMMS_TEMPLATES.find(t=>t.id===id);
+  openSideDrawer(`<div class="sd-head"><div class="sd-title">Preview</div><div class="sd-icon-btn" onclick="closeSideDrawer()">✕</div></div>
+    <div class="sd-body">${pushPreviewHtml(d)}</div>
+    <div class="sd-foot"><span></span><button class="btn secondary" onclick="closeSideDrawer()">Close</button></div>`, 480);
 }
 function openCommsView(id){
   const d = COMMS_TEMPLATES.find(t=>t.id===id);
-  const ch = CHANNEL_CONFIG_LABELS[d.channelType];
+  // Vendor fields first, then the template's own details; empty ones are left out.
+  const vendorRows = d.channelType==='PUSH' ? PUSH_FIELDS.map(x=>[x.label, d[x.f]]) : (COMMS_VENDOR_FIELDS[d.channelType]||[]).filter(x=>x.f!=='whatsappMessageFormat' || d.whatsappMessageFormat).map(x=>[x.label, x.options ? (x.options.find(o=>o[0]===d[x.f])||[,d[x.f]])[1] : d[x.f]]);
+  const rows = [...vendorRows, ['Account Name',d.accountName],['Vendor',d.vendorName],['Issuer',d.partnerName],['Vendor Config Id',d.vendorConfigId],['Channel Type',d.channelType],['Created On',commsLongDate(d.createdOn)]].filter(([,v])=>v);
+  const media = d.channelType==='WHATSAPP' && ['IMAGE','VIDEO','DOCUMENT'].includes(d.whatsappMessageFormat) && d.mediaUrl;
+  const toList = `commsState.tab='${d.channelType}';listReset('comms');switchPage('comms-list')`;
   document.getElementById('commsViewRoot').innerHTML = `
-    <div class="crumb">Communication Template / ${ch} / ${d.name}</div>
+    <div class="crumb" style="margin-bottom:10px;"><span class="crumb-link" onclick="${toList}">Communication Template</span> &gt; <span class="crumb-link" onclick="${toList}">${commsChLabel(d.channelType)}</span> &gt; ${escIncentiveText(d.name)}</div>
     <div class="view-header-row">
-      <div><span class="badge info">${d.channelType}</span> ${tplStatusBadge(d)}<h1 class="page-title" style="margin-top:8px;">${d.name}</h1></div>
+      <div><span class="badge info">${d.channelType}</span> ${tplStatusBadge(d)}</div>
       <div class="dropdown-wrap">
         <div class="dropdown-trigger" style="border:1px solid var(--gray-200);border-radius:8px;" onclick="this.nextElementSibling.classList.toggle('open')">⋯</div>
         <div class="dropdown-menu"><div class="dropdown-menu-item" onclick="openCommsEdit('${d.id}')">Edit</div>
         <div class="dropdown-menu-item" onclick="openTemplateTest(COMMS_TEMPLATES.find(x=>x.id==='${d.id}'))">Send Test</div>
         ${tplToggleItem(d,'view')}
-        <div class="dropdown-menu-item danger" onclick="if(confirm('Delete this template?')){const i=COMMS_TEMPLATES.findIndex(x=>x.id==='${d.id}');COMMS_TEMPLATES.splice(i,1);switchPage('comms-list');}">Delete</div></div>
+        <div class="dropdown-menu-item danger" onclick="commsDelete('${d.id}','view')">Delete</div></div>
       </div>
     </div>
-    <div class="card" style="margin-top:12px;">
-      <div class="modal-grid" style="grid-template-columns:1fr 1fr;">
-        ${[['Template ID',idCopy(d.id)],['Account Name',d.accountName],['Vendor',d.vendorName],['Issuer',d.partnerName],['Vendor Config Id',d.vendorConfigId],['Channel Type',d.channelType],['Created On',d.createdOn]].map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${v||'—'}</div></div>`).join('')}
-      </div>
+    <h2 class="page-title" style="margin:10px 0 2px;">${escIncentiveText(d.name)}</h2>
+    <p style="color:var(--gray-500);font-size:13px;margin:0 0 16px;">ID: ${d.id}</p>
+    <div class="card"><div class="modal-grid" style="grid-template-columns:1fr 1fr;">
+      ${rows.map(([k,v])=>`<div class="rev-field-row"><div class="rev-field-key">${k}</div><div class="rev-field-val">${escIncentiveText(String(v))}</div></div>`).join('')}
+    </div>
+    ${d.message ? `<div style="margin-top:16px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><div class="rev-field-key">${d.channelType==='PUSH'?'Message':'Message Body'}</div>${d.channelType==='PUSH'?`<button class="btn secondary small" onclick="commsPushPreview('${d.id}')">${ic('eye')} Preview</button>`:''}</div><div style="border:1px solid var(--gray-300);border-radius:6px;padding:12px;font-size:13px;white-space:pre-line;word-break:break-all;">${escIncentiveText(d.message)}</div></div>` : ''}
+    ${d.contentUrl ? `<div style="margin-top:16px;"><div class="rev-field-key" style="margin-bottom:6px;">E-mail Body</div><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">${escIncentiveText(d.contentUrl)}</a></div>` : ''}
+    ${d.body ? `<div style="margin-top:16px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="rev-field-key">E-mail Body (HTML)</div><button class="btn secondary small" onclick="commsPreviewBody('${d.id}')">${ic('eye')} Preview</button></div>
+      <div class="comms-editor"><div class="comms-editor-h">HTML Text Editor</div><pre>${escIncentiveText(d.body)}</pre></div></div>` : ''}
+    ${d.channelType==='PUSH' && d.imageUrl ? `<div style="margin-top:16px;"><div class="rev-field-key" style="margin-bottom:6px;">Image</div><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">View image</a></div>` : ''}
+    ${media ? `<div style="margin-top:16px;"><div class="rev-field-key" style="margin-bottom:6px;">${(WHATSAPP_TEMPLATE_TYPES.find(([v])=>v===d.whatsappMessageFormat)||[,''])[1]}</div><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">View ${d.whatsappMessageFormat.toLowerCase()}</a></div>` : ''}
     </div>
     ${(()=>{ const r = cpTemplateCategory(d); return `<div class="card"><p class="card-title" style="margin-bottom:8px;">Message Limits</p>
       <div class="rev-field-row"><div class="rev-field-key">Template Category</div><div class="rev-field-val">${cpCategoryBadge(d)}</div></div>
@@ -14723,14 +14869,6 @@ function openCommsView(id){
       <div class="cp-note">${cpLimitsSummary(r.policy, r.cat, [d.channelType])}</div>
       ${r.unset?'':commsDltWarning(d, r.policy, r.cat)}
       <div class="rev-edit-link" style="margin-top:10px;" onclick="openIssuerPolicyByName('${d.partnerName}')">View Communication Policy</div></div>`; })()}
-    ${d.message ? `<div class="card"><p class="card-title">Message Body</p><div class="card" style="background:var(--gray-25);box-shadow:none;">${d.message}</div></div>` : ''}
-    ${d.body ? `<div class="card"><p class="card-title">E-mail Body</p><div class="card mono" style="background:var(--gray-25);box-shadow:none;font-size:12px;">${escIncentiveText(d.body)}</div></div>` : ''}
-    ${d.contentUrl ? `<div class="card"><p class="card-title">E-mail Body</p><div class="rev-field-row"><div class="rev-field-key">Content URL</div><div class="rev-field-val"><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">${d.contentUrl}</a></div></div></div>` : ''}
-    ${d.channelType==='WHATSAPP' ? `<div class="card"><p class="card-title">WhatsApp Media</p>
-      <div class="rev-field-row"><div class="rev-field-key">Message Format</div><div class="rev-field-val">${(WHATSAPP_TEMPLATE_TYPES.find(([v])=>v===(d.whatsappMessageFormat||'TEXT'))||[,'Text'])[1]}</div></div>
-      ${d.mediaUrl ? `<div class="rev-field-row"><div class="rev-field-key">Media</div><div class="rev-field-val"><a href="#" onclick="return false;" style="color:var(--blue-cta);text-decoration:underline;">View WhatsApp Media</a></div></div>`
-        : `<div class="rev-field-row"><div class="rev-field-key">Media</div><div class="rev-field-val" style="color:var(--gray-500);">No media on a text message.</div></div>`}
-    </div>` : ''}
   `;
   switchPage('comms-view');
 }
@@ -16896,6 +17034,7 @@ function dcGoCreateTemplate(channel){
   } else {
     DRIP_CAMPAIGNS.push({ id:dcNextId(), ...payload });
   }
+  commsState.tab = channel; listReset('comms');
   switchPage('comms-list');
   showToast(`"${payload.name}" saved as a draft — create the ${CHANNEL_CONFIG_LABELS[channel]} template here, then reopen it from Drip Campaigns to continue.`);
 }
@@ -19912,7 +20051,7 @@ function incNudgesCardHtml(h, i){
   NUDGES.push({ ...JSON.parse(JSON.stringify(src)), id:'ND-95010', startFrom:'INC-929', name:'Zero processing fee — for you this week', description:'Customers who qualify for the processing fee waiver.', status:'ACTIVE', channels:['WHATSAPP'] });
   // A few more, so incentive-eligible audiences show up next to user bases and cohorts.
   const more = emiAllIncentives().map(({i})=>i).filter(i=>i.status==='ACTIVE' && i.id!=='INC-929' && emiSource(i.id) && emiSource(i.id).product==='Transaction to EMI').slice(0,3);
-  [['Your EMI offer is waiting',['SMS','WHATSAPP'],'2026-11-18'],['Cashback on EMI — ends soon',['EMAIL'],'2026-12-02'],['Lower interest on your recent purchase',['WHATSAPP'],'2026-10-21']]
+  [['Your EMI offer is waiting',['SMS','WHATSAPP','PUSH'],'2026-11-18'],['Cashback on EMI — ends soon',['EMAIL'],'2026-12-02'],['Lower interest on your recent purchase',['WHATSAPP'],'2026-10-21']]
     .forEach(([name,channels,day],k)=>{ const i = more[k]; if(i) NUDGES.push({ ...JSON.parse(JSON.stringify(src)), id:`ND-9501${k+1}`, startFrom:i.id, name, description:'', status:'ACTIVE', channels, triggerType:'standard', commBlocks:[{name:'Send', sendDate:day, sendTime:'11:00', configured:{}}] }); });
 })();
 
@@ -19973,7 +20112,7 @@ function renderAnCampaigns(){
     <div class="filters" style="margin:10px 0 12px;">
       ${sel('Status','status',[['ACTIVE','Active'],['ALL','All statuses']])}
       ${sel('Sent to','src',[['','Sent to: All'],['ub','Sent to: User base'],['cohort','Sent to: Cohort'],['inc','Sent to: Incentive']])}
-      ${sel('Channel','channel',[['','Channel: All'],...['SMS','WHATSAPP','EMAIL','RCS'].map(c=>[c, `Channel: ${CP_CHANNEL_LABELS[c]||c}`])])}
+      ${sel('Channel','channel',[['','Channel: All'],...['SMS','WHATSAPP','EMAIL','RCS','PUSH'].map(c=>[c, `Channel: ${CP_CHANNEL_LABELS[c]||c}`])])}
       ${sel('Sort','sort',[['booked','Sort: Booked'],['rate','Sort: Booking rate'],['amount','Sort: Amount booked'],['date','Sort: Date sent, newest'],['dateOld','Sort: Date sent, oldest']])}</div>
     <div class="table-wrap"><table class="ac-table an-nd-table"><colgroup><col style="width:22%"><col style="width:16%"><col style="width:11%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th title="Status messages, such as EMI booked, are not listed">Nudge</th><th>Sent To</th><th title="First send. For event-based nudges, the day they started.">Date Sent</th><th class="num">Messaged</th><th class="num" title="Share of messaged customers who opened the link">Clicked</th><th class="num">Booked</th><th title="Booked ÷ messaged. Higher or lower than the average of the nudges shown.">Booking Rate</th><th class="num">Amount Booked</th></tr></thead>
     <tbody>${shown.map(r=>`<tr tabindex="0" onclick="emiPush();openNudgeView('${r.n.id}')" onkeydown="if(event.key==='Enter'){emiPush();openNudgeView('${r.n.id}')}">
@@ -20019,15 +20158,16 @@ function renderAnGrowth(){
       ${tile('EMI Booked', crAmt(s.vol), anDelta(s.vol, s.prevVol))}${tile('Bookings', crNum(s.booked), anDelta(s.booked, s.prevBooked))}${tile('Average Ticket', `₹${crNum(Math.round(s.avg))}`, anDelta(s.avg, s.prevAvg))}</div>`;
   const more = document.getElementById('anGrowthMore'); if(!more) return;
   more.innerHTML = `
-    <div class="card"><p class="card-title">How Bookings Came In</p>
-      ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'On their own', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
+    <div class="card"><p class="card-title">How Bookings Came In</p><p class="card-sub">Bookings whose request carried a nudge’s tracking link, and those that didn’t.</p>
+      ${avStack([{label:'Through a nudge’s link', v:viaNudge, color:AV.blue},{label:'No nudge link', v:s.booked-viaNudge, color:AV.other}], {unit:'Bookings'})}</div>
     ${steps ? `<div class="card"><p class="card-title">From Eligible to Booked</p><p class="card-sub">Customers at each step. The bar is the share who carried on from the step before.${drag ? ` Changes are ${s.prevLabel||'against the previous period'}.` : ''}</p>
       ${avStepFunnel(steps)}</div>` : ''}`;
 }
 let anOppDim = 'decile';
+const AN_MIN_NUDGED = 500;   // fewer nudged customers than this: too few to compare
 function anSegments(dim){
   const s = window.anSnap, steps = anDriver(); if(!s || !steps) return [];
-  const eligible = steps[0].n, booked = steps[steps.length-1].n;
+  const eligible = steps[0].n;
   const defs = {
     decile: Array.from({length:10},(_,d)=>[`Decile ${d}`, 1, 2.4-d*0.22, {f:'Decile',op:'is',v:String(d)}]),
     propensity: [['Propensity 9 to 10',0.12,2.6,{f:'Propensity',op:'is between',v:'9 and 10'}],['Propensity 7 to 8',0.2,1.7,{f:'Propensity',op:'is between',v:'7 and 8'}],['Propensity 4 to 6',0.33,0.9,{f:'Propensity',op:'is between',v:'4 and 6'}],['Propensity 1 to 3',0.35,0.35,{f:'Propensity',op:'is between',v:'1 and 3'}]],
@@ -20040,38 +20180,45 @@ function anSegments(dim){
     age: AGE_BANDS.map((a,k)=>[a, [0.22,0.3,0.24,0.15,0.09][k], [0.8,1.2,1.3,1,0.7][k], null]),
     state: CUSTOMER_STATES.map(st=>[st, 0.5+(crHash(st)%10)/10, 0.6+(crHash(st+'c')%12)/10, null]),
   }[dim];
-  const wSum = defs.reduce((n,d)=>n+d[1],0), wmSum = defs.reduce((n,d)=>n+d[1]*d[2],0);
-  const rows = defs.map(([label,w,m,filter])=>{ const e = Math.round(eligible*w/wSum), b = Math.round(booked*w*m/wmSum); return { label, e, b, conv: e ? b/e : 0, filter }; });
-  const best = Math.max(...rows.map(r=>r.conv));
-  rows.forEach(r=>{ r.gap = Math.max(0, Math.round(r.e*(best-r.conv))); });
-  return rows.sort((a,b)=>b.gap-a.gap);
+  // Per segment: eligible customers, how many of them were nudged, and bookings by nudged customers
+  // (their link carries the nudge's tracking tag). Booking rate is booked ÷ nudged, so a segment that
+  // was barely reached doesn't look unresponsive. Totals match the funnel: nudged = messaged,
+  // booked = bookings through a nudge's link.
+  const nudgedTotal = steps[1].n, bookedTotal = Math.round(s.booked*NUDGE_SHARE);
+  const raw = defs.map(([label,w,m,filter])=>({ label, w, m, filter, ns:0.55+(crHash(label+'|n')%40)/100 }));
+  const wSum = raw.reduce((a,r)=>a+r.w,0), nSum = raw.reduce((a,r)=>a+r.w*r.ns,0), bSum = raw.reduce((a,r)=>a+r.w*r.ns*r.m,0);
+  const rows = raw.map(r=>{ const e = Math.round(eligible*r.w/wSum), n = Math.round(nudgedTotal*r.w*r.ns/nSum), b = Math.round(bookedTotal*r.w*r.ns*r.m/bSum);
+    return { label:r.label, e, n, b, conv: n ? b/n : 0, filter:r.filter, small: n < AN_MIN_NUDGED }; });
+  // Recorded numbers only, in the segment's own order; each rate is compared with the overall rate.
+  rows.overall = rows.reduce((a,r)=>a+r.b,0) / Math.max(1, rows.reduce((a,r)=>a+r.n,0));
+  return rows;
 }
-// Segments picked in the table become a new cohort: one group per segment, any of them matches.
-let anOppSel = [];
-function anOppToggle(label, on){ anOppSel = on ? [...new Set([...anOppSel, label])] : anOppSel.filter(x=>x!==label); renderAnOpp(); }
-function anOppToggleAll(on){ anOppSel = on ? anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label) : []; renderAnOpp(); }
+// One segment picked in the table becomes a new cohort with that segment's filter.
+let anOppSel = '';
 function anCreateCohort(){
-  const rows = anSegments(anOppDim).filter(r=>r.filter && anOppSel.includes(r.label)); if(!rows.length) return;
-  emiPush(); cohortCreate(); cw.draft.name = rows.length===1 ? rows[0].label : `${rows[0].label} and ${rows.length-1} more`; cw.draft.groups = rows.map(r=>[{...r.filter}]); cwRender();
-  anOppSel = [];
+  const r = anSegments(anOppDim).find(x=>x.filter && x.label===anOppSel); if(!r) return;
+  // Open on the product being viewed, and an active user base for it.
+  const prods = AN_PRODUCTS[(document.getElementById('analyticsProductFilter')||{}).value] || AN_PRODUCTS.Single;
+  const ub = emiUserBases().find(u=>u.status==='ACTIVE' && prods.includes(u.product));
+  emiPush(); cohortCreate(ub && ub.id); cw.draft.product = ub ? ub.product : prods[0]; cw.draft.name = r.label; cw.draft.groups = [[{...r.filter}]]; cwRender();
+  anOppSel = '';
 }
 function renderAnOpp(){
   const el = document.getElementById('anOpp'), s = window.anSnap, steps = anDriver(); if(!el || !s || !steps) return;
   const [E, Re, C] = steps.map(x=>x.n), B = steps[steps.length-1].n, os = (document.getElementById('analyticsProductFilter')||{}).value==='Outstanding';
   if(os && (anOppDim==='ticket' || anOppDim==='mcc')) anOppDim = 'decile';
-  const pickable = anSegments(anOppDim).filter(r=>r.filter).map(r=>r.label), sel = anOppSel.filter(l=>pickable.includes(l));
-  const rows = anSegments(anOppDim), total = rows.reduce((n,r)=>n+r.b,0)/Math.max(1,rows.reduce((n,r)=>n+r.e,0)), max = Math.max(...rows.map(r=>r.conv));
-  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';anOppSel=[];renderAnOpp()">${l}</button>`;
+  const sel = anSegments(anOppDim).some(r=>r.filter && r.label===anOppSel) ? anOppSel : '';
+  const rows = anSegments(anOppDim), total = rows.overall, max = Math.max(...rows.map(r=>r.conv));
+  const seg = (k,l)=>`<button class="cr-seg ${anOppDim===k?'on':''}" aria-pressed="${anOppDim===k}" onclick="anOppDim='${k}';anOppSel='';renderAnOpp()">${l}</button>`;
   el.innerHTML = `<div class="card"><p class="card-title">Who Hasn’t Booked Yet</p>
       <div class="av-kpi" style="margin-bottom:14px;"><div class="kpi-value">${crNum(E-B)}</div><span class="card-sub" style="margin:0;">${crPctTxt((E-B)/E)} of ${crNum(E)} eligible</span></div>
       ${avStack([{label:'Never nudged', v:E-Re, color:AV.seq[1]},{label:'Nudged, didn’t click', v:Re-C, color:AV.seq[3]},{label:'Clicked, didn’t book', v:C-B, color:AV.seq[5]}], {unit:'Customers'})}</div>
-    <div class="card"><div class="an-card-head"><p class="card-title">Where More Bookings Can Come From</p>
-      <button class="btn primary small" ${sel.length ? '' : 'disabled'} onclick="anCreateCohort()">Create Cohort${sel.length ? ` (${sel.length})` : ''}</button></div><p class="card-sub">Possible extra bookings: what each segment would add if it booked at the rate of the best segment.</p>
+    <div class="card"><div class="an-card-head"><p class="card-title">Booking Rate by Segment</p>
+      <button class="btn primary small" ${sel ? '' : 'disabled'} onclick="anCreateCohort()">Create Cohort</button></div><p class="card-sub">Booking rate is bookings ÷ customers nudged, compared with the overall rate of ${(total*100).toFixed(2)}%.</p>
       <div class="cr-segs">${seg('decile','Decile')}${seg('propensity','Propensity')}${seg('program','Program')}${seg('limit','Credit Limit')}${os ? '' : seg('ticket','Ticket Size')+seg('mcc','Merchant Category')}${seg('age','Age Band')}${seg('state','State')}</div>
-      <div class="table-wrap"><table class="ac-table"><thead><tr><th class="an-chk">${pickable.length ? `<input type="checkbox" aria-label="Select all segments" ${sel.length && sel.length===pickable.length ? 'checked' : ''} onchange="anOppToggleAll(this.checked)">` : ''}</th><th>Segment</th><th class="num">Eligible</th><th class="num">Booked</th><th>Booking Rate</th><th class="num">Possible Extra Bookings</th></tr></thead>
-      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;" class="${sel.includes(r.label)?'an-sel':''}"><td class="an-chk">${r.filter ? `<input type="checkbox" aria-label="Select ${escIncentiveText(r.label)}" ${sel.includes(r.label)?'checked':''} onchange="anOppToggle(${escIncentiveText(JSON.stringify(r.label))}, this.checked)">` : `<input type="checkbox" disabled title="No cohort filter for this segment">`}</td><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.b)}</td>
-        <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td>
-        <td class="num"><b>${crNum(r.gap)}</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table class="ac-table"><thead><tr><th class="an-chk"></th><th>Segment</th><th class="num">Eligible</th><th class="num" title="Share of eligible customers sent at least one nudge">Nudged</th><th class="num">Booked</th><th>Booking Rate</th></tr></thead>
+      <tbody>${rows.map((r,k)=>`<tr style="cursor:default;" class="${sel===r.label?'an-sel':''}"><td class="an-chk">${r.filter ? `<input type="radio" name="anOppPick" aria-label="Select ${escIncentiveText(r.label)}" ${sel===r.label?'checked':''} onchange="anOppSel=${escIncentiveText(JSON.stringify(r.label))};renderAnOpp()">` : `<input type="radio" disabled title="No cohort filter for this segment">`}</td><td>${escIncentiveText(r.label)}</td><td class="num">${crNum(r.e)}</td><td class="num">${crNum(r.n)} <span class="ac-kind" style="display:inline;">${Math.round(r.n/r.e*100)}%</span></td><td class="num">${crNum(r.b)}</td>
+        <td><div class="ac-conv"><span class="ac-pct">${(r.conv*100).toFixed(2)}%</span><span class="ac-track"><span class="ac-fill" style="width:${max?Math.max(3,Math.round(r.conv/max*100)):0}%"></span></span>${r.small ? '<span class="ac-trend" title="Fewer than 500 customers nudged">Too few to compare</span>' : r.conv>total*1.15?'<span class="ac-trend up">▲ higher</span>':r.conv<total*0.85?'<span class="ac-trend down">▼ lower</span>':'<span class="ac-trend">— similar</span>'}</div></td></tr>`).join('')}</tbody></table></div>
 </div>`;
 }
 // Incentive lift: a count of results first, then the five that moved most.
@@ -20107,7 +20254,7 @@ function renderAnEngage(){
   const pct = (a,b)=>b ? `${(a/b*100).toFixed(a/b<0.1?1:0)}%` : '—';
 
   // Funnel by channel: each step split across channels; better channels keep more customers at every step.
-  const CH = [['WhatsApp',0.4,1.12,'WHATSAPP'],['SMS',0.34,1,'SMS'],['Email',0.14,0.8,'EMAIL'],['RCS',0.12,1.05,'RCS']];
+  const CH = [['WhatsApp',0.36,1.12,'WHATSAPP'],['SMS',0.3,1,'SMS'],['Email',0.13,0.8,'EMAIL'],['RCS',0.11,1.05,'RCS'],['Push Notification',0.1,1.08,'PUSH']];
   const totals = [opened, agreed, otp, verified, booked];
   const byCh = CH.map(([name,w,m,code])=>({ name, code, n: totals.map((t,k)=>{ const sum = CH.reduce((a,c)=>a+c[1]*Math.pow(c[2],k),0); return Math.round(t*w*Math.pow(m,k)/sum); }) }));
   // Each cell: share of the channel's customers who carried on to that step. Darker = better within the column.
