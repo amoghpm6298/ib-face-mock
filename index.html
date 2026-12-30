@@ -740,7 +740,9 @@
     border:1px solid var(--gray-200);border-radius:9px;padding:12px 14px;margin-bottom:16px;background:#fff;}
   .toggle-row-label{font-size:13px;font-weight:600;color:var(--neutral-800);}
   .toggle-row-sub{font-size:11.5px;color:var(--gray-500);margin-top:2px;}
-  .toggle{position:relative;width:38px;height:22px;border-radius:12px;background:var(--gray-300);cursor:pointer;flex-shrink:0;transition:background .15s;}
+  .toggle{position:relative;width:38px;height:22px;border-radius:12px;background:var(--gray-300);cursor:pointer;flex-shrink:0;transition:background .15s;
+    border:none;padding:0;margin:0;appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-block;vertical-align:middle;}
+  .toggle:focus-visible{outline:2px solid var(--blue-cta);outline-offset:2px;}
   .toggle.on{background:var(--blue-cta);}
   .toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:var(--shadow-sm);}
   .toggle.on::after{left:18px;}
@@ -937,6 +939,7 @@
   .cp-section:first-child{margin-top:0;}
   .cp-grid{table-layout:fixed;min-width:760px;}
   .cp-grid th:first-child{width:36%;}
+  #nevAttrs th:nth-child(2){width:28%;}
   .cp-grid th.cp-go{width:92px;}
   .cp-grid td.cp-go{padding-top:8px;padding-bottom:8px;cursor:default;}
   .cp-actions{display:flex;gap:4px;}
@@ -1714,6 +1717,12 @@
   .av-tbl td{padding:5px 0;color:#344054;border-top:1px solid #F2F4F7;} .av-tbl .num{text-align:right;}
   .an-nd-table .ac-track{width:48px;} .an-nd-table td,.an-nd-table th{padding-left:12px;padding-right:12px;} .an-nd-table .ac-trend{white-space:nowrap;} .an-nd-table{table-layout:fixed;width:100%;min-width:980px;} .an-nd-table td{overflow:hidden;} .an-nd-table td b{overflow-wrap:anywhere;} .an-nd-src,.an-nd-src .ac-kind{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .av-kpi{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;} svg.av.av-spark{width:120px;height:36px;flex:none;}
+  #page-nev-form .table-wrap, #page-nev-view .table-wrap{overflow:visible;}
+  #page-nev-form .table-wrap thead th:first-child, #page-nev-view .table-wrap thead th:first-child{border-top-left-radius:inherit;}
+  #page-nev-form .table-wrap thead th:last-child, #page-nev-view .table-wrap thead th:last-child{border-top-right-radius:inherit;}
+  #page-nev-form td .info-tip .info-tip-box, #page-nev-view td .info-tip .info-tip-box{bottom:auto;top:50%;left:calc(100% + 8px);transform:translateY(-50%);}
+  #page-nev-form td .info-tip .info-tip-box::after, #page-nev-view td .info-tip .info-tip-box::after{display:none;}
+  table.nev-fixed{table-layout:fixed;width:100%;} table.nev-fixed th, table.nev-fixed td{white-space:normal;overflow-wrap:break-word;} table.nev-fixed .f-input{min-width:0 !important;width:100%;} table.nev-fixed .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;} table.nev-fixed .mono{overflow-wrap:anywhere;}
 </style>
 </head>
 <body>
@@ -5835,7 +5844,6 @@ const NUDGE_TYPES = [
   {id:'JOURNEY', label:'Journey Nudge', icon:'workflow', sub:'Use touchpoints within a journey to send a nudge'},
   {id:'PROMOTION', label:'Promotional Nudge', icon:'gift', sub:'Use datapoints across offers to trigger a nudge'},
   {id:'REWARD', label:'Reward Nudge', icon:'award', sub:'Target customers by their reward points', isNew:true},
-  {id:'OTHER', label:'Other', icon:'compass', sub:'Deliver value with gift vouchers'},
   {id:'EXTERNAL_SOURCE', label:'External Source Nudge', icon:'landmark', sub:'Bank API decides eligibility and supplies placeholder values live', isNew:true},
 ];
 function nudgeTypeLabel(id){ return (NUDGE_TYPES.find(t=>t.id===id)||{}).label || ''; }
@@ -5844,7 +5852,6 @@ function nudgeTypeLabel(id){ return (NUDGE_TYPES.find(t=>t.id===id)||{}).label |
 // filter crossing services.
 const ELIGIBILITY_ENTITY_BY_TYPE = {
   SYSTEM: ['Customer','Account','Card','Card Control'],
-  OTHER: ['Customer','Account','Card','Card Control'],
   EXTERNAL_SOURCE: ['Customer','Account','Card','Card Control'],
   // Offers and points are separate nudge types (tech, 2026-12-02). A
   // promotional nudge is about one offer; a reward nudge is about a
@@ -5853,7 +5860,6 @@ const ELIGIBILITY_ENTITY_BY_TYPE = {
   REWARD: ['Rewards'],
 };
 const HIDDEN_STEPS_BY_NUDGE_TYPE = {
-  OTHER: ['DELIVERY','COMMUNICATION'],
   EXTERNAL_SOURCE: ['COMMUNICATION'],
 };
 
@@ -6349,13 +6355,11 @@ const NUDGES = [
 
 ];
 
-// Seeds predate the cross-sell removal, so retype those; and mark the
-// uploaded-list ones as having a file, since the File Upload screen reads
-// that flag.
+// Mark the uploaded-list seeds as having a file, since the File Upload
+// screen reads that flag.
 (function migrateSeedNudges(){
   const JOURNEY_BY_SEED = {'ND-88201':'OS-to-EMI','ND-88222':'Onboarding','EV-41028':'Txn-to-EMI'};
   NUDGES.forEach(n=>{
-    if(n.nudgeType==='CROSS_SELL_UP_SELL') n.nudgeType='OTHER';
     if(n.nudgeType==='FILE_UPLOAD' && n.fileUploaded===undefined) n.fileUploaded = true;
     if(n.nudgeType==='JOURNEY' && !n.journey && JOURNEY_BY_SEED[n.id]) n.journey = JOURNEY_BY_SEED[n.id];
     if(n.eligibilityEntity==='Transaction EMI' || n.eligibilityEntity==='Total Outstanding EMI') delete n.eligibilityEntity;
@@ -13165,7 +13169,8 @@ function renderCvarCreate(){
    the events an event-based nudge can be sent on, which issuers can use
    each one, which payload fields nudges can use in conditions and
    messages, and who receives the message. Every publish is a new
-   version, backward compatible by rule (see nevBreaks).
+   version (see nevVersions). Nudges only use the definition; versions
+   do not depend on them.
    Live events map to quibbler's topics. The transaction and EMI payloads
    are its test fixtures; the rest are illustrative.
    Not the same thing as Offer Trigger Events (Offers → Setup).
@@ -13308,9 +13313,41 @@ const nevReqTag = r=>r===true || r==='one' ? `<span style="color:var(--error-tex
 const nevInfo = t=>`<span class="info-tip" tabindex="0" role="note" aria-label="${nevEsc(t)}">ⓘ<span class="info-tip-box" aria-hidden="true">${nevEsc(t)}</span></span>`;
 const nevExample = (sample, p)=>{ if(!p || !sample) return ''; const val = nevSampleAt(sample, p); return `<div class="f-hint" style="margin:4px 0 0;">Example: <span class="mono">${nevEsc(val===''||val==null?'empty':val)}</span></div>`; };
 const NEV_MODE_TEXT = { customer:'A customer, found by an ID in the event', contact:'Contact details in the event', lookup:'Look up in another system' };
-function nevConnRows(c, sample){
-  return nevRows([['How the person is found', NEV_MODE_TEXT[c.who] + (c.who==='lookup' && c.lookup ? ` (${nevEsc(c.lookup)})` : '')]]) +
-    `<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Field in the payload</th><th style="width:32px;"></th><th>Hyperface field</th></tr></thead><tbody>
+// The payload with each line that is used marked with what it becomes.
+function nevNotes(v){
+  const notes = {}, add = (p, t)=>{ if(p) (notes[p] = notes[p]||[]).push(t); }, c = v.conn||{};
+  nevMapRows(c).forEach(r=>add(c[r.k], r.type ? c.by : r.label));
+  (v.details||[]).forEach(d=>{ if(d.who) add(d.path, d.label||d.key); if(d.msg && d.ph) add(d.path, '{{'+d.ph+'}}'); });
+  return notes;
+}
+function nevAnnotated(sample, notes){
+  const lines = [], pad = n=>'  '.repeat(n), prim = x=>`<span style="color:${typeof x==='string'?'#0B6E4F':'#7A3EB1'};">${nevEsc(JSON.stringify(x))}</span>`;
+  const walk = (x, p, d, key, last)=>{
+    const k = key!==null ? `<span style="color:#1D4ED8;">${nevEsc(JSON.stringify(key))}</span>: ` : '', cm = last ? '' : ',';
+    if(x && typeof x==='object' && !Array.isArray(x)){
+      const ent = Object.entries(x);
+      if(!ent.length){ lines.push([pad(d)+k+'{}'+cm, null]); return; }
+      lines.push([pad(d)+k+'{', null]); ent.forEach(([kk,y],i)=>walk(y, p ? p+'.'+kk : kk, d+1, kk, i===ent.length-1)); lines.push([pad(d)+'}'+cm, null]); return;
+    }
+    lines.push([pad(d)+k+(Array.isArray(x) ? nevEsc(JSON.stringify(x)) : prim(x))+cm, notes[p]||null]);
+  };
+  walk(sample||{}, '', 0, null, true);
+  return `<pre style="margin:0;font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gray-25);border:1px solid var(--gray-200);border-radius:8px;padding:10px 0;max-height:560px;overflow:auto;white-space:pre-wrap;word-break:break-word;">${lines.map(([h,u])=>
+    `<div style="padding:0 14px;${u?'background:#EEF4FF;':''}">${h}${u?`<b style="color:var(--blue-cta);font-family:var(--font, inherit);margin-left:10px;">→ ${nevEsc(u.join(', '))}</b>`:''}</div>`).join('')}</pre>`;
+}
+// Fills mapping fields that are still empty with the likeliest payload field.
+const NEV_SUGGEST = { id:[/(^|\.)(eventId|id)$/, /Id$/], field:[/accountId$/i, /customerId$/i], time:[/(eventTime|eventTimestamp|timestamp|occurredAt|createdAt|updatedAt|Date)$/i],
+  mobile:[/mobile|phone/i], email:[/email/i], countBy:[/applicationId$|referenceId$/i] };
+function nevSuggestConn(c, sample){
+  const paths = nevFlatPaths(sample||{}), out = [];
+  nevMapRows(c).forEach(r=>{ if(c[r.k] || !NEV_SUGGEST[r.k]) return;
+    for(const re of NEV_SUGGEST[r.k]){ const hit = paths.find(p=>re.test(p)); if(hit){ c[r.k] = hit; out.push(r.k); break; } } });
+  return out;
+}
+function nevMapSet(k, val){ nevForm.v.conn[k] = val; nevForm.sug = (nevForm.sug||[]).filter(x=>x!==k); nevRender(); }
+function nevConnRows(c, sample, noMode){
+  return (noMode ? '' : nevRows([['How the person is found', NEV_MODE_TEXT[c.who] + (c.who==='lookup' && c.lookup ? ` (${nevEsc(c.lookup)})` : '')]])) +
+    `<div class="table-wrap" style="margin-top:10px;"><table class="nev-fixed"><colgroup><col style="width:55%"><col style="width:32px"><col></colgroup><thead><tr><th>Field in the payload</th><th></th><th>Hyperface field</th></tr></thead><tbody>
     ${nevMapRows(c).map(r=>`<tr><td>${c[r.k] ? `<span class="mono" style="font-size:12px;">${nevEsc(c[r.k])}</span>${nevExample(sample, c[r.k])}` : `<span class="f-hint" style="margin:0;">${r.none||'Not mapped'}</span>`}</td>
       <td style="color:var(--gray-400);">→</td><td style="font-weight:600;">${r.type ? nevEsc(c.by) : r.label}${nevInfo(r.hint)}</td></tr>`).join('')}
     </tbody></table></div>`;
@@ -13352,6 +13389,64 @@ const NEV_PATHS = {
 };
 // A detail goes in messages when it has a placeholder.
 const NEV_PH = { pointsRedeemed:'pointsRedeemed', voucherBrand:'merchantName', merchantName:'merchantName', cardLastFour:'cardLast4', referenceNumber:'txnRef', pointsBalance:'pointsAvailable' };
+/* ---- two ways an event reaches the nudge engine, for any service ----
+   own:      an event that already exists, on its service's own topic and in
+             its own format. Its payload is read only; its fields are mapped
+             to Hyperface fields on the Mapping step. Nothing changes for the
+             service.
+   standard: an event any service sends only to trigger a message. It goes to
+             one shared topic in a fixed envelope, and its attributes are
+             registered here. Nothing to map: the attribute key is exactly what
+             the service must send. The bank is a Kafka header. A message that
+             breaks the contract goes to a failed-messages topic.
+   Envelope and topic as in tech's "Event schema configuration: two flows". */
+const NEV_STANDARD_TOPIC = 'communication-events';
+const NEV_ATTR_TYPES = ['STRING','NUMBER','BOOLEAN','DATETIME'];
+const NEV_USER_IDS = { 'Account ID':'accountId', 'Customer ID':'customerId' };
+// Services that can send events for nudges. The payload's `source` must be one of these.
+const NEV_SERVICES = [['doraemon','Doraemon'],['ironbank','Ironbank'],['nimbus','Nimbus'],['onboarding','Onboarding']];
+const nevServiceLabel = id=>(NEV_SERVICES.find(x=>x[0]===id)||[id,id])[1];
+// The rewards and card events are sent for nudges. The rewards ledger and cards live in Ironbank.
+const NEV_STANDARD = {
+  nev_pts_cr:['POINTS_CREDITED','ironbank'], nev_pts_rd_gyftr:['POINTS_REDEEMED','ironbank'], nev_pts_rd_others:['POINTS_REDEEMED','ironbank'],
+  nev_pts_tr:['PARTNER_POINTS_TRANSFERRED','ironbank'], nev_rwacct:['REWARDS_ACCOUNT_STATUS_CHANGED','ironbank'],
+  nev_card:['CARD_STATUS_CHANGED','ironbank'], nev_cardact:['CARD_ACTIVATED','ironbank'], nev_cardiss:['CARD_ISSUED','ironbank'] };
+const nevIsStandard = v=>v && v.format==='standard';
+function nevGuessType(ex){ const x = String(ex==null?'':ex).trim();
+  return /^(yes|no|true|false)$/i.test(x) ? 'BOOLEAN' : /^-?[\d,]+(\.\d+)?$/.test(x) && x!=='' ? 'NUMBER' : /^\d{1,2} [A-Z][a-z]{2} \d{4}$|^\d{4}-\d{2}-\d{2}/.test(x) ? 'DATETIME' : 'STRING'; }
+// The sample value in the payload contract. Taken from the type and allowed values; seeded events keep their own example.
+function nevAttrValue(d){
+  if(d.example==null || d.example===''){ const allowed = nevAllowed(d);
+    return allowed.length ? allowed[0] : ({ NUMBER:100, BOOLEAN:true, DATETIME:'2026-12-28T10:15:00+05:30' })[d.type] ?? 'example'; }
+  const x = String(d.example);
+  if(d.type==='NUMBER'){ const n = Number(x.replace(/,/g,'')); return isNaN(n) ? 0 : n; }
+  if(d.type==='BOOLEAN') return /^(yes|true)$/i.test(x);
+  if(d.type==='DATETIME'){ const t = Date.parse(x); return isNaN(t) ? '2026-12-28T10:15:00+05:30' : new Date(t).toISOString().slice(0,10)+'T10:15:00+05:30'; }
+  const allowed = nevAllowed(d); return allowed.length && !allowed.includes(x) ? allowed[0] : x; }
+const nevAllowed = d=>String(d.allowed||'').split(',').map(x=>x.trim()).filter(Boolean);
+// The fixed envelope fields, so the recipient step has nothing to map.
+function nevStandardConn(c){
+  const by = NEV_USER_IDS[c.by] ? c.by : 'Account ID';
+  return c.who==='contact'
+    ? Object.assign({}, c, { who:'contact', id:'eventId', time:'eventTime', related:'parentEventId', mobile:'user.mobile', email:'user.email', countBy:'parentEventId', field:'', consent:'' })
+    : Object.assign({}, c, { who:'customer', by, field:'user.'+NEV_USER_IDS[by], id:'eventId', time:'eventTime', related:'parentEventId', mobile:'', email:'', countBy:'', consent:'' });
+}
+// The payload the sending service must publish, built from the registered attributes.
+function nevContract(v){
+  const c = v.conn||{}, contact = c.who==='contact';
+  return { eventId:'evt_example_01', parentEventId:'ref_example_01', source:v.service||'', eventType:v.eventType||'', schemaVersion:String(v.schemaVersion||v.version||1), eventTime:'2026-12-28T10:15:00+05:30',
+    user: contact ? { name:'Asha', mobile:'+91 55501 01001', email:'asha@example.com', preferredLanguage:'en' } : { [NEV_USER_IDS[c.by]||'accountId']:'acc_example_01' },
+    eventAttributes: Object.fromEntries((v.details||[]).filter(d=>d.key).map(d=>[d.key, nevAttrValue(d)])) };
+}
+function nevMakeStandard(o, type, service){
+  o.format = 'standard'; o.eventType = type; o.service = service; o.topic = NEV_STANDARD_TOPIC;
+  o.details = o.details.map(d=>Object.assign({}, d, { type:d.type||(/last|number|code|ref|Id$/i.test(d.key) ? 'STRING' : nevGuessType(d.example)), allowed:d.allowed||'', req:d.req!==undefined ? d.req : true, path:'eventAttributes.'+d.key }));
+  o.conn = nevStandardConn(o.conn||{}); o.sample = nevContract(o);
+}
+function nevFormatRows(v){
+  return nevIsStandard(v) ? [['Format','Sent for nudges (no mapping needed)'], ['Event Type', `<span class="mono">${nevEsc(v.eventType)}</span>`], ['Sent By', nevEsc(nevServiceLabel(v.service))]]
+    : [['Format','Existing event (needs mapping)']];
+}
 NUDGE_EVENTS.forEach(e=>e.details.forEach(d=>{ d.ph = d.msg ? ((e.id.startsWith('nev_pts_rd') && NEV_PH[d.key]) || d.key) : ''; d.path = (NEV_PATHS[e.id]||{})[d.key] || ''; }));
 function nevFieldCell(d){
   return `<div style="font-weight:600;">${nevEsc(d.path ? d.path.split('.').pop() : d.key)}</div>
@@ -13369,11 +13464,9 @@ const NEV_SEED = {
   nev_jrn_button:{ topic:'nbs-journey-events', h:[['2026-05-10T12:00:00+05:30','Sanket']] },
   nev_out:{ topic:'dm_computed_outcome', h:[['2026-10-28T14:00:00+05:30','Amogh']] },
   nev_app:{ topic:'onboarding-events' },
-  // The redemption topic name is a placeholder until the rewards service publishes it.
   nev_pts_rd_gyftr:{ topic:'rewards_points_redeemed', h:[['2026-12-14T17:30:00+05:30','Amogh']] },
   nev_pts_rd_others:{ topic:'rewards_points_redeemed', h:[['2026-12-14T17:30:00+05:30','Amogh']] },
   nev_prog:{ topic:'dm_benefit_tracker_posting' }, nev_plan:{ topic:'dm_plan_subscription_renewal' },
-  // Card lifecycle topic name is a placeholder; not published to the nudge engine today.
   nev_cardact:{ topic:'card_lifecycle_event', h:[['2026-12-14T18:00:00+05:30','Amogh']] },
   nev_cardiss:{ topic:'card_lifecycle_event', h:[['2026-12-14T18:00:00+05:30','Amogh']] },
 };
@@ -13381,10 +13474,11 @@ NUDGE_EVENTS.forEach(e=>{
   const s = NEV_SEED[e.id] || {};
   e.topic = s.topic || ''; e.issuers = s.issuers || ['IndusInd Bank (IBL)','Yes Bank'];
   e.history = (s.h||[]).map(([at,by],i)=>({ v:i+1, at:new Date(at).toISOString(), by }));
-  e.version = e.history.length; e.pins = {};
+  e.version = e.history.length;
   if(e.history.length){ e.updatedAt = e.history[e.history.length-1].at; e.updatedBy = e.history[e.history.length-1].by; }
   else e.updatedAt = e.updatedAt || new Date('2026-12-12T10:00:00+05:30').toISOString();
   if(e.status==='DRAFT') e.status = 'AVAILABLE';   // known to the system, not set up yet
+  e.format = 'own'; e.eventType = ''; e.service = '';
   e.sample = NEV_SAMPLES[e.id] || null;
   e.conn = Object.assign({ who:'customer', by:'Account ID', field:'', time:'', id:'', related:'', mobile:'', email:'', countBy:'', consent:'', lookup:'' }, NEV_CONN[e.id]||{});
 });
@@ -13410,7 +13504,7 @@ NUDGE_EVENTS.forEach(e=>{
   let src = NEV_SOURCES.find(x=>x.id===key);
   if(!src){
     const def = NEV_SOURCE_DEFS[key];
-    src = { id:key, category:e.category, topic:e.topic, conn:JSON.parse(JSON.stringify(e.conn)),
+    src = { id:key, category:e.category, topic:e.topic, format:e.format, eventType:e.eventType, service:e.service, conn:JSON.parse(JSON.stringify(e.conn)),
       name: def ? def.name : e.name, what: def ? def.what : e.what, sample: def ? def.sample : e.sample,
       details: def ? def.details.map(([label,example,path])=>({ key:nevKey(label), label, example, path, who:false, msg:false, ph:'', personal:false }))
         : e.details.map(d=>Object.assign({}, d, { who:false, msg:false, ph:'' })) };
@@ -13422,6 +13516,9 @@ NUDGE_EVENTS.forEach(e=>{
 // Only configured events are nudge events; the rest are sources waiting to be set up.
 for(let i=NUDGE_EVENTS.length-1; i>=0; i--) if(NUDGE_EVENTS[i].status==='AVAILABLE') NUDGE_EVENTS.splice(i,1);
 const nevSourceOf = e=>NEV_SOURCES.find(x=>x.id===e.sourceId) || {};
+// Events sent for nudges: attributes are registered, recipient and ids come from the envelope.
+NUDGE_EVENTS.forEach(e=>{ const t = NEV_STANDARD[e.id]; if(t){ nevMakeStandard(e, t[0], t[1]); const src = nevSourceOf(e); if(src.format!=='standard') nevMakeStandard(src, t[0], t[1]); } });
+NEV_SOURCES.forEach(src=>{ if(src.format!=='standard'){ const id = Object.keys(NEV_STANDARD).find(k=>('src_'+k.replace(/^nev_/,''))===src.id); if(id) nevMakeStandard(src, NEV_STANDARD[id][0], NEV_STANDARD[id][1]); } });
 
 /* ---- the nudge wizard reads published events ----
    A published event is listed under its category in the event-based nudge
@@ -13441,6 +13538,8 @@ function nevMetaFor(e){
   const cur = NEV_CURATED[ent];
   return Object.fromEntries(e.details.filter(d=>d.who).map(d=>{
     if(cur[d.label]) return [d.label, cur[d.label]];
+    if(d.type){ const allowed = nevAllowed(d);
+      return [d.label, allowed.length ? { type:'select', options:allowed } : d.type==='NUMBER' ? { type:'number', placeholder:d.label } : d.type==='BOOLEAN' ? { type:'bool' } : { type:'freeText', placeholder:d.label }]; }
     const closed = typeof EVENT_ATTR_VALUE_OPTIONS!=='undefined' && EVENT_ATTR_VALUE_OPTIONS[d.label];
     if(closed) return [d.label, { type:'select', options:closed.map(x=>x[1]) }];
     const ex = String(d.example||'');
@@ -13475,23 +13574,41 @@ function templateVariableGroups(){
 }
 document.addEventListener('DOMContentLoaded', nevSyncWizard);
 
-/* ---- versions: backward compatible by rule ----
-   Publishing a change makes a new version. A nudge moves to it on its own
-   when nothing it uses has changed; if something it uses was removed or
-   renamed, it stays on the version it was built with until it is edited. */
-function nevBreaks(e, details){
-  return e.uses.filter(k=>{ const was = e.details.find(d=>d.key===k), now = details.find(d=>d.key===k);
-    if(!was) return false;
-    if(!now) return true;
-    if(was.who && (!now.who || now.label!==was.label)) return true;
-    if(was.msg && (!now.msg || now.ph!==was.ph)) return true;
-    return false; });
+/* ---- versions ----
+   Every publish is a new version. For an existing event it is a new mapping,
+   used from the next message. For an event sent for nudges it is a new
+   payload contract: the service sends schemaVersion N, and every earlier
+   version is still accepted until no message for it has arrived for 30 days
+   while messages for a newer version arrive. Then it closes, and messages
+   with it are rejected. Nudges are not involved. */
+const NEV_CLOSE_DAYS = 30;
+function nevVersions(e){
+  const n = e.history.length;
+  return e.history.slice().reverse().map((h,j)=>{
+    const latest = j===0;
+    if(!nevIsStandard(e)) return { v:h.v, at:h.at, by:h.by, status: latest ? 'Latest' : 'Replaced' };
+    // Illustrative traffic: the latest receives messages now, the one before it 3 days ago, older ones
+    // last received a day after they were published. A version closes once its last message is
+    // more than NEV_CLOSE_DAYS old and a newer version is receiving.
+    if(!e.topic) return { v:h.v, at:h.at, by:h.by, last:'', status:'Not receiving yet' };
+    const lastAt = latest ? Date.now()-2*60e3 : j===1 ? Date.now()-3*864e5 : new Date(h.at).getTime()+864e5;
+    const closed = !latest && Date.now()-lastAt > NEV_CLOSE_DAYS*864e5;
+    return { v:h.v, at:h.at, by:h.by, last: latest ? '2 minutes ago' : j===1 ? '3 days ago' : cevFmtDate(new Date(lastAt).toISOString()), status: closed ? 'Closed' : 'Active' };
+  });
 }
-const nevLabelOf = (e, k)=>{ const d = e.details.find(x=>x.key===k); return d ? d.label : k; };
-function nevPin(e, n){ return e.pins[n.id] || e.version; }
+function nevVersionsSection(e){
+  if(!e.history.length) return '';
+  const std = nevIsStandard(e), rows = nevVersions(e);
+  const badge = st=>`<span class="badge ${st==='Active'||st==='Latest'?'success':'gray'}">${st}</span>`;
+  return `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Versions</div></div>
+    ${std ? `<div class="f-hint" style="margin:-4px 0 10px;">Earlier versions stay active until no message for them arrives for ${NEV_CLOSE_DAYS} days while a newer version receives messages.</div>` : ''}
+    <div class="table-wrap"><table class="cp-grid cp-static" style="min-width:0;"><thead><tr><th>Version</th><th>Published</th>${std?'<th>Last Message</th>':''}<th>Status</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td><b>Version ${r.v}</b></td><td>${cevFmtDate(r.at)}<div class="f-hint">by ${nevEsc(r.by)}</div></td>${std?`<td>${r.last||'<span class="f-hint">None yet</span>'}</td>`:''}<td>${badge(r.status)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
 
 /* ---- list ---- */
-let nevUi = { search:'', status:'', cat:'', issuers:[], allNudges:false };
+let nevUi = { search:'', status:'', cat:'', issuers:[] };
 function nevList(){
   const q = nevUi.search.trim().toLowerCase();
   return NUDGE_EVENTS.filter(e=>e.status!=='AVAILABLE' && (!q || (e.name+' '+e.what).toLowerCase().includes(q))
@@ -13518,10 +13635,10 @@ function renderNevList(){
       ${searchBox('nevSearch', nevUi.search, 'Search events', "nevUi.search=this.value;listReset('nev');renderNevList()")}
     </div>
     ${!list.length ? `<div class="table-wrap"><div class="placeholder" style="margin:8px;">No nudge event definitions found</div></div>` : `
-    <div class="table-wrap"><table><thead><tr><th>Event</th><th>Source Event</th><th>Category</th><th>Nudges</th><th>Status</th><th>Last Updated</th><th style="width:40px;"></th></tr></thead>
+    <div class="table-wrap"><table><thead><tr><th>Event</th><th>Source Event</th><th>Category</th><th>Status</th><th>Last Updated</th><th style="width:40px;"></th></tr></thead>
     <tbody>${pg.rows.map(e=>`<tr style="cursor:pointer;" onclick="openNevView('${e.id}')">
         <td><b>${nevEsc(e.name)}</b><div class="f-hint" style="margin:2px 0 0;">${nevEsc(e.what)}</div></td>
-        <td>${nevEsc(nevSourceOf(e).name)}</td><td>${nevEsc(e.category)}</td><td>${nevNudges(e).length}</td>
+        <td>${nevEsc(nevSourceOf(e).name)}</td><td>${nevEsc(e.category)}</td>
         <td><span class="badge ${NEV_STATUS[e.status].badge}">${NEV_STATUS[e.status].label}</span>${e.version?`<div class="f-hint">Version ${e.version}</div>`:''}</td>
         <td>${cevFmtDate(e.updatedAt)}</td><td onclick="event.stopPropagation()">${menu(e)}</td></tr>`).join('')}</tbody></table></div>
     ${list.length > 10 ? pg.foot : ''}`}`;
@@ -13533,19 +13650,28 @@ const nevChip = d=>`<span class="badge" style="background:#F3F7FF;color:var(--bl
 function nevPayloadBlock(sample){
   return `<pre style="margin:0;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gray-25);border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto;white-space:pre;">${nevEsc(JSON.stringify(sample, null, 2))}</pre>`;
 }
+function nevAttrReadTable(details){
+  if(!details.length) return '<div class="placeholder">No attributes yet.</div>';
+  return `<div class="table-wrap"><table class="nev-fixed"><thead><tr><th>Key</th><th>Type</th><th>Allowed Values</th><th>Condition name</th><th>Placeholder</th></tr></thead>
+    <tbody>${details.map(d=>`<tr><td><span class="mono" style="font-weight:600;">${nevEsc(d.key)}</span>${d.personal?'<div><span class="badge gray" style="margin-top:4px;">Personal data</span></div>':''}</td><td>${nevEsc(NEV_TYPE_LABEL[d.type]||d.type)}<div class="f-hint" style="margin:2px 0 0;">${d.req?'Required':'Optional'}</div></td>
+      <td>${nevAllowed(d).length ? nevEsc(nevAllowed(d).join(', ')) : '<span class="f-hint">Any</span>'}</td>
+      <td>${d.who ? nevEsc(d.label) : '<span class="f-hint">Not used</span>'}</td><td>${d.msg ? nevChip(d) : '<span class="f-hint">Not used</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const nevDetailsSection = (v, edit)=>`<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">${nevIsStandard(v)?'Attributes':'Details'}</div>${edit||''}</div>${nevIsStandard(v) ? nevAttrReadTable(v.details) : nevDetailsReadTable(v.details)}</div>`;
+const nevMappingSection = (v, edit)=>`<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">${nevIsStandard(v)?'Recipient':'Mapping'}</div>${edit||''}</div>${nevConnRows(v.conn, nevIsStandard(v) ? nevContract(v) : v.sample)}</div>`;
 function nevDetailsReadTable(details){
   const used = details.filter(d=>d.who||d.msg);
   if(!used.length) return '<div class="placeholder">No details chosen yet.</div>';
-  return `<div class="table-wrap"><table><thead><tr><th>Field</th><th>Example</th><th>Name in the condition builder</th><th>Placeholder in messages</th></tr></thead>
+  return `<div class="table-wrap"><table class="nev-fixed"><thead><tr><th>Field</th><th>Example</th><th>Name in the condition builder</th><th>Placeholder in messages</th></tr></thead>
     <tbody>${used.map(d=>`<tr><td>${nevFieldCell(d)}${d.personal?'<div><span class="badge gray" style="margin-top:4px;">Personal data</span></div>':''}</td><td>${d.personal?'<span class="f-hint">Hidden</span>':nevEsc(d.example)}</td>
       <td>${d.who ? nevEsc(d.label) : '<span class="f-hint">Not used</span>'}</td><td>${d.msg ? nevChip(d) : '<span class="f-hint">Not used</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---- view page ---- */
 let nevViewId = null;
-function openNevView(id){ nevViewId = id; nevUi.allNudges = false; navSection = null; switchPage('nev-view'); renderNevView(); }
+function openNevView(id){ nevViewId = id; nevTry = { text:null, res:null }; navSection = null; switchPage('nev-view'); renderNevView(); }
 function renderNevView(){
-  const e = NUDGE_EVENTS.find(x=>x.id===nevViewId), ns = nevNudges(e), last = e.history[e.history.length-1];
+  const e = NUDGE_EVENTS.find(x=>x.id===nevViewId), last = e.history[e.history.length-1];
   document.getElementById('nevViewRoot').innerHTML = `
     <div class="page-header" style="margin-bottom:8px;"><div class="crumb" style="margin:0;"><button class="cg-back" onclick="switchPage('nev-list')">Nudge Event Definition</button> / <b style="color:var(--neutral-800);">${nevEsc(e.name)}</b></div></div>
     <div class="view-header-row">
@@ -13556,19 +13682,10 @@ function renderNevView(){
       ${e.draft ? '<span style="font-size:12px;color:var(--gray-500);">· Unpublished changes saved</span>' : ''}</div>
     <div style="max-width:980px;">
       <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Event</div></div>
-        ${nevRows([['Category', nevEsc(e.category)], ['Source Event', nevEsc(nevSourceOf(e).name)], ['Topic', e.topic ? `<span class="mono">${nevEsc(e.topic)}</span>` : 'Not set']])}</div>
-      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Details</div></div>${nevDetailsReadTable(e.details)}</div>
-      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Mapping</div></div>${nevConnRows(e.conn, e.sample)}</div>
-      ${e.sample ? `<div class="rev-section"><details><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span class="rev-section-title">Event Payload</span><span class="rev-edit-link">Show</span></summary><div style="margin-top:12px;">${nevPayloadBlock(e.sample)}</div></details></div>` : ''}
-      ${ns.length ? `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Nudges using this event</div></div>
-        <div class="f-hint" style="margin:-4px 0 10px;">A nudge stays on an older version only when a newer one removed or renamed something it uses.</div>
-        <div class="table-wrap"><table><thead><tr><th>Nudge</th><th>Version</th><th>Status</th></tr></thead><tbody>
-        ${ns.slice(0, nevUi.allNudges ? ns.length : 8).map(n=>{ const pin = nevPin(e,n);
-          return `<tr><td><a href="#" style="color:var(--blue-cta);" onclick="event.preventDefault();openNudgeView('${n.id}')">${nevEsc(n.name)}</a></td>
-            <td>${pin}${pin<e.version?' <span class="f-hint">(edit the nudge to move it to the latest)</span>':''}</td>
-            <td>${nevEsc((n.status||'').replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td></tr>`; }).join('')}
-        </tbody></table></div>
-        ${ns.length>8 ? `<div class="rev-edit-link" style="margin-top:8px;" onclick="nevUi.allNudges=!nevUi.allNudges;renderNevView()">${nevUi.allNudges?'Show fewer':`Show all ${ns.length}`}</div>` : ''}</div>` : ''}
+        ${nevRows([['Category', nevEsc(e.category)], ['Source Event', nevEsc(nevSourceOf(e).name)], ['Topic', e.topic ? `<span class="mono">${nevEsc(e.topic)}</span>` : 'Not set'], ...nevFormatRows(e)])}</div>
+      ${nevDetailsSection(e)}${nevMappingSection(e)}${nevIsStandard(e) ? nevContractSection(e) + nevTrySection(e, false) : ''}
+      ${e.sample && !nevIsStandard(e) ? `<div class="rev-section"><details><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span class="rev-section-title">Event Payload</span><span class="rev-edit-link">Show</span></summary><div style="margin-top:12px;">${nevAnnotated(e.sample, nevNotes(e))}</div></details></div>` : ''}
+      ${nevVersionsSection(e)}
     </div>`;
 }
 
@@ -13579,31 +13696,50 @@ let nevForm = null;
 function openNevForm(id){
   const e = id ? NUDGE_EVENTS.find(x=>x.id===id) : null;
   const src = e ? (e.draft || e) : null;
-  const v = src ? { name:src.name, what:src.what, category:src.category, issuers:src.issuers, topic:src.topic||'', sample:src.sample||null, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn||{}) }
-    : { name:'', what:'', category:'', issuers:[], topic:'', sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) };
-  nevForm = { id, src:e ? e.sourceId : '', cat:e ? e.category : '', step:0, tried:{}, v:JSON.parse(JSON.stringify(v)) };
+  const v = src ? { name:src.name, what:src.what, category:src.category, issuers:src.issuers, topic:src.topic||'', format:e.format, eventType:e.eventType, service:e.service, schemaVersion:(e.version||0)+1, sample:src.sample||null, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn||{}) }
+    : { name:'', what:'', category:'', issuers:[], topic:'', format:'', eventType:'', service:'', schemaVersion:1, sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) };
+  nevForm = { id, kind:e ? e.format : '', src:e ? e.sourceId : '', cat:e ? e.category : '', step:0, tried:{}, sug:[], v:JSON.parse(JSON.stringify(v)) };
+  nevTry = { text:null, res:null };
   navSection = null; switchPage('nev-form'); nevRender();
 }
+function nevPickKind(k){ nevForm.kind = k; nevForm.cat = ''; nevForm.tried.EVENT = false; nevPickEvent(''); }
 function nevPickEvent(id){
   const src = NEV_SOURCES.find(x=>x.id===id);
   nevForm.src = id; nevForm.tried.EVENT = false;
-  if(!src){ nevForm.v = Object.assign(nevForm.v, { topic:'', sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) }); nevRender(); return; }
+  if(id==='__new'){ nevForm.v = Object.assign(nevForm.v, { category:nevForm.cat, topic:NEV_STANDARD_TOPIC, format:'standard', eventType:'', service:'', schemaVersion:1, sample:null,
+      details:[], conn:nevStandardConn(NEV_BLANK_CONN) }); nevRender(); return; }
+  if(!src){ nevForm.v = Object.assign(nevForm.v, { topic:'', format:'', eventType:'', service:'', sample:null, details:[], conn:Object.assign({}, NEV_BLANK_CONN) }); nevRender(); return; }
   const taken = NUDGE_EVENTS.some(x=>x.name===src.name);
   const typed = nevForm.v || {};
-  nevForm.v = JSON.parse(JSON.stringify({ name:(typed.name||'').trim() ? typed.name : (taken?'':src.name), what:(typed.what||'').trim() ? typed.what : src.what, category:src.category, issuers:nevForm.v.issuers, topic:src.topic, sample:src.sample, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn) }));
+  nevForm.v = JSON.parse(JSON.stringify({ name:(typed.name||'').trim() ? typed.name : (taken?'':src.name), what:(typed.what||'').trim() ? typed.what : src.what, category:src.category, issuers:nevForm.v.issuers, topic:src.topic, format:src.format, eventType:src.eventType, service:src.service, schemaVersion:1, sample:src.sample, details:src.details, conn:Object.assign({}, NEV_BLANK_CONN, src.conn) }));
+  nevForm.sug = [];
+  if(src.format!=='standard' && !NUDGE_EVENTS.some(x=>x.sourceId===src.id)){
+    const c = nevForm.v.conn; ['field','time','id','related','mobile','email','countBy','consent'].forEach(k=>{ c[k] = ''; });
+    nevForm.sug = nevSuggestConn(c, nevForm.v.sample);
+  }
   nevRender();
 }
 function nevExit(){ const id = nevForm && nevForm.id; nevForm = null; if(id) openNevView(id); else switchPage('nev-list'); }
 function nevStepErrors(step){
   const v = nevForm.v, c = v.conn, e = {};
   if(step==='EVENT'){
-    if(!nevForm.cat) e.category = 'Choose a category';
+    if(!nevForm.id && !nevForm.kind) e.kind = 'Choose what kind of event it is';
+    else if(!nevForm.cat) e.category = 'Choose a category';
     else if(!nevForm.src) e.event = 'Choose an event';
+    if(nevForm.src==='__new'){
+      if(!/^[A-Z][A-Z0-9_]*$/.test(v.eventType||'')) e.eventType = 'Enter the event type in capitals, e.g. KYC_REMINDER_DUE';
+      else if(NEV_SOURCES.some(x=>x.eventType===v.eventType)) e.eventType = 'This event type is already registered';
+      if(!v.service) e.service = 'Choose the service that sends it';
+    }
     if(!v.name.trim()) e.name = 'Enter an event name';
     else if(NUDGE_EVENTS.some(x=>x.id!==nevForm.id && x.name.trim().toLowerCase()===v.name.trim().toLowerCase())) e.name = 'Another definition already has this name';
   }
   if(step==='DETAILS'){
-    if(!v.details.some(d=>d.who||d.msg)) e.details = 'Use at least one field in conditions or messages';
+    const keys = v.details.map(d=>d.key);
+    if(nevIsStandard(v) && !v.details.length) e.details = 'Add at least one attribute';
+    else if(nevIsStandard(v) && keys.some(k=>!/^[A-Za-z][A-Za-z0-9_]*$/.test(k||''))) e.details = 'Every attribute needs a key: letters, numbers and _ only';
+    else if(nevIsStandard(v) && new Set(keys).size<keys.length) e.details = 'Two attributes have the same key';
+    else if(!v.details.some(d=>d.who||d.msg)) e.details = 'Use at least one field in conditions or messages';
     else if(v.details.some(d=>d.who && !d.label.trim())) e.details = 'Give every field used in conditions a name';
     else if(v.details.some(d=>d.ph && !/^[A-Za-z][A-Za-z0-9_]*$/.test(d.ph))) e.details = 'Placeholders can use letters, numbers and _ only';
     else if(v.details.some((d,i)=>nevPhTaken(i))) e.details = 'Some placeholders already exist. Try different ones.';
@@ -13636,14 +13772,159 @@ function nevPh(i, val){
   const d = nevForm.v.details[i]; d.ph = val.trim(); d.msg = !!d.ph;
   nevForm.v.details.forEach((x,j)=>{ const el = document.getElementById('nev-ph-err-'+j); if(el) el.textContent = nevPhTaken(j) ? NEV_PH_TAKEN : ''; });
 }
+function nevAttrSet(i, k, val){
+  const d = nevForm.v.details[i];
+  d[k] = typeof val==='string' ? val.trim() : val;
+  if(k==='key'){ d.path = 'eventAttributes.'+d.key; if(!d.label) d.label = d.key; }
+  if(k==='type' && val==='BOOLEAN') d.allowed = '';
+  if(k==='personal' && val) d.who = false;
+  if(k==='who' && val && !d.label) d.label = d.key;
+  nevRender();
+}
+// Add or edit one attribute in a side drawer.
+let nevAttrDraft = null;
+function nevAttrOpen(i){
+  const d = i>=0 ? nevForm.v.details[i] : { key:'', label:'', example:'', type:'STRING', allowed:'', req:true, who:false, msg:false, ph:'', personal:false, path:'' };
+  nevAttrDraft = { i, d:JSON.parse(JSON.stringify(d)), err:{} };
+  nevAttrDraft.d._msg = !!nevAttrDraft.d.ph; nevAttrDraft.d._only = nevAllowed(nevAttrDraft.d).length>0;
+  if(!nevAttrDraft.d.label) nevAttrDraft.d.label = nevHuman(nevAttrDraft.d.key);
+  nevAttrDrawer();
+}
+function nevAttrPhTaken(){
+  const { i, d } = nevAttrDraft, ph = (d.ph||'').trim().toLowerCase(); if(!ph) return false;
+  const own = nevForm.id ? NUDGE_EVENTS.find(x=>x.id===nevForm.id) : null;
+  if(own && own.details.some(x=>x.key===d.key && (x.ph||'').toLowerCase()===ph)) return false;
+  if(nevForm.v.details.some((x,j)=>j!==i && (x.ph||'').toLowerCase()===ph)) return true;
+  if(TEMPLATE_VARIABLES.some(x=>x.toLowerCase()===ph)) return true;
+  return NUDGE_EVENTS.some(x=>x.id!==nevForm.id && x.details.some(y=>(y.ph||'').toLowerCase()===ph));
+}
+const NEV_TYPE_LABEL = { STRING:'Text', NUMBER:'Number', BOOLEAN:'Yes / No', DATETIME:'Date and time' };
+function nevAttrSetD(k, val, redraw){
+  nevAttrDraft.d[k] = val;
+  if(nevAttrDraft.err[k]){ delete nevAttrDraft.err[k]; const el = document.querySelector(`#sideDrawer [data-err="${k}"]`); if(el) el.remove(); }
+  if(redraw) nevAttrDrawer();
+}
+// "daysPending" → "Days pending": the starting display name.
+const nevHuman = k=>String(k||'').replace(/_/g,' ').replace(/([a-z0-9])([A-Z])/g,'$1 $2').toLowerCase().replace(/^./,c=>c.toUpperCase()).trim();
+function nevChipAdd(el){
+  const vals = el.value.split(',').map(x=>x.trim()).filter(Boolean); if(!vals.length) return;
+  const cur = nevAllowed(nevAttrDraft.d); vals.forEach(x=>{ if(!cur.includes(x)) cur.push(x); });
+  nevAttrSetD('allowed', cur.join(', ')); nevAttrDrawer(); const n = document.getElementById('nevAChip'); if(n) n.focus();
+}
+function nevChipDel(j){ const cur = nevAllowed(nevAttrDraft.d); cur.splice(j,1); nevAttrSetD('allowed', cur.join(', ')); nevAttrDrawer(); }
+function nevAttrKey(val){
+  const d = nevAttrDraft.d, was = d.key;
+  if(!d.label || d.label===nevHuman(was)) d.label = nevHuman(val);
+  if(!d._phEdit && (!d.ph || d.ph===was)) d.ph = d._msg ? val : '';
+  nevAttrSetD('key', val);
+  const ph = document.getElementById('nevAPhShow'); if(ph) ph.textContent = '{{'+(d.ph||val)+'}}';
+  const dn = document.getElementById('nevALabel'); if(dn && document.activeElement!==dn) dn.value = d.label;
+}
+function nevAttrDrawer(){
+  const { i, d, err } = nevAttrDraft, Ek = k=>err[k] ? `<div class="f-hint" data-err="${k}" style="color:var(--error-text);">${err[k]}</div>` : '';
+  const only = d._only || nevAllowed(d).length>0;
+  const section = (title, body)=>`<section class="cp-block"><div class="cp-block-head"><p class="card-title" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);">${title}</p></div><div class="cp-block-body">${body}</div></section>`;
+  const row = (label, body, forId)=>`<div class="f-group" style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;"><label class="f-label" ${forId?`for="${forId}"`:''} style="margin:9px 0 0;">${label}</label><div>${body}</div></div>`;
+  const use = (label, sub, on, js, off, extra)=>`<label style="display:grid;grid-template-columns:20px 140px minmax(0,1fr);gap:4px 8px;align-items:start;margin-bottom:14px;cursor:${off?'not-allowed':'pointer'};${off?'opacity:.5;':''}">
+      <input type="checkbox" style="margin-top:2px;" aria-label="${label}" ${on?'checked':''} ${off?'disabled':''} onchange="${js}">
+      <span style="font-size:13px;font-weight:600;color:var(--neutral-800);">${label}</span><span style="font-size:12px;color:var(--gray-500);margin-top:1px;">${sub}${extra?`<div style="margin-top:6px;">${extra}</div>`:''}</span></label>`;
+  const radio = (on, label, js)=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-right:18px;cursor:pointer;"><input type="radio" name="nevAVals" ${on?'checked':''} onchange="${js}"> ${label}</label>`;
+  const chips = nevAllowed(d).map((x,j)=>`<span class="badge" style="display:inline-flex;align-items:center;gap:6px;background:#F3F7FF;color:var(--blue-cta);font-family:ui-monospace,monospace;">${nevEsc(x)}<span role="button" tabindex="0" aria-label="Remove ${nevEsc(x)}" style="cursor:pointer;color:var(--gray-500);" onclick="nevChipDel(${j})">×</span></span>`).join('');
+  const phText = d._phEdit
+    ? `<span style="display:inline-flex;align-items:center;border:1px solid var(--gray-300);border-radius:6px;padding:0 6px;background:#fff;"><span class="mono f-hint" style="margin:0;">{{</span><input id="nevAPh" class="mono" style="width:150px;border:none;outline:none;padding:4px 2px;font-size:12px;background:transparent;" value="${nevEsc(d.ph)}" onclick="event.preventDefault();event.stopPropagation();" oninput="nevAttrSetD('ph',this.value.trim())"><span class="mono f-hint" style="margin:0;">}}</span></span>`
+    : `<span id="nevAPhShow" class="mono" style="color:var(--blue-cta);">{{${nevEsc(d.ph||d.key||'key')}}}</span> <span class="rev-edit-link" style="display:inline;margin-left:6px;" onclick="event.preventDefault();event.stopPropagation();nevAttrDraft.d._phEdit=true;nevAttrDrawer();">Edit</span>`;
+  openSideDrawer(`
+    <div class="sd-head"><div class="sd-title">${i>=0 ? 'Edit Attribute' : 'Add Attribute'}</div><div class="sd-icon-btn" title="Close" onclick="closeSideDrawer()">✕</div></div>
+    <div class="sd-body">
+      ${section('What the service sends', `
+        ${row('Key', `<input id="nevAKey" class="f-input mono" value="${nevEsc(d.key)}" placeholder="daysPending" oninput="nevAttrKey(this.value.trim())">${Ek('key')}`, 'nevAKey')}
+        ${row('Type', `<div style="display:flex;align-items:center;gap:16px;"><select id="nevAType" class="f-input" style="width:auto;min-width:160px;" onchange="nevAttrSetD('type',this.value);if(this.value==='BOOLEAN'){nevAttrDraft.d.allowed='';nevAttrDraft.d._only=false;}nevAttrDrawer()">${NEV_ATTR_TYPES.map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${NEV_TYPE_LABEL[t]}</option>`).join('')}</select>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox" ${d.req?'checked':''} onchange="nevAttrSetD('req',this.checked)"> Required</label></div>`, 'nevAType')}
+        ${d.type==='BOOLEAN' ? '' : row('Values', `<div style="padding-top:8px;">${radio(!only,'Any value',"nevAttrDraft.d._only=false;nevAttrDraft.d.allowed='';nevAttrDrawer()")}${radio(only,'Only these',"nevAttrDraft.d._only=true;nevAttrDrawer()")}</div>
+          ${only ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;border:1px solid var(--gray-300);border-radius:8px;padding:6px 8px;background:#fff;">${chips}
+            <input id="nevAChip" style="flex:1;min-width:120px;border:none;outline:none;font-size:13px;padding:4px;" placeholder="${nevAllowed(d).length?'Add another':'Type a value, press Enter'}" aria-label="Add an allowed value"
+              onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();nevChipAdd(this);}" onblur="if(this.value.trim())nevChipAdd(this)"></div>${Ek('allowed')}` : ''}`)}`)}
+      ${section('How nudges use it', `
+        ${row('Display name', `<input id="nevALabel" class="f-input" value="${nevEsc(d.label)}" placeholder="Days pending" oninput="nevAttrSetD('label',this.value)"><div class="f-hint">Shown in the condition builder and the template's variables.</div>${Ek('label')}`, 'nevALabel')}
+        <div style="margin-top:6px;">
+        ${use('Use in conditions', d.personal ? 'Not available for personal data.' : 'Nudges can send only when it matches, e.g. Days pending is over 3.', !!d.who, "nevAttrSetD('who',this.checked)", d.personal)}
+        ${use('Use in templates', 'Insert its value into SMS, email or push text as a placeholder.', !!d._msg, "nevAttrSetD('_msg',this.checked);if(this.checked&&!nevAttrDraft.d.ph)nevAttrDraft.d.ph=nevAttrDraft.d.key;if(!this.checked){nevAttrDraft.d.ph='';nevAttrDraft.d._phEdit=false;}nevAttrDrawer()", false, d._msg ? phText : '')}${Ek('ph')}
+        ${use('Personal data', 'Masked in samples. Not usable in conditions.', !!d.personal, "nevAttrSetD('personal',this.checked);if(this.checked)nevAttrDraft.d.who=false;nevAttrDrawer()")}
+        </div>`)}
+    </div>
+    <div class="sd-foot"><button class="btn secondary" onclick="closeSideDrawer()">Cancel</button><button class="btn primary" onclick="nevAttrSave()">${i>=0?'Save':'Add'}</button></div>`, 520);
+}
+function nevAttrSave(){
+  const { i, d } = nevAttrDraft, err = {};
+  if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(d.key||'')) err.key = 'Enter a key: letters, numbers and _ only, starting with a letter';
+  else if(nevForm.v.details.some((x,j)=>j!==i && x.key===d.key)) err.key = 'Another attribute already has this key';
+  if((d.who || d._msg) && !(d.label||'').trim()) err.label = 'Enter a display name';
+  if(d._only && !nevAllowed(d).length) err.allowed = 'Enter at least one value, or choose Any value';
+  if(d._msg && d._phEdit && !d.ph) err.ph = 'Enter a placeholder';
+  else if(d.ph && !/^[A-Za-z][A-Za-z0-9_]*$/.test(d.ph)) err.ph = 'Placeholders can use letters, numbers and _ only';
+  else if(nevAttrPhTaken()) err.ph = NEV_PH_TAKEN;
+  nevAttrDraft.err = err;
+  if(Object.keys(err).length){ nevAttrDrawer(); return; }
+  if(d._msg && !d.ph) d.ph = d.key; if(!d._msg) d.ph = '';
+  d.msg = !!d.ph; d.path = 'eventAttributes.'+d.key; if(d.type==='BOOLEAN') d.allowed = ''; delete d._only; delete d._msg; delete d._phEdit;
+  if(i>=0) nevForm.v.details[i] = d; else nevForm.v.details.push(d);
+  closeSideDrawer(); nevAttrDraft = null; nevRender();
+}
+function nevAttrAdd(){ nevForm.v.details.push({ key:'', label:'', example:'', type:'STRING', allowed:'', req:false, who:false, msg:false, ph:'', personal:false, path:'', _open:true }); nevRender(); }
+function nevAttrMore(i){ const d = nevForm.v.details[i]; d._open = !d._open; nevRender(); }
+function nevAttrRemove(i){ nevForm.v.details.splice(i,1); nevRender(); }
 function nevToggle(i, k, on){ const d = nevForm.v.details[i]; d[k] = on; if(k==='personal' && on) d.who = false; nevRender(); }
+// Events sent for nudges register attributes and pick a recipient; nothing is mapped.
+const nevSteps = v=>nevIsStandard(v) ? NEV_STEPS.map(s=>s.id==='DETAILS' ? { id:s.id, label:'Attributes' } : s.id==='RECIPIENT' ? { id:s.id, label:'Recipient' } : s) : NEV_STEPS;
+function nevCopyContract(fromForm){
+  const t = JSON.stringify(nevContract(fromForm && nevForm ? nevForm.v : NUDGE_EVENTS.find(x=>x.id===nevViewId)), null, 2);
+  try{ navigator.clipboard.writeText(t).then(()=>showToast('Payload copied'), ()=>showToast('Copy was blocked. Select the text instead.','error')); }catch(e){ showToast('Copy was blocked. Select the text instead.','error'); }
+}
+let nevTry = { text:null, res:null };
+function nevCheckMessage(text, v){
+  const bad = [], info = []; let m;
+  try{ m = JSON.parse(text); }catch(e){ return { bad:['This is not valid JSON.'], info }; }
+  if(!m || typeof m!=='object' || Array.isArray(m)) return { bad:['The message must be a JSON object.'], info };
+  ['eventId','source','eventType','schemaVersion','eventTime'].forEach(k=>{ if(!m[k]) bad.push(`"${k}" is missing.`); });
+  if(m.eventType && m.eventType!==v.eventType) bad.push(`Event type ${m.eventType} is not this event. It should be ${v.eventType}.`);
+  if(m.source && m.source!==v.service) bad.push(`Source ${m.source} is not registered for this event. It should be ${v.service}.`);
+  if(m.eventTime && isNaN(Date.parse(m.eventTime))) bad.push('"eventTime" is not a date.');
+  const u = m.user||{}, c = v.conn||{};
+  if(c.who==='contact' ? !(u.mobile||u.email) : !u[NEV_USER_IDS[c.by]||'accountId']) bad.push(c.who==='contact' ? '"user" has no mobile or email.' : `"user" has no ${NEV_USER_IDS[c.by]||'accountId'}.`);
+  const at = m.eventAttributes||{};
+  (v.details||[]).forEach(d=>{ const x = at[d.key];
+    if(x===undefined || x===null){ if(d.req) bad.push(`Required attribute "${d.key}" is missing.`); return; }
+    const ok = d.type==='NUMBER' ? typeof x==='number' : d.type==='BOOLEAN' ? typeof x==='boolean' : typeof x==='string' && (d.type!=='DATETIME' || !isNaN(Date.parse(x)));
+    if(!ok) bad.push(`"${d.key}" should be ${d.type}.`);
+    else if(nevAllowed(d).length && !nevAllowed(d).includes(String(x))) bad.push(`"${d.key}" is ${x}, which is not an allowed value.`); });
+  Object.keys(at).forEach(k=>{ if(!(v.details||[]).some(d=>d.key===k)) info.push(`"${k}" is not registered, so it is ignored.`); });
+  return { bad, info };
+}
+function nevTryRun(fromForm, reset){
+  const v = fromForm && nevForm ? nevForm.v : NUDGE_EVENTS.find(x=>x.id===nevViewId);
+  if(reset){ nevTry = { text:JSON.stringify(nevContract(v), null, 2), res:null }; }
+  else nevTry.res = nevCheckMessage(nevTry.text, v);
+  if(fromForm) nevRender(); else renderNevView();
+}
+function nevTrySection(v, fromForm){
+  const text = nevTry.text==null ? JSON.stringify(nevContract(v), null, 2) : nevTry.text, r = nevTry.res;
+  return `<div class="rev-section"><details ${nevTry.text!=null||r?'open':''}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span class="rev-section-title">Try a Message</span><span class="rev-edit-link">Show</span></summary>
+    <div class="f-hint" style="margin:10px 0 8px;">Edit it as the sending service might, then check it. A message that breaks the contract goes to a failed-messages topic with the reason.</div>
+    <textarea class="f-input mono" rows="12" style="font-size:12px;" aria-label="Test message" oninput="nevTry.text=this.value">${nevEsc(text)}</textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;"><button type="button" class="btn secondary" onclick="nevTry.text=this.closest('details').querySelector('textarea').value;nevTryRun(${fromForm})">Check Message</button><button type="button" class="btn secondary" onclick="nevTryRun(${fromForm},true)">Use a Valid Message</button></div>
+    ${r ? `<div class="${r.bad.length?'wiz-warn':'revision-banner'}" style="margin-top:12px;display:block;"><b>${r.bad.length?'Rejected. It would go to the failed-messages topic.':'Accepted.'}</b>${r.bad.map(t=>`<div>${nevEsc(t)}</div>`).join('')}${r.info.map(t=>`<div class="f-hint" style="margin:2px 0 0;">${nevEsc(t)}</div>`).join('')}</div>` : ''}</details></div>`;
+}
+function nevContractSection(v, editLink){
+  return `<div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Payload Contract</div><div style="display:flex;gap:14px;">${editLink||''}<div class="rev-edit-link" onclick="nevCopyContract(${!!nevForm && v===nevForm.v})">Copy payload</div></div></div>
+    <div class="f-hint" style="margin:-4px 0 10px;">What ${nevEsc(nevServiceLabel(v.service))} must publish to <span class="mono">${NEV_STANDARD_TOPIC}</span>, with the bank in a Kafka header.</div>${nevPayloadBlock(nevContract(v))}</div>`;
+}
 function nevRender(){
-  const f = nevForm, cur = NEV_STEPS[f.step], v = f.v, c = v.conn;
+  const f = nevForm, v = f.v, c = v.conn, steps = nevSteps(v), cur = steps[f.step];
   const ev = f.id ? NUDGE_EVENTS.find(x=>x.id===f.id) : null;
   document.getElementById('nevRail').innerHTML = `
     <div class="wiz-rail-back" onclick="nevExit()">${ic('external')} Back to Nudge Event Definition</div>
     <div class="wiz-rail-title">${f.id ? 'Edit Definition' : 'New Definition'}</div><div class="wiz-rail-sub">${ev ? nevEsc(ev.name)+(ev.version?` · version ${ev.version}`:'') : 'Event-based nudges'}</div>
-    ${stepRail(NEV_STEPS, f.step, 'nevGoStep', false)}`;
+    ${stepRail(steps, f.step, 'nevGoStep', false)}`;
   const err = f.tried[cur.id] ? nevStepErrors(cur.id) : {};
   const E = m=>m ? `<div class="f-hint" style="color:var(--error-text);">${m}</div>` : '';
   const last = cur.id==='REVIEW';
@@ -13652,88 +13933,128 @@ function nevRender(){
       : `<button class="btn primary" onclick="nevGoStep(${f.step+1})">Continue</button>`}</div>`;
   let html = '';
   if(cur.id==='EVENT'){
-    const cats = [...new Set(NEV_SOURCES.map(x=>x.category))].sort();
-    const inCat = NEV_SOURCES.filter(x=>x.category===f.cat).sort((a,b)=>a.name.localeCompare(b.name));
-    const picked = f.src ? NEV_SOURCES.find(x=>x.id===f.src) : null;
-    html = `<h1 class="wiz-heading">Which event is this?</h1><p class="wiz-sub">${ev ? 'The category and source event cannot be changed.' : 'Choose a category, then the source event. A source event can be set up more than once, e.g. once per redemption partner.'}</p>
-      <div class="f-group"><label class="f-label">Event Name</label><input class="f-input" value="${nevEsc(v.name)}" oninput="nevForm.v.name=this.value"><div class="f-hint">As it appears in the nudge wizard. Must be unique.</div>${E(err.name)}</div>
-      <div class="f-group"><label class="f-label">Description</label><input class="f-input" value="${nevEsc(v.what)}" oninput="nevForm.v.what=this.value"></div>
-      ${ev ? nevRows([['Category', nevEsc(ev.category)], ['Source Event', nevEsc(nevSourceOf(ev).name)]]) + '<div style="height:16px;"></div>' : `
-      <div class="f-row2">
+    const kind = ev ? ev.format : f.kind;
+    const cats = [...new Set(NEV_SOURCES.filter(x=>kind==='standard' || (x.format||'own')===kind).map(x=>x.category))].sort();
+    const inCat = NEV_SOURCES.filter(x=>x.category===f.cat && (x.format||'own')===kind).sort((a,b)=>a.name.localeCompare(b.name));
+    const picked = f.src && f.src!=='__new' ? NEV_SOURCES.find(x=>x.id===f.src) : null;
+    const kindCard = (k,t,d)=>{ const on = f.kind===k; return `<div role="radio" aria-checked="${on}" tabindex="0" style="border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:14px 16px;cursor:pointer;" onclick="nevPickKind('${k}')">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${t}</div><div class="f-hint" style="margin-top:6px;">${d}</div></div>`; };
+    const row = (l,val)=>`<div class="f-group"><label class="f-label">${l}</label><div style="font-size:13px;">${val}</div></div>`;
+    const nameFields = `<div class="f-group"><label class="f-label">Event Name</label><input class="f-input" value="${nevEsc(v.name)}" oninput="nevForm.v.name=this.value"><div class="f-hint">As it appears in the nudge wizard. Must be unique.</div>${E(err.name)}</div>
+      <div class="f-group"><label class="f-label">Description</label><input class="f-input" value="${nevEsc(v.what)}" oninput="nevForm.v.what=this.value"></div>`;
+    html = `<h1 class="wiz-heading">Which event is this?</h1><p class="wiz-sub">${ev ? 'The kind of event, category and source event cannot be changed.' : 'Choose how the event reaches Hyperface.'}</p>
+      ${ev ? nameFields + nevRows([['Category', nevEsc(ev.category)], ['Source Event', nevEsc(nevSourceOf(ev).name)], ['Topic', v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : 'Not published yet'], ...nevFormatRows(v)]) : `
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:6px;">
+        ${kindCard('own','Existing event','Already published, like a transaction. Map its fields.')}
+        ${kindCard('standard','New event sent for nudges','Sent only to trigger a message, like a KYC reminder. Add its attributes.')}</div>${E(err.kind)}
+      ${f.kind ? `<div class="f-row2" style="margin-top:18px;">
         <div class="f-group"><label class="f-label">Category</label><select class="f-input" onchange="nevForm.cat=this.value;nevForm.tried.EVENT=false;nevPickEvent('')"><option value="">Select category</option>
           ${cats.map(x=>`<option value="${nevEsc(x)}" ${f.cat===x?'selected':''}>${nevEsc(x)}</option>`).join('')}</select>${E(err.category)}</div>
         <div class="f-group"><label class="f-label">Source Event</label><select class="f-input" ${f.cat?'':'disabled'} onchange="nevPickEvent(this.value)"><option value="">${f.cat?'Select source event':'Choose a category first'}</option>
-          ${inCat.map(x=>`<option value="${x.id}" ${f.src===x.id?'selected':''}>${nevEsc(x.name)}</option>`).join('')}</select>
+          ${inCat.map(x=>`<option value="${x.id}" ${f.src===x.id?'selected':''}>${nevEsc(x.name)}</option>`).join('')}
+          ${f.kind==='standard' ? `<option value="__new" ${f.src==='__new'?'selected':''}>+ Register a new event</option>` : ''}</select>
           ${picked?`<div class="f-hint">${nevEsc(picked.what)}</div>`:''}${E(err.event)}</div>
-      </div>`}
-      ${f.src ? `
-      <div class="f-group"><label class="f-label">Topic</label><div style="font-size:13px;">${v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : '<span class="f-hint" style="margin:0;">Not published yet. The sending service has to start publishing this event before nudges can use it.</span>'}</div></div>
-      <div class="f-group"><label class="f-label">Payload</label><div class="f-hint" style="margin:0 0 8px;">A sample of what this event carries, exactly as it arrives. Read only.</div>${v.sample ? nevPayloadBlock(v.sample) : '<div class="placeholder">No sample yet.</div>'}</div>` : ''}`;
+      </div>` : ''}
+      ${f.src==='__new' ? `<div class="f-row2">
+        <div class="f-group"><label class="f-label">Event Type</label><input class="f-input mono" value="${nevEsc(v.eventType)}" placeholder="KYC_REMINDER_DUE" oninput="nevForm.v.eventType=this.value.trim()">${E(err.eventType)}</div>
+        <div class="f-group"><label class="f-label">Sent By</label><select class="f-input" onchange="nevForm.v.service=this.value"><option value="">Select service</option>${NEV_SERVICES.map(([id,l])=>`<option value="${id}" ${v.service===id?'selected':''}>${l}</option>`).join('')}</select>${E(err.service)}</div>
+      </div>` : ''}
+      ${f.src ? nameFields + (f.src==='__new' ? row('Topic', `<span class="mono">${NEV_STANDARD_TOPIC}</span>`)
+        : row('Topic', v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : '<span class="f-hint" style="margin:0;">Not published yet. The sending service has to start publishing this event before nudges can use it.</span>') + nevFormatRows(v).filter(([l])=>l!=='Format').map(([l,val])=>row(l,val)).join('')) : ''}`}
+      ${(ev || f.src) && !nevIsStandard(v) ? `<div class="f-group"><label class="f-label">Payload</label><div class="f-hint" style="margin:0 0 8px;">A sample of what this event carries, exactly as it arrives. Read only.</div>${v.sample ? nevPayloadBlock(v.sample) : '<div class="placeholder">No sample yet.</div>'}</div>` : ''}`;
   }
-  if(cur.id==='DETAILS'){
-    const n = ev ? nevNudges(ev).length : 0;
+  if(cur.id==='DETAILS' && nevIsStandard(v)){
+    // Same table pattern as the Communication Policy: titled section, small add button, bold first cell, quiet icon actions.
+    const act = (icon, label, onclick)=>`<button type="button" class="cp-act" aria-label="${label}" onclick="${onclick}">${ic(icon)}<span class="cp-tip">${label.split(' ')[0]}</span></button>`;
+    const used = d=>[d.who?'Conditions':'', d.ph?'Templates':''].filter(Boolean).join(', ');
+    html = `<h1 class="wiz-heading">Which attributes does the event carry?</h1>
+      <p class="wiz-sub">The key is exactly what the sending service must send in <span class="mono">eventAttributes</span>.</p>
+      <div class="cp-section" style="margin-top:8px;"><div><p class="card-title">Attributes</p></div><button class="btn secondary small" onclick="nevAttrOpen(-1)">+ Add Attribute</button></div>
+      <div class="table-wrap"><table class="cp-grid" id="nevAttrs" style="min-width:0;"><thead><tr><th>Attribute</th><th>Type</th><th>Used In</th><th class="cp-go"></th></tr></thead><tbody>
+      ${v.details.length ? v.details.map((d,i)=>`<tr tabindex="0" aria-label="Edit ${nevEsc(d.key)}" onclick="nevAttrOpen(${i})" onkeydown="if(event.key==='Enter'&&event.target===this)nevAttrOpen(${i})">
+          <td><b>${nevEsc(d.key)}</b><div class="f-hint">${nevEsc(d.label||nevHuman(d.key))}${d.personal?' · Personal data':''}</div></td>
+          <td>${nevEsc(NEV_TYPE_LABEL[d.type]||d.type)}<div class="f-hint">${d.req?'Required':'Optional'}${nevAllowed(d).length ? ' · '+nevEsc(nevAllowed(d).join(', ')) : ''}</div></td>
+          <td>${used(d) || '<span class="f-hint" style="margin:0;">Not used</span>'}${d.ph ? `<div class="f-hint mono">{{${nevEsc(d.ph)}}}</div>` : ''}</td>
+          <td class="cp-go" onclick="event.stopPropagation()"><div class="cp-actions">${act('pencil', `Edit ${nevEsc(d.key)}`, `nevAttrOpen(${i})`)}${act('trash', `Delete ${nevEsc(d.key)}`, `nevAttrRemove(${i})`)}</div></td></tr>`).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--gray-500);padding:28px 16px;">No attributes yet.</td></tr>`}
+      </tbody></table></div>${E(err.details)}`;
+  } else if(cur.id==='DETAILS'){
     html = `<h1 class="wiz-heading">Which fields can nudges use?</h1>
       <p class="wiz-sub">The fields this event carries. <b>Use in conditions</b>: a nudge can send only when the field matches, e.g. <i>Amount is over 5,000</i>. <b>Placeholder in messages</b>: typed into a template, e.g. <i>"You spent {{amount}}"</i>; leave it empty to keep the field out of messages.</p>
-      ${n ? `<div class="revision-banner"><div>${n} nudge${n>1?'s':''} use this event. Removing or renaming a field they use is fine: they stay on version ${ev.version} until they are edited.</div></div>` : ''}
-      <div class="table-wrap"><table><thead><tr><th>Field</th><th>Example</th><th style="text-align:center;">Use in conditions</th><th>Name in the condition builder</th><th>Placeholder in messages</th><th style="text-align:center;">Personal data</th></tr></thead>
+      <div class="table-wrap"><table class="nev-fixed"><colgroup><col style="width:25%"><col style="width:17%"><col style="width:11%"><col style="width:19%"><col style="width:19%"><col style="width:9%"></colgroup><thead><tr><th>Field</th><th>Example</th><th style="text-align:center;">In conditions</th><th>Condition name</th><th>Placeholder</th><th style="text-align:center;">Personal</th></tr></thead>
       <tbody>${v.details.map((d,i)=>`<tr><td>${nevFieldCell(d)}</td><td>${d.personal?'<span class="f-hint">Hidden</span>':nevEsc(d.example)}</td>
           <td style="text-align:center;"><input type="checkbox" aria-label="Use ${nevEsc(d.label)} in conditions" ${d.who?'checked':''} ${d.personal?'disabled title="Personal data cannot be used in conditions"':''} onchange="nevToggle(${i},'who',this.checked)"></td>
-          <td><input class="f-input" style="min-width:140px;" ${d.who?'':'disabled'} value="${d.who?nevEsc(d.label):''}" oninput="nevForm.v.details[${i}].label=this.value"></td>
-          <td><div style="display:flex;align-items:center;gap:3px;"><span class="mono f-hint" style="margin:0;">{{</span><input class="f-input mono" style="min-width:120px;" value="${nevEsc(d.ph)}" placeholder="Not used" oninput="nevPh(${i},this.value)"><span class="mono f-hint" style="margin:0;">}}</span></div><div class="f-hint" id="nev-ph-err-${i}" style="color:var(--error-text);">${nevPhTaken(i) ? NEV_PH_TAKEN : ''}</div></td>
+          <td><input class="f-input" style="width:100%;min-width:90px;" ${d.who?'':'disabled'} value="${d.who?nevEsc(d.label):''}" aria-label="Name in the condition builder for ${nevEsc(d.label)}" oninput="nevForm.v.details[${i}].label=this.value"></td>
+          <td><div style="display:flex;align-items:center;gap:3px;"><span class="mono f-hint" style="margin:0;">{{</span><input class="f-input mono" style="width:100%;min-width:80px;" value="${nevEsc(d.ph)}" placeholder="Not used" aria-label="Placeholder for ${nevEsc(d.label)}" oninput="nevPh(${i},this.value)"><span class="mono f-hint" style="margin:0;">}}</span></div><div class="f-hint" id="nev-ph-err-${i}" style="color:var(--error-text);">${nevPhTaken(i) ? NEV_PH_TAKEN : ''}</div></td>
           <td style="text-align:center;"><input type="checkbox" aria-label="${nevEsc(d.label)} is personal data" ${d.personal?'checked':''} onchange="nevToggle(${i},'personal',this.checked)"></td></tr>`).join('')}</tbody></table></div>${E(err.details)}`;
   }
-  if(cur.id==='RECIPIENT'){
+  if(cur.id==='RECIPIENT' && nevIsStandard(v)){
+    v.conn = nevStandardConn(c);
+    const k = v.conn, card = (key,t,d)=>{ const on = k.who===key; return `<div role="radio" aria-checked="${on}" tabindex="0" style="border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:12px 14px;cursor:pointer;" onclick="nevForm.v.conn.who='${key}';nevRender()">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${t}</div><div class="f-hint" style="margin-top:4px;">${d}</div></div>`; };
+    html = `<h1 class="wiz-heading">Who receives it?</h1>
+      <p class="wiz-sub">Choose what the sending service puts in the <span class="mono">user</span> block.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        ${card('customer','A known user','An account or customer ID. Their profile gives name, phone and email.')}
+        ${card('contact','Contact details in the event','A phone or email. For people without an account.')}</div>
+      ${k.who==='customer' ? `<div class="f-group" style="margin-top:18px;max-width:280px;"><label class="f-label">ID Type</label><select class="f-input" onchange="nevForm.v.conn.by=this.value;nevRender()">${Object.keys(NEV_USER_IDS).map(x=>`<option ${k.by===x?'selected':''}>${x}</option>`).join('')}</select></div>` : ''}
+      <div class="cp-section"><div><p class="card-title">From the Payload</p><p class="card-sub">Fixed by the standard format. Nothing to map.</p></div></div>
+      <div class="table-wrap"><table class="cp-grid cp-static" style="min-width:0;"><thead><tr><th>Hyperface Field</th><th>Payload Field</th></tr></thead><tbody>
+        ${nevMapRows(k).filter(r=>k[r.k]).map(r=>`<tr><td><b>${r.type ? nevEsc(k.by) : r.label}</b>${nevInfo(r.hint)}</td><td><span class="mono">${nevEsc(k[r.k])}</span></td></tr>`).join('')}
+      </tbody></table></div>`;
+  } else if(cur.id==='RECIPIENT'){
     const sample = v.sample || {}, paths = nevFlatPaths(sample);
     const opt = (cur, none)=>`<option value="">${none||'Select field'}</option>`+paths.map(p=>`<option value="${nevEsc(p)}" ${cur===p?'selected':''}>${nevEsc(p)}</option>`).join('');
-    const ex = p=>{ if(!p) return '<span class="f-hint" style="margin:0;">—</span>'; const val = nevSampleAt(sample,p); return `<span class="mono" style="font-size:12px;">${nevEsc(val===''||val==null?'empty':val)}</span>`; };
-    const card = ([k,t,d])=>{ const on = c.who===k; return `<div role="radio" aria-checked="${on}" style="border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:12px 14px;cursor:pointer;" onclick="nevForm.v.conn.who='${k}';nevRender()">
+    const card = ([k,t,d])=>{ const on = c.who===k; return `<div role="radio" aria-checked="${on}" tabindex="0" style="border:1px solid ${on?'var(--blue-cta)':'var(--gray-200)'};background:${on?'#F3F7FF':'#fff'};border-radius:8px;padding:12px 14px;cursor:pointer;" onclick="nevForm.v.conn.who='${k}';nevRender()">
       <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;"><span style="width:14px;height:14px;border-radius:50%;border:${on?'4px solid var(--blue-cta)':'1px solid var(--gray-300)'};box-sizing:border-box;"></span>${t}</div><div class="f-hint" style="margin-top:4px;">${d}</div></div>`; };
+    const sug = f.sug||[];
     html = `<h1 class="wiz-heading">Map the event to Hyperface fields</h1>
-      <p class="wiz-sub">Pick which field in this event's payload holds each thing the nudge engine needs.</p>
-      <h2 style="font-size:15px;font-weight:700;margin:4px 0 10px;">How is the person found?</h2>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;">${NEV_MODES.map(card).join('')}</div>
-      <div class="table-wrap"><table><thead><tr><th>Field in the payload</th><th style="width:32px;"></th><th style="width:40%;">Hyperface field</th></tr></thead><tbody>
+      <p class="wiz-sub">Pick the payload field that holds each thing the nudge engine needs.</p>
+      <div class="cp-section" style="margin-top:4px;"><div><p class="card-title">How is the person found?</p></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">${NEV_MODES.map(card).join('')}</div>
+      <div class="cp-section"><div><p class="card-title">Field Mapping</p>${sug.length ? '<p class="card-sub">Fields marked Suggested were filled in for you. Check them.</p>' : ''}</div></div>
+      <div class="table-wrap"><table class="cp-grid cp-static" style="min-width:0;"><thead><tr><th>Hyperface Field</th><th>Payload Field</th></tr></thead><tbody>
       ${nevMapRows(c).map(r=>`<tr>
-        <td><select class="f-input mono" aria-label="Payload field for ${r.label}" onchange="nevForm.v.conn.${r.k}=this.value;nevRender()">${opt(c[r.k], r.none)}</select>${nevExample(sample, c[r.k])}${E(err[r.k])}</td>
-        <td style="color:var(--gray-400);font-size:16px;">→</td>
-        <td>${r.type ? `<div style="display:flex;align-items:center;"><select class="f-input" style="width:auto;font-weight:600;" aria-label="ID type" onchange="nevForm.v.conn.by=this.value;nevRender()">${NEV_ID_TYPES.map(x=>`<option ${c.by===x?'selected':''}>${x}</option>`).join('')}</select>${nevReqTag(r.req)}${nevInfo(r.hint)}</div>`
-            : `<div style="font-weight:600;">${r.label}${nevReqTag(r.req)}${nevInfo(r.hint)}</div>`}</td></tr>`).join('')}
+        <td>${r.type ? `<div style="display:flex;align-items:center;gap:4px;"><select class="f-input" style="width:auto;font-weight:600;padding-top:4px;padding-bottom:4px;" aria-label="ID type" onchange="nevForm.v.conn.by=this.value;nevRender()">${NEV_ID_TYPES.map(x=>`<option ${c.by===x?'selected':''}>${x}</option>`).join('')}</select>${nevReqTag(r.req)}${nevInfo(r.hint)}</div>` : `<b>${r.label}</b>${nevReqTag(r.req)}${nevInfo(r.hint)}`}</td>
+        <td><div style="display:flex;align-items:center;gap:8px;"><select class="f-input mono" style="flex:1;min-width:0;" aria-label="Payload field for ${r.label}" onchange="nevMapSet('${r.k}',this.value)">${opt(c[r.k], r.none)}</select>${sug.includes(r.k) ? '<span class="badge warning" style="flex:none;">Suggested</span>' : ''}</div>${nevExample(sample, c[r.k])}${E(err[r.k])}</td></tr>`).join('')}
       </tbody></table></div>
-      <div class="f-hint" style="margin-top:8px;"><span style="color:var(--error-text);">*</span> Required</div>
-      ${c.who==='lookup' ? `<div class="f-group" style="margin-top:18px;"><label class="f-label">Connector</label><input class="f-input" value="${nevEsc(c.lookup)}" placeholder="Connector name" oninput="nevForm.v.conn.lookup=this.value"><div class="f-hint">Where to look, and how its answer maps to name, phone and email.</div>${E(err.lookup)}</div>` : ''}`;
+      ${c.who==='lookup' ? `<div class="f-group" style="margin-top:18px;max-width:420px;"><label class="f-label">Connector</label><input class="f-input" value="${nevEsc(c.lookup)}" placeholder="Connector name" oninput="nevForm.v.conn.lookup=this.value"><div class="f-hint">Where to look, and how its answer maps to name, phone and email.</div>${E(err.lookup)}</div>` : ''}
+      <details style="margin-top:20px;"><summary class="rev-edit-link" style="cursor:pointer;display:inline-block;">Show payload</summary>
+        <div class="f-hint" style="margin:8px 0;">Read only. Highlighted lines are used, and show what each becomes.</div>${nevAnnotated(v.sample, nevNotes(v))}</details>`;
   }
   if(last){
     const edit = id=>`<div class="rev-edit-link" onclick="nevForm.step=${NEV_STEPS.findIndex(s=>s.id===id)};nevRender()">Edit</div>`;
-    const ns = ev ? nevNudges(ev) : [], breaks = ev && ev.version ? nevBreaks(ev, v.details) : [];
-    const impact = !ev || !ev.version ? 'This is version 1. Once published, issuers can create nudges on it.'
-      : !ns.length ? `This becomes version ${ev.version+1}. No nudges use the event yet.`
-      : breaks.length ? `This becomes version ${ev.version+1}. It removes or renames <b>${breaks.map(k=>nevEsc(nevLabelOf(ev,k))).join(', ')}</b>, which nudges on this event use, so the ${ns.length} nudge${ns.length>1?'s':''} stay on version ${ev.version} and keep working until each is edited.`
-      : `This becomes version ${ev.version+1}. Nothing that the ${ns.length} nudge${ns.length>1?'s':''} on this event use has changed, so they move to it straight away.`;
+    const nv = ev && ev.version ? ev.version+1 : 1;
+    const impact = nv===1 ? 'This is version 1.'
+      : nevIsStandard(v) ? `This becomes version ${nv}. The sending service sends it as <span class="mono">"schemaVersion": "${nv}"</span>. Version ${nv-1} is still accepted until no message for it arrives for ${NEV_CLOSE_DAYS} days while version ${nv} receives messages.`
+      : `This becomes version ${nv}. Its mapping is used from the next message.`;
     html = `<h1 class="wiz-heading">Review</h1><p class="wiz-sub">Check the event before publishing.</p>
       <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Version</div></div><div class="rev-sentence">${impact}</div></div>
       <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Event</div>${edit('EVENT')}</div>
-        ${nevRows([['Category', nevEsc(v.category)], ['Event Name', nevEsc(v.name)], ['Description', nevEsc(v.what)], ['Topic', v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : 'Not published yet']])}</div>
-      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Details</div>${edit('DETAILS')}</div>${nevDetailsReadTable(v.details)}</div>
-      <div class="rev-section"><div class="rev-section-head"><div class="rev-section-title">Mapping</div>${edit('RECIPIENT')}</div>${nevConnRows(c, v.sample)}</div>`;
+        ${nevRows([['Category', nevEsc(v.category)], ['Event Name', nevEsc(v.name)], ['Description', nevEsc(v.what)], ['Topic', v.topic ? `<span class="mono">${nevEsc(v.topic)}</span>` : 'Not published yet'], ...nevFormatRows(v)])}</div>
+      ${nevDetailsSection(v, edit('DETAILS'))}${nevMappingSection(v, edit('RECIPIENT'))}${nevIsStandard(v) ? nevContractSection(v) + nevTrySection(v, true) : ''}`;
   }
   document.getElementById('nevMid').innerHTML = `<div class="wiz-mid-inner">${html}${footer}</div>`;
 }
 function nevSave(status){
+  if(nevIsStandard(nevForm.v)){ nevForm.v.sample = nevContract(nevForm.v); nevForm.v.details.forEach(d=>{ d.path = 'eventAttributes.'+d.key; }); }
   if(status==='ACTIVE' && !nevForm.v.topic){ showToast('This event is not published by its service yet. Save it as a draft for now.','error'); return; }
   if(status==='ACTIVE'){ const bad = NEV_STEPS.findIndex(s=>s.id!=='REVIEW' && Object.keys(nevStepErrors(s.id)).length);
     if(bad>=0){ nevForm.tried[NEV_STEPS[bad].id] = true; nevForm.step = bad; nevRender(); return; } }
   else if(!nevForm.v.name.trim()){ nevForm.tried.EVENT = true; nevForm.step = 0; nevRender(); return; }
-  const v = JSON.parse(JSON.stringify(nevForm.v));
+  const v = JSON.parse(JSON.stringify(nevForm.v)); v.details.forEach(d=>{ delete d._open; });
   let e = nevForm.id ? NUDGE_EVENTS.find(x=>x.id===nevForm.id) : null;
-  if(!e){ e = { id:'nev_'+Date.now().toString(36), sourceId:nevForm.src, status:'DRAFT', version:0, history:[], pins:{}, uses:[], wizardEvent:'', recipient:'' }; NUDGE_EVENTS.unshift(e); }
+  if(!e && nevForm.src==='__new'){
+    const src = { id:'src_'+v.eventType.toLowerCase(), category:nevForm.cat, name:v.name, what:v.what, issuers:v.issuers };
+    nevMakeStandard(Object.assign(src, { details:JSON.parse(JSON.stringify(v.details)), conn:v.conn }), v.eventType, v.service);
+    NEV_SOURCES.push(src); nevForm.src = src.id;
+  }
+  if(!e){ e = { id:'nev_'+Date.now().toString(36), sourceId:nevForm.src, status:'DRAFT', version:0, history:[], uses:[], wizardEvent:'', recipient:'' }; NUDGE_EVENTS.unshift(e); }
   e.updatedAt = new Date().toISOString(); e.updatedBy = 'You';
   if(status==='DRAFT'){
     if(e.status==='ACTIVE') e.draft = v; else { Object.assign(e, v); e.status = 'DRAFT'; }
     nevForm = null; showToast('Draft saved'); openNevView(e.id); return;
   }
-  // Publish: nudges whose fields changed keep the version they are on.
-  const breaks = e.version ? nevBreaks(e, v.details) : [];
-  if(breaks.length) nevNudges(e).forEach(n=>{ if(!e.pins[n.id]) e.pins[n.id] = e.version; });
   Object.assign(e, v); delete e.draft;
   e.status = 'ACTIVE'; e.version = (e.version||0) + 1; e.history.push({ v:e.version, at:e.updatedAt, by:'You' });
   e.wizardEvent = e.wizardEvent || e.name;
@@ -13963,7 +14284,7 @@ function cpLimitRow(ch, label, l, removable){
     <td>${removable ? `<button type="button" class="cond-remove" style="background:none;border:none;" aria-label="Remove ${label} limit" title="Remove ${label} limit" onclick="cpRemoveChannel('${ch}')">✕</button>` : ''}</td></tr>`;
 }
 function cpLimitsTable(rows){ return `<table class="cp-limits"><thead><tr><th></th><th>A day</th><th>A week</th><th></th></tr></thead><tbody>${rows}</tbody></table>`; }
-const CP_COUNT_NOTE = '<div class="f-hint" style="margin-top:12px;">A day is the calendar day. A week is the last 7 days. Only delivered messages count.</div>';
+const CP_COUNT_NOTE = '<div class="f-hint" style="margin-top:12px;">A day is the calendar day. A week is the last 7 days. A message counts once sent, and stops counting if it fails.</div>';
 function renderCpDrawer(){
   const { edit, target, isNew, view, error, channels } = issuerState, c = cpEditTarget();
   const unused = CP_CHANNELS.filter(ch=>!channels.includes(ch));
@@ -13984,7 +14305,7 @@ function renderCpDrawer(){
           <div class="cp-option"><label class="cp-never"><input type="checkbox" ${c.neverLimited?'checked':''} onchange="cpToggleNeverLimited()"> Never limited</label>
             <div class="f-hint">Always sent, even in quiet hours. Still counts towards the combined limit.</div></div>
           ${c.neverLimited ? '' : `
-            <div class="f-hint" style="margin-top:16px;">The most a customer can receive. Leave blank for no limit.</div>
+            <div class="f-hint" style="margin-top:16px;">The most a customer can receive. Leave blank for no limit. The combined limit and quiet hours still apply.</div>
             ${cpLimitsTable(cpLimitRow('ALL','All channels',c.limits.ALL) + CP_CHANNELS.filter(ch=>channels.includes(ch)).map(ch=>cpLimitRow(ch,CP_CHANNEL_LABELS[ch],c.limits[ch],!view)).join(''))}
             ${unused.length && !view ? `<select class="f-input" style="width:auto;" aria-label="Add channel limit" onchange="cpAddChannel(this.value)"><option value="">+ Add channel limit</option>${unused.map(ch=>`<option value="${ch}">${CP_CHANNEL_LABELS[ch]}</option>`).join('')}</select>` : ''}
             ${CP_COUNT_NOTE}`}
